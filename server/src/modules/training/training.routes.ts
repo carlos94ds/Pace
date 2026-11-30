@@ -36,7 +36,8 @@ function sessionId(params: unknown) {
 
 /** Checks references and dates the schema can't check on its own. */
 async function checkSessionInput(prisma: PrismaClient, userId: string, input: SessionInput) {
-  const [sport, gym, profile] = await Promise.all([
+  const techniqueIds = [...new Set(input.techniques.map((t) => t.techniqueId))];
+  const [sport, gym, profile, slot, techniques] = await Promise.all([
     prisma.sport.findFirst({
       where: { id: input.sportId, OR: [{ ownerId: null }, { ownerId: userId }] },
       select: { id: true },
@@ -45,20 +46,36 @@ async function checkSessionInput(prisma: PrismaClient, userId: string, input: Se
       ? prisma.gym.findUnique({ where: { id: input.gymId }, select: { id: true } })
       : null,
     prisma.userProfile.findUniqueOrThrow({ where: { userId }, select: { timezone: true } }),
+    input.slotId
+      ? prisma.scheduleSlot.findFirst({ where: { id: input.slotId, userId }, select: { id: true } })
+      : null,
+    techniqueIds.length
+      ? prisma.technique.count({ where: { id: { in: techniqueIds }, userId } })
+      : 0,
   ]);
   const fields: Record<string, string> = {};
   if (!sport) fields.sportId = 'not_found';
   if (input.gymId && !gym) fields.gymId = 'not_found';
+  if (input.slotId && !slot) fields.slotId = 'not_found';
+  if (techniques !== techniqueIds.length) fields.techniques = 'not_found';
   // Sessions are logged after training; "today" is the user's own calendar day.
   if (input.date > todayIn(profile.timezone)) fields.date = 'in_future';
   if (Object.keys(fields).length) throw new HttpError(400, 'validation_error', fields);
 }
 
-const toData = (input: SessionInput) => ({
+const toData = ({ techniques: _, ...input }: SessionInput) => ({
   ...input,
+  // Only an injury can be trained through.
+  injuryContinued: input.injured ? input.injuryContinued : null,
+  lateReason: input.punctuality === 'late' ? input.lateReason : null,
   date: toUtcDate(input.date),
   punctuality: toDb<'ON_TIME' | 'LATE'>(input.punctuality),
 });
+
+/** One row per technique; the same technique twice counts once (last wins). */
+const techniqueRows = (sessionId: string, input: SessionInput) => [
+  ...new Map(input.techniques.map((t) => [t.techniqueId, { sessionId, ...t }])).values(),
+];
 
 export function trainingRouter(ctx: AppContext): Router {
   const router = Router();
@@ -127,9 +144,19 @@ export function trainingRouter(ctx: AppContext): Router {
     const userId = currentUserId(req);
     const input = parseBody(sessionInputSchema, req);
     await checkSessionInput(prisma, userId, input);
-    const row = await prisma.trainingSession.create({
-      data: { ...toData(input), userId },
-      select: sessionSelect,
+    const row = await prisma.$transaction(async (tx) => {
+      const { id } = await tx.trainingSession.create({
+        data: { ...toData(input), userId },
+        select: { id: true },
+      });
+      await tx.sessionTechnique.createMany({ data: techniqueRows(id, input) });
+      // A planned training is either done or missed: answering "yes" replaces a "no".
+      if (input.slotId) {
+        await tx.missedTraining.deleteMany({
+          where: { userId, slotId: input.slotId, date: toUtcDate(input.date) },
+        });
+      }
+      return tx.trainingSession.findUniqueOrThrow({ where: { id }, select: sessionSelect });
     });
     await tryAwardAchievements(ctx, userId);
     res.status(201).json(toOwnerSession(row));
@@ -144,9 +171,16 @@ export function trainingRouter(ctx: AppContext): Router {
       throw new HttpError(404, 'not_found');
     }
     await checkSessionInput(prisma, userId, input);
-    const { count } = await prisma.trainingSession.updateMany({
-      where: { id, userId },
-      data: toData(input),
+    const count = await prisma.$transaction(async (tx) => {
+      const { count } = await tx.trainingSession.updateMany({
+        where: { id, userId },
+        data: toData(input),
+      });
+      if (count) {
+        await tx.sessionTechnique.deleteMany({ where: { sessionId: id } });
+        await tx.sessionTechnique.createMany({ data: techniqueRows(id, input) });
+      }
+      return count;
     });
     if (!count) throw new HttpError(404, 'not_found');
     const row = await prisma.trainingSession.findFirstOrThrow({

@@ -24,6 +24,10 @@ export interface PeriodTotals {
   averageRating: number | null;
   averageIntensity: number | null;
   averageEnergy: number | null;
+  /** How the body felt; missing in reports generated before it was asked (November 2026). */
+  averageBody?: number | null;
+  /** Missing in reports generated before sleep was asked (November 2026). */
+  averageSleep?: number | null;
   /** Sessions where the user reported an injury. */
   injuries: number;
   perSport: { sport: Sport; sessions: number; minutes: number }[];

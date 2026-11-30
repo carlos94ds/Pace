@@ -1,5 +1,5 @@
 import { todayIn, weightInputSchema, type WeightEntry } from '@pace/shared';
-import { Camera, Image as ImageIcon, Lock, Plus, Trash2, Users } from 'lucide-react';
+import { Lock, Plus, Trash2, Users } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -30,7 +30,6 @@ export function WeightPage() {
   const me = useCurrentUser();
   const weights = useWeights();
   const [adding, setAdding] = useState(false);
-  const [photo, setPhoto] = useState<WeightEntry | null>(null);
   const entries = weights.data ?? [];
   const latest = entries[0];
   const first = entries.at(-1);
@@ -125,12 +124,7 @@ export function WeightPage() {
         ) : (
           <ul className="-my-3 divide-y divide-border">
             {entries.map((w, i) => (
-              <EntryRow
-                key={w.id}
-                entry={w}
-                previous={entries[i + 1]}
-                onPhoto={() => setPhoto(w)}
-              />
+              <EntryRow key={w.id} entry={w} previous={entries[i + 1]} />
             ))}
           </ul>
         )}
@@ -139,25 +133,6 @@ export function WeightPage() {
       <Dialog open={adding} title={t('weight.add')} onClose={() => setAdding(false)}>
         {adding && (
           <AddWeightForm today={todayIn(me.profile.timezone)} onDone={() => setAdding(false)} />
-        )}
-      </Dialog>
-      <Dialog
-        open={photo !== null}
-        title={t('weight.evidence')}
-        size="lg"
-        onClose={() => setPhoto(null)}
-      >
-        {photo?.evidenceUrl && (
-          <div className="flex flex-col gap-3">
-            <img
-              src={photo.evidenceUrl}
-              alt={t('weight.evidenceAlt', { weight: kg(photo.weightKg, lang) })}
-              className="max-h-[70dvh] w-full rounded-lg object-contain"
-            />
-            <Button variant="ghost" className="self-end" onClick={() => setPhoto(null)}>
-              {t('common.close')}
-            </Button>
-          </div>
         )}
       </Dialog>
     </>
@@ -174,15 +149,7 @@ function Tile({ label, value, detail }: { label: string; value: string; detail?:
   );
 }
 
-function EntryRow({
-  entry,
-  previous,
-  onPhoto,
-}: {
-  entry: WeightEntry;
-  previous?: WeightEntry;
-  onPhoto: () => void;
-}) {
+function EntryRow({ entry, previous }: { entry: WeightEntry; previous?: WeightEntry }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const remove = useDeleteWeight();
@@ -211,12 +178,6 @@ function EntryRow({
           {entry.note && <> · {entry.note}</>}
         </p>
       </div>
-      {entry.evidenceUrl && (
-        <Button variant="secondary" onClick={onPhoto}>
-          <ImageIcon className="size-4" aria-hidden="true" />
-          {t('weight.viewPhoto')}
-        </Button>
-      )}
       {confirm ? (
         <span className="flex items-center gap-2">
           <Button
@@ -224,7 +185,7 @@ function EntryRow({
             disabled={remove.isPending}
             onClick={() => remove.mutate(entry.id)}
           >
-            {entry.evidenceUrl ? t('weight.deleteConfirm') : t('weight.delete')}
+            {t('weight.delete')}
           </Button>
           <Button variant="ghost" onClick={() => setConfirm(false)}>
             {t('common.cancel')}
@@ -244,26 +205,14 @@ function EntryRow({
   );
 }
 
-function AddWeightForm({ today, onDone }: { today: string; onDone: () => void }) {
+/** Weight is typed in by hand; the date defaults to today. */
+export function AddWeightForm({ today, onDone }: { today: string; onDone: () => void }) {
   const { t } = useTranslation();
   const add = useAddWeight();
   const [weight, setWeight] = useState('');
   const [date, setDate] = useState(today);
   const [note, setNote] = useState('');
-  const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
-
-  function choose(next: File | null) {
-    setFile(next);
-    setPreview(null);
-    setErrors(({ evidence: _, ...rest }) => rest);
-    if (!next) return;
-    // A data URL keeps the preview inside the page's content security policy.
-    const reader = new FileReader();
-    reader.onload = () => setPreview(typeof reader.result === 'string' ? reader.result : null);
-    reader.readAsDataURL(next);
-  }
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -277,7 +226,6 @@ function AddWeightForm({ today, onDone }: { today: string; onDone: () => void })
     form.append('weightKg', values.weightKg);
     form.append('measuredOn', date);
     if (note.trim()) form.append('note', note.trim());
-    if (file) form.append('evidence', file);
     add.mutate(form, { onSuccess: onDone, onError: (err) => setErrors(apiFieldErrors(err)) });
   }
 
@@ -306,40 +254,6 @@ function AddWeightForm({ today, onDone }: { today: string; onDone: () => void })
           error={fieldMessage(t, 'measuredOn', errors.measuredOn)}
         />
       </div>
-      <fieldset>
-        <legend className="mb-1.5 text-sm font-medium">{t('weight.evidenceOptional')}</legend>
-        <p className="mb-2 text-xs text-muted">{t('weight.evidenceHelp')}</p>
-        <label
-          className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-4 text-sm transition-colors duration-150 hover:bg-surface-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${
-            errors.evidence ? 'border-danger' : 'border-border'
-          }`}
-        >
-          {preview ? (
-            <img
-              src={preview}
-              alt={t('weight.previewAlt')}
-              className="max-h-48 rounded-lg object-contain"
-            />
-          ) : (
-            <Camera className="size-6 text-muted" aria-hidden="true" />
-          )}
-          <span className="font-medium text-accent">
-            {file ? t('weight.changePhoto') : t('weight.choosePhoto')}
-          </span>
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            className="sr-only"
-            aria-invalid={Boolean(errors.evidence)}
-            onChange={(e) => choose(e.target.files?.[0] ?? null)}
-          />
-        </label>
-        {errors.evidence && (
-          <p className="mt-1.5 text-xs text-danger">
-            {fieldMessage(t, 'evidence', errors.evidence)}
-          </p>
-        )}
-      </fieldset>
       <TextField
         label={t('weight.note')}
         value={note}

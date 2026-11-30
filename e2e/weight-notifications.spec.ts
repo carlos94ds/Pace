@@ -8,12 +8,6 @@ import {
 } from '@playwright/test';
 
 const password = 'correct-horse-battery';
-// A 1×1 PNG, enough for the server to accept and re-encode.
-const PNG = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-  'base64',
-);
-
 async function newUser(
   browser: Browser,
   options: BrowserContextOptions,
@@ -38,7 +32,10 @@ async function newUser(
   await page.getByLabel('Email').fill(`e2e-${id}@test.pace.invalid`);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page).toHaveURL(/\/profile$/);
+  // New accounts start in the guided setup; these tests skip it.
+  await expect(page).toHaveURL(/\/welcome$/);
+  await page.getByRole('button', { name: 'Finish later' }).click();
+  await expect(page).toHaveURL(/\/$/);
   return { page, username: `e2e_${firstName.toLowerCase()}_${id}`, close: () => context.close() };
 }
 
@@ -52,50 +49,45 @@ async function deleteAccount(page: Page) {
   await expect(page).toHaveURL(/\/login$/);
 }
 
-test('weight with photo evidence, and notifications', async ({ browser }, testInfo) => {
+test('weekly weight reminder, weight page and notifications', async ({ browser }, testInfo) => {
   test.setTimeout(180_000);
   const errors: string[] = [];
   const device = testInfo.project.use as BrowserContextOptions;
   const ana = await newUser(browser, device, 'Ana', errors);
   const ben = await newUser(browser, device, 'Ben', errors);
 
-  // A photo of the scale is optional.
+  // The dashboard asks for a weight once a week, typed in by hand.
+  const reminder = ana.page.getByRole('region', { name: 'Weigh yourself this week' });
+  await expect(reminder).toBeVisible();
+  await reminder.getByRole('button', { name: 'Save' }).click();
+  await expect(reminder.getByText(/Enter (a|your) weight/)).toBeVisible();
+  await reminder.getByLabel('Weight (kg)').fill('81.2');
+  await reminder.getByRole('button', { name: 'Save' }).click();
+  await expect(reminder).toBeHidden();
+
+  // On a phone, Weight is reached from the profile. There is no photo of the scale anymore.
+  await ana.page.goto('/profile');
   await ana.page
     .getByRole('link', { name: /Weight/ })
     .first()
     .click();
   await expect(ana.page.getByRole('heading', { name: 'Weight', level: 1 })).toBeVisible();
-  await expect(ana.page.getByText('Only you can see your weight and photos.')).toBeVisible();
+  await expect(ana.page.getByText('Only you can see your weight.')).toBeVisible();
+  await expect(ana.page.getByText('81.2 kg').first()).toBeVisible();
   await ana.page.getByRole('button', { name: 'Add measurement' }).click();
   const dialog = ana.page.getByRole('dialog');
-  await dialog.getByLabel('Weight (kg)').fill('81.2');
-  await dialog.getByRole('button', { name: 'Save measurement' }).click();
-  await expect(dialog).toBeHidden();
-  await expect(ana.page.getByText('81.2 kg').first()).toBeVisible();
-  await expect(ana.page.getByRole('button', { name: 'Photo' })).toHaveCount(0);
-  await ana.page.getByRole('button', { name: /Delete measurement/ }).click();
-  await ana.page.getByRole('button', { name: 'Delete measurement', exact: true }).click();
-  await expect(ana.page.getByText(/No measurements yet/)).toBeVisible();
-
-  // And with a photo.
-  await ana.page.getByRole('button', { name: 'Add measurement' }).click();
+  await expect(dialog.locator('input[type=file]')).toHaveCount(0);
   await dialog.getByLabel('Weight (kg)').fill('80.4');
-  await dialog
-    .locator('input[type=file]')
-    .setInputFiles({ name: 'scale.png', mimeType: 'image/png', buffer: PNG });
-  await expect(dialog.getByRole('img', { name: 'Selected photo' })).toBeVisible();
   await dialog.getByRole('button', { name: 'Save measurement' }).click();
   await expect(dialog).toBeHidden();
   await expect(ana.page.getByText('80.4 kg').first()).toBeVisible();
-
-  await ana.page.getByRole('button', { name: 'Photo' }).click();
-  const img = ana.page.getByRole('dialog').getByRole('img', { name: 'Scale showing 80.4 kg' });
-  await expect(img).toBeVisible();
-  expect(await img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
-  await ana.page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
-
-  await ana.page.getByRole('button', { name: /Delete measurement/ }).click();
-  await ana.page.getByRole('button', { name: 'Delete with photo' }).click();
+  for (let i = 0; i < 2; i++) {
+    await ana.page
+      .getByRole('button', { name: /Delete measurement/ })
+      .first()
+      .click();
+    await ana.page.getByRole('button', { name: 'Delete measurement', exact: true }).click();
+  }
   await expect(ana.page.getByText(/No measurements yet/)).toBeVisible();
 
   // Ben sends a request; Ana gets a notification with an unread badge.
@@ -135,7 +127,10 @@ test('dark mode and large text on every page', async ({ page }, testInfo) => {
   await page.getByLabel('Email').fill(`e2e-${id}@test.pace.invalid`);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page).toHaveURL(/\/profile$/);
+  // New accounts start in the guided setup; these tests skip it.
+  await expect(page).toHaveURL(/\/welcome$/);
+  await page.getByRole('button', { name: 'Finish later' }).click();
+  await expect(page).toHaveURL(/\/$/);
 
   await page.goto('/settings');
   await page.locator('#appearance').getByText('Dark', { exact: true }).click();

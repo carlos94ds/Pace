@@ -23,7 +23,7 @@ const envSchema = z.object({
   /** Keeps development files apart from production files in the same bucket. */
   STORAGE_PREFIX: z.string().default(''),
 
-  MAIL_FROM: z.string().default('PACE <no-reply@localhost>'),
+  MAIL_FROM: z.string().default('Grindlog <no-reply@localhost>'),
   SMTP_HOST: optional,
   SMTP_PORT: z.coerce.number().int().positive().default(465),
   SMTP_USER: optional,

@@ -14,7 +14,8 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
-    "report:generate": "tsx scripts/generate-report.ts"
+    "report:generate": "tsx scripts/generate-report.ts",
+    "schedule:backdate": "tsx scripts/backdate-schedule.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1163.0",

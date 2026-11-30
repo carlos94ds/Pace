@@ -39,10 +39,10 @@ describe('unknown routes', () => {
 
   it('serves index.html for client-side routes when the client is built', async () => {
     const dist = mkdtempSync(join(tmpdir(), 'pace-client-'));
-    writeFileSync(join(dist, 'index.html'), '<!doctype html><title>PACE</title>');
+    writeFileSync(join(dist, 'index.html'), '<!doctype html><title>Grindlog</title>');
     const res = await request(makeApp({ clientDist: dist })).get('/calendar');
     expect(res.status).toBe(200);
-    expect(res.text).toContain('<title>PACE</title>');
+    expect(res.text).toContain('<title>Grindlog</title>');
   });
 
   it('still returns JSON 404 for API routes when the client is built', async () => {

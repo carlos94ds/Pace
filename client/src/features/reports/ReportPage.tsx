@@ -20,6 +20,7 @@ import { goalLabel, goalValue } from '../dashboard/goalText';
 import { useReport } from '../dashboard/queries';
 import { sportName } from '../profile/sports';
 import { formatDay, formatDuration, toHours } from '../training/format';
+import { AttendanceCard, ContextCard, TechniquesCard } from './PlanReportCards';
 
 export function ReportPage() {
   const { t, i18n } = useTranslation();
@@ -108,26 +109,41 @@ export function ReportPage() {
 
       <BodyCard energy={r.highlights.energy ?? []} injuries={r.highlights.injuries ?? []} />
 
+      <AttendanceCard attendance={r.highlights.attendance} missed={r.highlights.missed} />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <TechniquesCard techniques={r.highlights.techniques} />
+        <ContextCard context={r.highlights.context} />
+      </div>
+
       <Comparison report={r} />
     </article>
   );
 }
 
-function Lines({ lines, empty }: { lines: ReportLine[]; empty?: string }) {
+export function Lines({
+  lines,
+  empty,
+  extra,
+}: {
+  lines: ReportLine[];
+  empty?: string;
+  /** Translated words some lines need, e.g. "last month". */
+  extra?: Record<string, string>;
+}) {
   const { t } = useTranslation();
   if (lines.length === 0) return empty ? <p className="text-sm text-muted">{empty}</p> : null;
   return (
     <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm marker:text-muted">
       {lines.map((line, i) => (
         <li key={i}>
-          {t(`reports.lines.${line.key}`, { ...line.params, count: line.params?.count })}
+          {t(`reports.lines.${line.key}`, { ...extra, ...line.params, count: line.params?.count })}
         </li>
       ))}
     </ul>
   );
 }
 
-function Sessions({
+export function Sessions({
   sessions,
   title,
   tone,
@@ -231,7 +247,7 @@ function WeekStats({ stats }: { stats: WeekSummary }) {
   );
 }
 
-function Change({
+export function Change({
   now,
   before,
   unit = 'pct',
@@ -267,7 +283,8 @@ function Change({
           : unit === 'points'
             ? t('reports.change.points', { value })
             : unit === 'count'
-              ? value
+              ? // Averages on a 1–5 scale differ by tenths.
+                Math.round(value * 10) / 10
               : `${value}%`}
     </span>
   );
@@ -381,7 +398,13 @@ function Comparison({ report }: { report: WeeklyReport }) {
 }
 
 /** Energy levels and injuries of the week, with the reasons the user gave. */
-function BodyCard({ energy, injuries }: { energy: ReportSession[]; injuries: ReportSession[] }) {
+export function BodyCard({
+  energy,
+  injuries,
+}: {
+  energy: ReportSession[];
+  injuries: ReportSession[];
+}) {
   const { t, i18n } = useTranslation();
   if (energy.length === 0 && injuries.length === 0) return null;
   const when = (s: ReportSession) =>
@@ -432,6 +455,18 @@ function BodyCard({ energy, injuries }: { energy: ReportSession[]; injuries: Rep
                     <dd>{s.injuryNote || '–'}</dd>
                     <dt className="text-muted">{t('reports.injuryCause')}</dt>
                     <dd>{s.injuryCause || '–'}</dd>
+                    {s.injuryContinued != null && (
+                      <>
+                        <dt className="text-muted">{t('reports.injuryContinued')}</dt>
+                        <dd>
+                          {t(
+                            s.injuryContinued
+                              ? 'training.checkin.injury.continuedYes'
+                              : 'training.checkin.injury.continuedNo',
+                          )}
+                        </dd>
+                      </>
+                    )}
                   </dl>
                 </li>
               ))}

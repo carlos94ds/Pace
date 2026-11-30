@@ -3,6 +3,7 @@ import { processFileDeletions } from '../lib/file-deletions';
 import { pruneExpiredTokens } from './housekeeping';
 import { pruneNotifications } from '../modules/notifications/notifications.routes';
 import { generateDueReports } from '../modules/reports/generate';
+import { generateDuePeriodReports } from '../modules/reports/generate-period';
 
 const EVERY_15_MINUTES = 15 * 60 * 1000;
 
@@ -23,6 +24,7 @@ export function startScheduler(ctx: AppContext): () => void {
   // Each job is independent: a failing one doesn't stop the others.
   const run = async () => {
     await job('Weekly reports generated', () => generateDueReports(ctx));
+    await job('Monthly and yearly reports generated', () => generateDuePeriodReports(ctx));
     await job('Retried file deletions', () => processFileDeletions(ctx));
     await job('Old read notifications removed', () => pruneNotifications(ctx.prisma));
     await job('Expired sessions and tokens removed', () => pruneExpiredTokens(ctx.prisma));

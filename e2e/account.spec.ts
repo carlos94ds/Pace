@@ -27,7 +27,11 @@ test('account lifecycle', async ({ page }, testInfo) => {
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Create account' }).click();
 
-  await expect(page).toHaveURL(/\/profile$/);
+  // New accounts start in the guided setup; these tests skip it.
+  await expect(page).toHaveURL(/\/welcome$/);
+  await page.getByRole('button', { name: 'Finish later' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.getByRole('link', { name: 'Profile' }).first().click();
   await page.getByLabel('Short bio').fill('MMA and BJJ.');
   await page.getByRole('button', { name: 'MMA' }).click();
 

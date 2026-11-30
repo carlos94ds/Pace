@@ -57,6 +57,7 @@ export async function loadMe(prisma: PrismaClient, userId: string): Promise<Me> 
       trainingLevel: toApi<TrainingLevel>(profile.trainingLevel),
       personalGoals: profile.personalGoals,
       timezone: profile.timezone,
+      onboarded: profile.onboardedAt !== null,
       gyms: user.gyms.map(({ gym }) => ({ id: gym.id, name: gym.name, city: gym.city })),
       sports: user.sports.map(({ sport }) => ({
         id: sport.id,

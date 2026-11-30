@@ -1,7 +1,7 @@
 import { createBrowserRouter } from 'react-router';
 import { AuthLayout } from '../features/auth/AuthLayout';
 import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage';
-import { PublicOnly, RequireAuth } from '../features/auth/guards';
+import { PublicOnly, RequireAuth, RequireOnboarded } from '../features/auth/guards';
 import { LoginPage } from '../features/auth/LoginPage';
 import { RegisterPage } from '../features/auth/RegisterPage';
 import { ResetPasswordPage } from '../features/auth/ResetPasswordPage';
@@ -10,6 +10,9 @@ import { ProfilePage } from '../features/profile/ProfilePage';
 import { ReportPage } from '../features/reports/ReportPage';
 import { ReportsPage } from '../features/reports/ReportsPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
+import { OnboardingPage } from '../features/plan/OnboardingPage';
+import { PlanPage } from '../features/plan/PlanPage';
+import { PeriodReportPage } from '../features/reports/PeriodReportPage';
 import { NotificationsPage } from '../features/notifications/NotificationsPage';
 import { FriendsPage } from '../features/social/FriendsPage';
 import { UserProfilePage } from '../features/social/UserProfilePage';
@@ -41,14 +44,21 @@ export const router = createBrowserRouter([
   {
     element: <RequireAuth />,
     children: [
+      { path: 'welcome', element: <OnboardingPage /> },
       {
-        element: <AppShell />,
+        element: (
+          <RequireOnboarded>
+            <AppShell />
+          </RequireOnboarded>
+        ),
         children: [
           { index: true, element: <DashboardPage /> },
           { path: 'calendar', element: <CalendarPage /> },
           { path: 'history', element: <HistoryPage /> },
           { path: 'reports', element: <ReportsPage /> },
           { path: 'reports/:weekStart', element: <ReportPage /> },
+          { path: 'reports/:period/:start', element: <PeriodReportPage /> },
+          { path: 'plan', element: <PlanPage /> },
           { path: 'friends', element: <FriendsPage /> },
           { path: 'u/:username', element: <UserProfilePage /> },
           { path: 'weight', element: <WeightPage /> },

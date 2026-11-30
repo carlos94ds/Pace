@@ -1,8 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet, useLocation, useSearchParams } from 'react-router';
 import { setTextSize, setTheme } from '../../lib/preferences';
-import { CurrentUserContext, useMe } from './session';
+import { CurrentUserContext, useCurrentUser, useMe } from './session';
 
 /** Only internal paths, so a crafted ?next= can't send users to another site. */
 export function safeNext(next: string | null) {
@@ -65,9 +65,16 @@ export function PublicOnly() {
   const [params] = useSearchParams();
   if (isPending) return <FullScreenState />;
   if (me) {
-    // New accounts start by completing their profile.
-    const target = pathname === '/register' ? '/profile' : safeNext(params.get('next'));
+    // New accounts start with the guided setup.
+    const target = pathname === '/register' ? '/welcome' : safeNext(params.get('next'));
     return <Navigate to={target} replace />;
   }
   return <Outlet />;
+}
+
+/** New accounts go through the guided setup (/welcome) before the rest of the app. */
+export function RequireOnboarded({ children }: { children: ReactNode }) {
+  const me = useCurrentUser();
+  if (!me.profile.onboarded) return <Navigate to="/welcome" replace />;
+  return children;
 }

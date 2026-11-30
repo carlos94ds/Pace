@@ -20,6 +20,14 @@ import {
   type GoalFact,
   type SessionFact,
 } from '../stats/metrics';
+import {
+  attendance,
+  missedItems,
+  planLines,
+  reportContext,
+  techniqueTotals,
+  type PlanFacts,
+} from './plan-facts';
 
 export type ReportContent = Pick<
   WeeklyReport,
@@ -51,7 +59,7 @@ function summarise(
   };
 }
 
-const toReportSession = (s: SessionFact, sports: Map<string, Sport>): ReportSession => ({
+export const toReportSession = (s: SessionFact, sports: Map<string, Sport>): ReportSession => ({
   id: s.id,
   date: s.date,
   sport: sports.get(s.sportId)!,
@@ -66,6 +74,12 @@ const toReportSession = (s: SessionFact, sports: Map<string, Sport>): ReportSess
   injured: s.injured,
   injuryNote: s.injuryNote,
   injuryCause: s.injuryCause,
+  injuryContinued: s.injuryContinued ?? null,
+  lateReason: s.lateReason ?? null,
+  sleep: s.sleep ?? null,
+  sleepReason: s.sleepReason ?? null,
+  body: s.body ?? null,
+  bodyReason: s.bodyReason ?? null,
 });
 
 /** Change from `before` to `now` relative to `base`, in whole percent. */
@@ -79,8 +93,11 @@ export function buildReport(input: {
   goals: GoalFact[];
   sports: Map<string, Sport>;
   streak: number | null;
+  /** Schedule, technique and weight data; left out by tests that don't need it. */
+  plan?: PlanFacts;
 }): ReportContent {
-  const { weekStart, goals, sports, streak } = input;
+  const { weekStart, goals, sports, streak, plan } = input;
+  const weekEnd = addDays(weekStart, 6);
   const prevStart = addDays(weekStart, -7);
   const inWeek = (start: IsoDate) => (s: SessionFact) =>
     s.date >= start && s.date <= addDays(start, 6);
@@ -177,7 +194,13 @@ export function buildReport(input: {
       improve.push({ key: 'lowRatings', params: { avg: stats.averageRating! } });
     if (stats.averageMotivation !== null && stats.averageMotivation <= 2)
       improve.push({ key: 'lowMotivation', params: { avg: stats.averageMotivation } });
-    if (stats.averageEnergy !== null && stats.averageEnergy <= 2)
+    // During a weight cut the plan lines explain low energy instead.
+    const cutting = plan && reportContext(plan, weekStart, weekEnd).weightCut;
+    if (stats.averageSleep != null && stats.averageSleep <= 2)
+      improve.push({ key: 'lowSleep', params: { avg: stats.averageSleep } });
+    if (stats.averageBody != null && stats.averageBody <= 2)
+      improve.push({ key: 'lowBody', params: { avg: stats.averageBody } });
+    if (stats.averageEnergy !== null && stats.averageEnergy <= 2 && !cutting)
       improve.push({ key: 'lowEnergy', params: { avg: stats.averageEnergy } });
   }
 
@@ -187,6 +210,32 @@ export function buildReport(input: {
   if (unexplained > 0) improve.push({ key: 'noReasons', params: { count: unexplained } });
 
   if (streak !== null && streak >= 2) wentWell.push({ key: 'streak', params: { weeks: streak } });
+
+  let planHighlights = {};
+  if (plan) {
+    const inThisWeek = (d: { date: IsoDate }) => d.date >= weekStart && d.date <= weekEnd;
+    const missed = plan.missed.filter(inThisWeek);
+    const weekAttendance = attendance(current, missed);
+    const techniques = techniqueTotals(plan.techniques.filter(inThisWeek));
+    const context = reportContext(plan, weekStart, weekEnd);
+    const lines = planLines({
+      sessions: current,
+      attendance: weekAttendance,
+      techniques,
+      context,
+      averageEnergy: stats.averageEnergy,
+      periodEnd: weekEnd,
+    });
+    summary.push(...lines.summary);
+    wentWell.push(...lines.wentWell);
+    improve.push(...lines.improve);
+    planHighlights = {
+      attendance: weekAttendance,
+      missed: missedItems(missed),
+      techniques,
+      context,
+    };
+  }
 
   return {
     stats,
@@ -202,6 +251,7 @@ export function buildReport(input: {
         .slice(0, 5)
         .map((s) => toReportSession(s, sports)),
       injuries: current.filter((s) => s.injured).map((s) => toReportSession(s, sports)),
+      ...planHighlights,
     },
     conclusion: { summary, wentWell, improve },
     streak,

@@ -5,6 +5,7 @@ import { loadDaysPerWeek, loadGoals, loadSessions, mergeSports } from '../stats/
 import { streaks } from '../stats/metrics';
 import { withDeadlockRetry } from '../../lib/transactions';
 import { buildReport } from './build';
+import { loadPlanFacts } from './plan-facts';
 import { awardAchievements } from '../achievements/award';
 
 /** Reports appear on Sunday from this hour, local time. */
@@ -29,7 +30,7 @@ export async function generateReport(
 ): Promise<boolean> {
   const { prisma } = ctx;
   const weekEnd = addDays(weekStart, 6);
-  const [period, goalData, daysPerWeek, prefs] = await Promise.all([
+  const [period, goalData, daysPerWeek, prefs, plan] = await Promise.all([
     loadSessions(prisma, userId, addDays(weekStart, -7), weekEnd),
     loadGoals(prisma, userId, timezone),
     loadDaysPerWeek(prisma, userId),
@@ -37,6 +38,7 @@ export async function generateReport(
       where: { userId },
       select: { notifyWeeklyReport: true, notifyGoals: true },
     }),
+    loadPlanFacts(prisma, userId, weekStart, weekEnd, (d) => todayIn(timezone, d)),
   ]);
   const content = buildReport({
     weekStart,
@@ -45,6 +47,7 @@ export async function generateReport(
     sports: mergeSports(period.sports, goalData.sports),
     // The streak as it stood at the end of this week.
     streak: streaks(daysPerWeek, goalData.goals, weekEnd).current,
+    plan,
   });
   const link = `/reports/${weekStart}`;
   const { goalsAchieved, goalsTotal } = content.stats;

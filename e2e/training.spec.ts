@@ -1,26 +1,40 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 
-/** Walks through the check-in questions of a new training. */
+/** Walks through the check-in questions of an extra training, in the order of the day. */
 async function checkIn(
   page: Page,
-  a: { rating: string; late?: boolean; training: string; energy: string; duration: string },
+  a: { training: string; late?: boolean; rating: string; energy: string },
 ) {
   const dialog = page.getByRole('dialog');
-  await expect(dialog.getByText('Question 1 of 6')).toBeVisible();
-  await dialog.getByRole('button', { name: new RegExp(a.rating) }).click();
-  await dialog.getByLabel('What made it go badly?').fill('Slept badly');
+  await expect(dialog.getByText('Question 1 of 7')).toBeVisible();
+  await dialog.getByLabel('Training', { exact: true }).fill(a.training);
   await dialog.getByRole('button', { name: 'Next' }).click();
   await dialog.getByRole('button', { name: a.late ? 'Late' : 'On time' }).click();
-  await dialog.getByLabel('Training', { exact: true }).fill(a.training);
+  if (a.late) {
+    await dialog.getByLabel('Why were you late?').fill('Traffic');
+    await dialog.getByRole('button', { name: 'Next' }).click();
+  }
+  await dialog.getByRole('button', { name: new RegExp(a.rating) }).click();
+  await dialog.getByLabel('What made it go badly?').fill('Slept badly');
   await dialog.getByRole('button', { name: 'Next' }).click();
   await dialog.getByRole('button', { name: new RegExp(a.energy) }).click();
   await dialog.getByLabel('Why was your energy low?').fill('Short night');
   await dialog.getByRole('button', { name: 'Next' }).click();
-  await dialog.getByRole('button', { name: a.duration, exact: true }).click();
-  await dialog.getByRole('button', { name: 'Next' }).click();
+  await dialog.getByRole('button', { name: /Okay/ }).click(); // sleep
   await dialog.getByRole('button', { name: 'No', exact: true }).click();
+  await expect(dialog.getByText('How does your body feel?')).toBeVisible();
+  await dialog.getByRole('button', { name: /Okay/ }).click();
   await expect(dialog.getByRole('heading', { name: 'Check your answers' })).toBeVisible();
+}
+
+/** After saving, Grindlog suggests the to-do list; this test says no. */
+async function finish(page: Page) {
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Save training' }).click();
+  await expect(dialog.getByText('Training saved.')).toBeVisible();
+  await dialog.getByRole('button', { name: 'No, done' }).click();
+  await expect(dialog).toBeHidden();
 }
 
 // Logging, editing and deleting trainings through the calendar, history and settings.
@@ -41,40 +55,60 @@ test('training calendar', async ({ page }, testInfo) => {
   await page.getByLabel('Email').fill(`e2e-${id}@test.pace.invalid`);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page).toHaveURL(/\/profile$/);
+  // New accounts start in the guided setup; these tests skip it.
+  await expect(page).toHaveURL(/\/welcome$/);
+  await page.getByRole('button', { name: 'Finish later' }).click();
+  await expect(page).toHaveURL(/\/$/);
 
   await page.getByRole('link', { name: 'Calendar' }).first().click();
   await expect(page.getByRole('heading', { name: 'Calendar', level: 1 })).toBeVisible();
 
-  // The check-in asks one question at a time; empty answers are not accepted.
+  // The check-in asks one question at a time, in the order of the day; empty answers are
+  // not accepted, and the duration isn't asked (it is changed in the summary).
   await page.getByRole('button', { name: 'Add training' }).first().click();
   const dialog = page.getByRole('dialog');
-  await dialog.getByRole('button', { name: /Good/ }).click();
-  await dialog.getByLabel('What made it go well?').fill('Great sparring partner');
-  await dialog.getByRole('button', { name: 'Next' }).click();
-  await dialog.getByRole('button', { name: 'On time' }).click();
   await dialog.getByRole('button', { name: 'Next' }).click();
   await expect(dialog.getByText('Type at least 2 letters.')).toBeVisible();
   await dialog.getByLabel('Training', { exact: true }).fill('MMA');
   await dialog.getByRole('button', { name: 'Next' }).click();
+  await dialog.getByRole('button', { name: 'On time' }).click();
+  await dialog.getByRole('button', { name: /Good/ }).first().click();
+  await dialog.getByLabel('What made it go well?').fill('Great sparring partner');
+  await dialog.getByRole('button', { name: 'Next' }).click();
   await dialog.getByRole('button', { name: /High/ }).first().click();
   await dialog.getByRole('button', { name: 'Next' }).click(); // the reason is optional
-  await dialog.getByRole('button', { name: 'Next' }).click();
-  await expect(dialog.getByText('Choose how long you trained.')).toBeVisible();
-  await dialog.getByLabel('Hours').fill('1');
-  await dialog.getByLabel('Minutes').fill('30');
+  await expect(dialog.getByText('How did you sleep?')).toBeVisible();
+  await dialog.getByRole('button', { name: /Very bad/ }).click();
+  await dialog.getByLabel('Why did you sleep badly?').fill('Noisy street');
   await dialog.getByRole('button', { name: 'Next' }).click();
   await dialog.getByRole('button', { name: 'Yes', exact: true }).click();
+  // With an injury Grindlog asks whether the user could keep training.
   await dialog.getByLabel(/Where does it hurt/).fill('Left knee');
   await dialog.getByLabel(/Why do you think/).fill('Landed wrong');
   await dialog.getByRole('button', { name: 'Next' }).click();
+  await expect(dialog.getByText('Choose whether you could keep training.')).toBeVisible();
+  await dialog.getByRole('button', { name: 'No, I had to stop' }).click();
+  await dialog.getByRole('button', { name: 'Next' }).click();
+  // Last: how the body feels, with a reason when it's bad.
+  await dialog.getByRole('button', { name: /Not good/ }).click();
+  await dialog.getByLabel('What do you feel in your body?').fill('Sore knee');
+  await dialog.getByRole('button', { name: 'Next' }).click();
   await expect(dialog.getByRole('heading', { name: 'Check your answers' })).toBeVisible();
+  await expect(dialog.getByText('Noisy street')).toBeVisible();
   await expect(dialog.getByText('Left knee')).toBeVisible();
+  await expect(dialog.getByText('Sore knee')).toBeVisible();
   await expect(dialog.getByText('Landed wrong')).toBeVisible();
   await expect(dialog.getByText('Great sparring partner')).toBeVisible();
+  // Without a schedule the duration is an hour; change it here.
+  await dialog.getByRole('button', { name: 'Change: Time' }).click();
+  await dialog.getByRole('button', { name: '1:30 h', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Next' }).click();
   await dialog.getByLabel(/Anything else to add/).fill('Good sparring, slow start.');
   await shot('form');
+  // After saving Grindlog suggests a to-do list for the sport.
   await dialog.getByRole('button', { name: 'Save training' }).click();
+  await expect(dialog.getByText(/You don't have a to-do list for MMA yet/)).toBeVisible();
+  await dialog.getByRole('button', { name: 'No, done' }).click();
   await expect(dialog).toBeHidden();
 
   await expect(page.getByText('1:30 h').filter({ visible: true }).first()).toBeVisible();
@@ -101,14 +135,12 @@ test('training calendar', async ({ page }, testInfo) => {
   // A second training with a name the user types: it becomes a sport of their own.
   await page.getByRole('button', { name: 'Add training' }).first().click();
   await checkIn(page, {
-    rating: 'Not great',
-    late: true,
     training: 'Sambo',
+    late: true,
+    rating: 'Not great',
     energy: 'Low',
-    duration: '45 min',
   });
-  await dialog.getByRole('button', { name: 'Save training' }).click();
-  await expect(dialog).toBeHidden();
+  await finish(page);
   await expect(stats.getByText('Trainings', { exact: true }).locator('..')).toContainText('2');
 
   await page.getByText('Week', { exact: true }).click();

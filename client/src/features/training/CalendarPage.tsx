@@ -6,7 +6,9 @@ import {
   startOfMonth,
   startOfWeek,
   todayIn,
+  type PlannedTraining,
   type TrainingSession,
+  type Weekday,
 } from '@pace/shared';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -17,6 +19,10 @@ import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { SegmentedControl } from '../../components/SegmentedControl';
 import { useCurrentUser } from '../auth/session';
+import { MissedDialog } from '../plan/MissedDialog';
+import { PlannedRow } from '../plan/PlannedRow';
+import { usePlan, usePlannedCalendar } from '../plan/queries';
+import { weekdayOf } from './weekday';
 import { sportName } from '../profile/sports';
 import { formatDay, formatDuration } from './format';
 import { useCalendarSessions } from './queries';
@@ -25,7 +31,7 @@ import { SessionDialog } from './SessionDialog';
 import { StatsSummary } from './StatsSummary';
 
 type View = 'month' | 'week';
-type DialogState = { session?: TrainingSession; date?: string } | null;
+type DialogState = { session?: TrainingSession; date?: string; planned?: PlannedTraining } | null;
 
 /** The days shown in the grid: whole weeks, Monday to Sunday. */
 function visibleDays(view: View, anchor: string) {
@@ -51,12 +57,38 @@ export function CalendarPage() {
   const from = days[0]!;
   const to = days[days.length - 1]!;
   const sessions = useCalendarSessions(from, to);
+  const plannedQuery = usePlannedCalendar(from, to);
+  const plan = usePlan();
+  const [missed, setMissed] = useState<PlannedTraining | null>(null);
+  const plannedDays = new Set(plan.data?.schedule.map((s) => s.weekday));
+  const hasSchedule = plannedDays.size > 0;
 
   const byDay = useMemo(() => {
     const map = new Map<string, TrainingSession[]>();
     for (const s of sessions.data ?? []) map.set(s.date, [...(map.get(s.date) ?? []), s]);
     return map;
   }, [sessions.data]);
+
+  // Planned trainings that weren't done: done ones already show as their session.
+  const plannedByDay = useMemo(() => {
+    const map = new Map<string, PlannedTraining[]>();
+    for (const p of plannedQuery.data ?? []) {
+      if (p.status !== 'done') map.set(p.date, [...(map.get(p.date) ?? []), p]);
+    }
+    return map;
+  }, [plannedQuery.data]);
+
+  /** What an empty day says: rest day by the schedule, nothing planned, or nothing logged. */
+  const emptyText = (day: string) =>
+    hasSchedule && !plannedDays.has(weekdayOf(day) as Weekday)
+      ? t('training.calendar.restDay')
+      : day > today
+        ? t('training.calendar.nothingPlanned')
+        : t('training.calendar.noTraining');
+  const plannedActions = (p: PlannedTraining) => ({
+    onYes: () => setDialog({ planned: p, date: p.date }),
+    onNo: () => setMissed(p),
+  });
 
   // Statistics follow what the user is looking at: the month itself, or the week.
   const statsFrom = view === 'month' ? startOfMonth(anchor) : from;
@@ -77,6 +109,7 @@ export function CalendarPage() {
   const openNew = (date?: string) => setDialog({ date: date ?? today });
   const openSession = (session: TrainingSession) => setDialog({ session });
   const selectedSessions = byDay.get(selected) ?? [];
+  const selectedPlanned = plannedByDay.get(selected) ?? [];
 
   return (
     <>
@@ -147,6 +180,7 @@ export function CalendarPage() {
               today={today}
               selected={selected}
               byDay={byDay}
+              plannedByDay={plannedByDay}
               onSelectDay={setSelected}
               onSelectSession={openSession}
             />
@@ -155,6 +189,9 @@ export function CalendarPage() {
               days={days}
               today={today}
               byDay={byDay}
+              plannedByDay={plannedByDay}
+              emptyText={emptyText}
+              plannedActions={plannedActions}
               onAdd={openNew}
               onSelectSession={openSession}
             />
@@ -176,18 +213,17 @@ export function CalendarPage() {
                 )
               }
             >
-              {selectedSessions.length ? (
+              {selectedSessions.length || selectedPlanned.length ? (
                 <div className="flex flex-col gap-2">
                   {selectedSessions.map((s) => (
                     <SessionCard key={s.id} session={s} onSelect={openSession} />
                   ))}
+                  {selectedPlanned.map((p) => (
+                    <PlannedRow key={p.slotId} planned={p} {...plannedActions(p)} />
+                  ))}
                 </div>
               ) : (
-                <p className="text-sm text-muted">
-                  {selected > today
-                    ? t('training.calendar.futureDay')
-                    : t('training.calendar.restDay')}
-                </p>
+                <p className="text-sm text-muted">{emptyText(selected)}</p>
               )}
             </Card>
           )}
@@ -204,8 +240,10 @@ export function CalendarPage() {
         open={dialog !== null}
         session={dialog?.session}
         date={dialog?.date}
+        planned={dialog?.planned}
         onClose={() => setDialog(null)}
       />
+      <MissedDialog planned={missed} onClose={() => setMissed(null)} />
     </>
   );
 }
@@ -229,6 +267,7 @@ interface MonthGridProps {
   today: string;
   selected: string;
   byDay: Map<string, TrainingSession[]>;
+  plannedByDay: Map<string, PlannedTraining[]>;
   onSelectDay: (date: string) => void;
   onSelectSession: (session: TrainingSession) => void;
 }
@@ -239,6 +278,7 @@ function MonthGrid({
   today,
   selected,
   byDay,
+  plannedByDay,
   onSelectDay,
   onSelectSession,
 }: MonthGridProps) {
@@ -249,6 +289,7 @@ function MonthGrid({
       <div className="grid grid-cols-7">
         {days.map((day) => {
           const list = byDay.get(day) ?? [];
+          const planned = plannedByDay.get(day) ?? [];
           const inMonth = day.startsWith(month);
           const isSelected = day === selected;
           const label = formatDay(day, i18n.language, {
@@ -291,6 +332,14 @@ function MonthGrid({
                     style={{ backgroundColor: s.sport.color }}
                   />
                 ))}
+                {/* Planned but not done: an open ring. */}
+                {planned.slice(0, 4).map((p) => (
+                  <span
+                    key={p.slotId}
+                    className="size-1.5 rounded-full border"
+                    style={{ borderColor: p.sport.color }}
+                  />
+                ))}
               </span>
               {/* Larger screens: a chip per session. */}
               <span className="relative mt-1 hidden flex-col gap-0.5 sm:flex">
@@ -308,6 +357,16 @@ function MonthGrid({
                       · {formatDuration(s.durationMinutes)}
                     </span>
                   </button>
+                ))}
+                {planned.slice(0, Math.max(0, 3 - list.length)).map((p) => (
+                  <span
+                    key={p.slotId}
+                    className={`pointer-events-none truncate rounded-md border border-dashed px-1.5 py-0.5 text-[11px] leading-4 ${p.status === 'missed' ? 'text-muted line-through' : ''}`}
+                    style={{ borderColor: p.sport.color }}
+                  >
+                    <span className="font-medium">{sportName(t, p.sport)}</span>
+                    <span className="tabular text-muted"> · {p.start}</span>
+                  </span>
                 ))}
                 {list.length > 3 && (
                   <span className="pointer-events-none px-1.5 text-[11px] text-muted">
@@ -327,16 +386,29 @@ interface WeekColumnsProps {
   days: string[];
   today: string;
   byDay: Map<string, TrainingSession[]>;
+  plannedByDay: Map<string, PlannedTraining[]>;
+  emptyText: (day: string) => string;
+  plannedActions: (p: PlannedTraining) => { onYes: () => void; onNo: () => void };
   onAdd: (date: string) => void;
   onSelectSession: (session: TrainingSession) => void;
 }
 
-function WeekColumns({ days, today, byDay, onAdd, onSelectSession }: WeekColumnsProps) {
+function WeekColumns({
+  days,
+  today,
+  byDay,
+  plannedByDay,
+  emptyText,
+  plannedActions,
+  onAdd,
+  onSelectSession,
+}: WeekColumnsProps) {
   const { t, i18n } = useTranslation();
   return (
     <ol className="flex flex-col gap-2">
       {days.map((day) => {
         const list = byDay.get(day) ?? [];
+        const planned = plannedByDay.get(day) ?? [];
         const longLabel = formatDay(day, i18n.language, {
           weekday: 'long',
           day: 'numeric',
@@ -373,10 +445,11 @@ function WeekColumns({ days, today, byDay, onAdd, onSelectSession }: WeekColumns
               {list.map((s) => (
                 <SessionCard key={s.id} session={s} onSelect={onSelectSession} />
               ))}
-              {list.length === 0 && (
-                <p className="py-1 text-sm text-muted">
-                  {day > today ? t('training.calendar.futureDay') : t('training.calendar.restDay')}
-                </p>
+              {planned.map((p) => (
+                <PlannedRow key={p.slotId} planned={p} {...plannedActions(p)} />
+              ))}
+              {list.length === 0 && planned.length === 0 && (
+                <p className="py-1 text-sm text-muted">{emptyText(day)}</p>
               )}
             </div>
           </li>

@@ -14,6 +14,7 @@ import { catalogRouter } from './modules/catalog/catalog.routes';
 import { healthRouter } from './modules/health/health.routes';
 import { meRouter } from './modules/me/me.routes';
 import { goalsRouter } from './modules/goals/goals.routes';
+import { planRouter } from './modules/plan/plan.routes';
 import { notificationsRouter } from './modules/notifications/notifications.routes';
 import { reportsRouter } from './modules/reports/reports.routes';
 import { feedRouter } from './modules/social/feed.routes';
@@ -59,7 +60,7 @@ export function createApp(
           // Fonts and styles are bundled with the app; nothing loads from other sites.
           'font-src': ["'self'", 'data:'],
           'style-src': ["'self'", "'unsafe-inline'"],
-          // PACE is never meant to be shown inside another site's frame.
+          // Grindlog is never meant to be shown inside another site's frame.
           'frame-ancestors': ["'none'"],
         },
       },
@@ -107,6 +108,7 @@ export function createApp(
   api.use('/users', usersRouter(ctx));
   api.use(catalogRouter(ctx));
   api.use(trainingRouter(ctx));
+  api.use(planRouter(ctx));
   api.use(statsRouter(ctx));
   api.use(goalsRouter(ctx));
   api.use(reportsRouter(ctx));

@@ -47,6 +47,10 @@ export const sessionInputSchema = z.object({
   punctuality: punctualitySchema,
   rating: scoreSchema,
   energy: scoreSchema,
+  /** How the user slept; optional so older clients keep working. */
+  sleep: scoreSchema.nullable().default(null),
+  /** How the body feels after training; optional so older clients keep working. */
+  body: scoreSchema.nullable().default(null),
   // No longer asked by the app; kept so older sessions keep their values when edited.
   motivation: scoreSchema.nullable().default(null),
   intensity: scoreSchema.nullable().default(null),
@@ -55,6 +59,12 @@ export const sessionInputSchema = z.object({
   injuryCause: reasonSchema(REASON_MAX),
   ratingReason: reasonSchema(REASON_MAX),
   energyReason: reasonSchema(REASON_MAX),
+  sleepReason: reasonSchema(REASON_MAX),
+  bodyReason: reasonSchema(REASON_MAX),
+  /** Why the user was late; only kept when late. */
+  lateReason: reasonSchema(REASON_MAX),
+  /** Asked when injured: could the user keep training? */
+  injuryContinued: z.boolean().nullable().default(null),
   reflection: z
     .string()
     .trim()
@@ -62,6 +72,13 @@ export const sessionInputSchema = z.object({
     .transform((v) => (v === '' ? null : v))
     .nullable(),
   shareDetails: z.boolean(),
+  /** The planned training this check-in answers. */
+  slotId: z.uuid().nullable().default(null),
+  /** Items of the sport's to-do list and how often each was done. */
+  techniques: z
+    .array(z.object({ techniqueId: z.uuid(), reps: z.number().int().min(1).max(1000) }))
+    .max(100)
+    .default([]),
 });
 export type SessionInput = z.infer<typeof sessionInputSchema>;
 export type SessionInputValues = z.input<typeof sessionInputSchema>;
@@ -118,10 +135,27 @@ export interface TrainingSession {
   injuryCause: string | null;
   ratingReason: string | null;
   energyReason: string | null;
+  lateReason: string | null;
+  /** Null on sessions logged before it was asked. */
+  body: number | null;
+  bodyReason: string | null;
+  /** Null on sessions logged without the question. */
+  sleep: number | null;
+  sleepReason: string | null;
+  injuryContinued: boolean | null;
   reflection: string | null;
   shareDetails: boolean;
+  slotId: string | null;
+  techniques: SessionTechnique[];
   createdAt: string;
   updatedAt: string;
+}
+
+export interface SessionTechnique {
+  techniqueId: string;
+  name: string;
+  target: number | null;
+  reps: number;
 }
 
 export interface SessionPage {

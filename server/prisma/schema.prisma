@@ -85,6 +85,19 @@ enum AchievementCategory {
   MILESTONE
 }
 
+enum MissedReason {
+  SICK
+  OVERSLEPT
+  INJURY
+  NO_MOTIVATION
+  OTHER
+}
+
+enum ReportPeriod {
+  MONTH
+  YEAR
+}
+
 enum NotificationType {
   FRIEND_REQUEST
   FRIEND_ACCEPTED
@@ -124,6 +137,12 @@ model User {
   receivedRequests  Friendship[]         @relation("Addressee")
   reactionsGiven    Reaction[]           @relation("ReactionFrom")
   reactionsReceived Reaction[]           @relation("ReactionTo")
+  scheduleSlots     ScheduleSlot[]
+  techniques        Technique[]
+  missedTrainings   MissedTraining[]
+  competitions      Competition[]
+  weightCuts        WeightCut[]
+  periodReports     PeriodReport[]
 }
 
 // "Current weight" is not stored here: it is the latest WeightMeasurement.
@@ -137,6 +156,8 @@ model UserProfile {
   trainingLevel TrainingLevel @default(BEGINNER)
   personalGoals String?       @db.Text
   timezone      String        @default("Europe/Amsterdam") @db.VarChar(64)
+  /// Set when the user finished (or skipped) the guided setup after registering.
+  onboardedAt   DateTime?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -210,10 +231,14 @@ model Sport {
   color   String  @db.Char(7)
   ownerId String? @db.Char(36)
 
-  owner    User?             @relation("CustomSports", fields: [ownerId], references: [id], onDelete: Cascade)
-  sessions TrainingSession[]
-  users    UserSport[]
-  goals    WeeklyGoal[]
+  owner         User?             @relation("CustomSports", fields: [ownerId], references: [id], onDelete: Cascade)
+  sessions      TrainingSession[]
+  users         UserSport[]
+  goals         WeeklyGoal[]
+  scheduleSlots ScheduleSlot[]
+  techniques    Technique[]
+  missed        MissedTraining[]
+  competitions  Competition[]
 
   @@unique([ownerId, name])
 }
@@ -273,18 +298,142 @@ model TrainingSession {
   injuryCause     String?     @db.VarChar(500) // why the user thinks it happened; private
   ratingReason    String?     @db.VarChar(500) // why the training went well or badly; private
   energyReason    String?     @db.VarChar(500) // why energy was high or low; private
+  sleep           Int?        @db.TinyInt // how the user slept the night before, CHECK 1..5; null when not asked
+  sleepReason     String?     @db.VarChar(500) // why they slept well or badly; private
+  lateReason      String?     @db.VarChar(500) // why the user was late; private
+  body            Int?        @db.TinyInt // how the body feels after training, CHECK 1..5; null on older sessions
+  bodyReason      String?     @db.VarChar(500) // what the user feels in their body; private
   reflection      String?     @db.Text // private unless shareDetails
   shareDetails    Boolean     @default(false)
+  /// Whether the user could keep training with the injury; null when not injured or not asked.
+  injuryContinued Boolean?
+  /// The planned training this check-in answers; null for unplanned trainings.
+  slotId          String?     @db.Char(36)
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
-  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  sport Sport @relation(fields: [sportId], references: [id], onDelete: Restrict)
-  gym   Gym?  @relation(fields: [gymId], references: [id], onDelete: SetNull)
+  user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sport      Sport              @relation(fields: [sportId], references: [id], onDelete: Restrict)
+  gym        Gym?               @relation(fields: [gymId], references: [id], onDelete: SetNull)
+  slot       ScheduleSlot?      @relation(fields: [slotId], references: [id], onDelete: SetNull)
+  techniques SessionTechnique[]
 
   @@index([userId, date])
   @@index([sportId])
   @@index([gymId])
+  @@index([slotId])
+}
+
+// ---------- Plan: schedule, technique lists, competitions, weight cut ----------
+
+/// One planned training in the user's week. Weekdays without slots are rest days.
+model ScheduleSlot {
+  id          String   @id @default(uuid()) @db.Char(36)
+  userId      String   @db.Char(36)
+  weekday     Int      @db.TinyInt // 1 = Monday … 7 = Sunday, CHECK 1..7
+  startMinute Int      @db.SmallInt // minutes after midnight, local time, CHECK 0..1439
+  endMinute   Int      @db.SmallInt // CHECK startMinute < endMinute <= 1440
+  sportId     String   @db.Char(36)
+  createdAt   DateTime @default(now())
+
+  user     User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sport    Sport             @relation(fields: [sportId], references: [id], onDelete: Cascade)
+  sessions TrainingSession[]
+  missed   MissedTraining[]
+
+  @@index([userId, weekday])
+  @@index([sportId])
+}
+
+/// An item on a sport's to-do list, e.g. "spinning kick to the body", with an optional target count.
+model Technique {
+  id         String    @id @default(uuid()) @db.Char(36)
+  userId     String    @db.Char(36)
+  sportId    String    @db.Char(36)
+  name       String    @db.VarChar(80)
+  target     Int?      @db.SmallInt // reps per training, CHECK 1..1000
+  position   Int       @db.SmallInt
+  createdAt  DateTime  @default(now())
+  /// Removed from the list; kept so old trainings still show what was done.
+  archivedAt DateTime?
+
+  user  User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sport Sport              @relation(fields: [sportId], references: [id], onDelete: Cascade)
+  logs  SessionTechnique[]
+
+  @@index([userId, sportId])
+  @@index([sportId])
+}
+
+/// How often a technique was done in one training.
+model SessionTechnique {
+  sessionId   String @db.Char(36)
+  techniqueId String @db.Char(36)
+  reps        Int    @db.SmallInt // CHECK 1..1000
+
+  session   TrainingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  technique Technique       @relation(fields: [techniqueId], references: [id], onDelete: Cascade)
+
+  @@id([sessionId, techniqueId])
+  @@index([techniqueId])
+}
+
+/// A planned training the user didn't go to, with the reason.
+model MissedTraining {
+  id        String       @id @default(uuid()) @db.Char(36)
+  userId    String       @db.Char(36)
+  slotId    String?      @db.Char(36)
+  sportId   String       @db.Char(36)
+  date      DateTime     @db.Date
+  reason    MissedReason
+  note      String?      @db.VarChar(500) // private
+  createdAt DateTime     @default(now())
+
+  user  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slot  ScheduleSlot? @relation(fields: [slotId], references: [id], onDelete: SetNull)
+  sport Sport         @relation(fields: [sportId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date, slotId])
+  @@index([slotId])
+  @@index([sportId])
+}
+
+model Competition {
+  id            String   @id @default(uuid()) @db.Char(36)
+  userId        String   @db.Char(36)
+  name          String   @db.VarChar(100)
+  date          DateTime @db.Date
+  sportId       String?  @db.Char(36)
+  /// What kind of competition, in the user's own words (e.g. "amateur fight, 3 x 2 min").
+  kind          String?  @db.VarChar(100)
+  weightClassKg Decimal? @db.Decimal(5, 2)
+  createdAt     DateTime @default(now())
+
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sport     Sport?      @relation(fields: [sportId], references: [id], onDelete: SetNull)
+  weightCut WeightCut[]
+
+  @@index([userId, date])
+  @@index([sportId])
+}
+
+/// Losing weight towards a target by a deadline. At most one is active (endedAt null).
+model WeightCut {
+  id            String    @id @default(uuid()) @db.Char(36)
+  userId        String    @db.Char(36)
+  startKg       Decimal   @db.Decimal(5, 2)
+  targetKg      Decimal   @db.Decimal(5, 2)
+  startedOn     DateTime  @db.Date
+  deadline      DateTime  @db.Date
+  competitionId String?   @db.Char(36)
+  createdAt     DateTime  @default(now())
+  endedAt       DateTime?
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  competition Competition? @relation(fields: [competitionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, endedAt])
+  @@index([competitionId])
 }
 
 // ---------- Goals & reports ----------
@@ -323,6 +472,22 @@ model WeeklyReport {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, weekStart])
+}
+
+/// Monthly and yearly reports, stored as a snapshot like the weekly ones.
+model PeriodReport {
+  id          String       @id @default(uuid()) @db.Char(36)
+  userId      String       @db.Char(36)
+  period      ReportPeriod
+  periodStart DateTime     @db.Date
+  timezone    String       @db.VarChar(64)
+  content     Json
+  generatedAt DateTime     @default(now())
+  viewedAt    DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, period, periodStart])
 }
 
 // ---------- Social ----------

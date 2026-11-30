@@ -1,8 +1,8 @@
-# PACE – Social Training & Performance Tracker
+# Grindlog – Social Training & Performance Tracker
 
 [![CI](https://github.com/carlos94ds/Pace/actions/workflows/ci.yml/badge.svg)](https://github.com/carlos94ds/Pace/actions/workflows/ci.yml)
 
-PACE helps athletes train with more discipline and consistency. It combines a training calendar, a personal performance dashboard, automatic weekly reports and a privacy-first social layer where friends motivate each other.
+Grindlog helps athletes train with more discipline and consistency. It combines a training calendar, a personal performance dashboard, automatic weekly reports and a privacy-first social layer where friends motivate each other.
 
 ## Status
 

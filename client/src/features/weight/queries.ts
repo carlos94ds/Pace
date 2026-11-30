@@ -11,7 +11,11 @@ export function useAddWeight() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (form: FormData) => api<WeightEntry>('/weights', { method: 'POST', body: form }),
-    onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: KEY });
+      // The weight cut on the dashboard shows the latest weight.
+      await client.invalidateQueries({ queryKey: ['training', 'today'] });
+    },
   });
 }
 

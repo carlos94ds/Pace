@@ -19,12 +19,25 @@ export const sessionSelect = {
   injuryCause: true,
   ratingReason: true,
   energyReason: true,
+  lateReason: true,
+  body: true,
+  bodyReason: true,
+  sleep: true,
+  sleepReason: true,
+  injuryContinued: true,
   reflection: true,
   shareDetails: true,
+  slotId: true,
   createdAt: true,
   updatedAt: true,
   sport: { select: sportSelect },
   gym: { select: gymSelect },
+  techniques: {
+    select: {
+      reps: true,
+      technique: { select: { id: true, name: true, target: true, position: true } },
+    },
+  },
 } satisfies Prisma.TrainingSessionSelect;
 
 type Row = Prisma.TrainingSessionGetPayload<{ select: typeof sessionSelect }>;
@@ -33,6 +46,14 @@ type Row = Prisma.TrainingSessionGetPayload<{ select: typeof sessionSelect }>;
 export function toOwnerSession(row: Row): TrainingSession {
   return {
     ...row,
+    techniques: row.techniques
+      .sort((a, b) => a.technique.position - b.technique.position)
+      .map(({ reps, technique }) => ({
+        techniqueId: technique.id,
+        name: technique.name,
+        target: technique.target,
+        reps,
+      })),
     date: fromUtcDate(row.date),
     punctuality: toApi(row.punctuality),
     createdAt: row.createdAt.toISOString(),

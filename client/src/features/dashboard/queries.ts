@@ -1,4 +1,13 @@
-import type { Dashboard, Goal, GoalInput, ReportListItem, WeeklyReport } from '@pace/shared';
+import type {
+  Dashboard,
+  Goal,
+  GoalInput,
+  PeriodReport,
+  PeriodReportListItem,
+  ReportListItem,
+  ReportPeriod,
+  WeeklyReport,
+} from '@pace/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 
@@ -40,6 +49,24 @@ export function useReport(weekStart: string) {
       const report = await api<WeeklyReport>(`/reports/${weekStart}`);
       // Opening a report marks it as viewed: refresh the list's "new" badges.
       void client.invalidateQueries({ queryKey: ['reports'], exact: true });
+      return report;
+    },
+  });
+}
+
+export const usePeriodReports = (period: ReportPeriod) =>
+  useQuery({
+    queryKey: ['reports', 'period', period],
+    queryFn: () => api<PeriodReportListItem[]>(`/reports/period/${period}`),
+  });
+
+export function usePeriodReport(period: string, start: string) {
+  const client = useQueryClient();
+  return useQuery({
+    queryKey: ['reports', 'period', period, start],
+    queryFn: async () => {
+      const report = await api<PeriodReport>(`/reports/period/${period}/${start}`);
+      void client.invalidateQueries({ queryKey: ['reports', 'period', period], exact: true });
       return report;
     },
   });

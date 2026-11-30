@@ -17,7 +17,8 @@
     "reports": "Rapporten",
     "friends": "Vrienden",
     "weight": "Gewicht",
-    "notifications": "Meldingen"
+    "notifications": "Meldingen",
+    "plan": "Mijn plan"
   },
   "fields": {
     "email": "E-mail",
@@ -39,10 +40,10 @@
     "backToLogin": "Terug naar inloggen",
     "login": {
       "title": "Inloggen",
-      "subtitle": "Welkom terug bij PACE.",
+      "subtitle": "Welkom terug bij Grindlog.",
       "forgot": "Wachtwoord vergeten?",
       "submit": "Inloggen",
-      "noAccount": "Nieuw bij PACE?",
+      "noAccount": "Nieuw bij Grindlog?",
       "link": "Inloggen"
     },
     "register": {
@@ -69,7 +70,7 @@
   },
   "profile": {
     "title": "Profiel",
-    "subtitle": "Zo zie je eruit in PACE. Vrienden zien alleen wat je privacyinstellingen toestaan.",
+    "subtitle": "Zo zie je eruit in Grindlog. Vrienden zien alleen wat je privacyinstellingen toestaan.",
     "photo": "Profielfoto",
     "about": "Over jou",
     "training": "Training",
@@ -108,7 +109,7 @@
     "kickboxing": "Kickboksen",
     "boxing": "Boksen",
     "muay-thai": "Muay Thai",
-    "bjj": "BJJ",
+    "bjj": "Jiu-jitsu (BJJ)",
     "wrestling": "Worstelen",
     "judo": "Judo",
     "gym": "Gym / Kracht",
@@ -116,7 +117,9 @@
     "running": "Hardlopen",
     "cycling": "Wielrennen",
     "swimming": "Zwemmen",
-    "mobility": "Mobiliteit / Yoga"
+    "mobility": "Mobiliteit / Yoga",
+    "taekwondo": "Taekwondo",
+    "striking": "Striking"
   },
   "settings": {
     "title": "Instellingen",
@@ -128,21 +131,21 @@
       "system": "Systeem"
     },
     "textSize": "Tekstgrootte",
-    "textSizeHelp": "Maakt alle tekst in PACE kleiner of groter.",
+    "textSizeHelp": "Maakt alle tekst in Grindlog kleiner of groter.",
     "textSizes": {
       "small": "Klein",
       "medium": "Middel",
       "large": "Groot"
     },
     "language": "Taal",
-    "languageHelp": "Alle tekst in PACE verandert direct.",
+    "languageHelp": "Alle tekst in Grindlog verandert direct.",
     "nav": {
       "account": "Account",
       "privacy": "Privacy",
       "notifications": "Meldingen",
       "appearance": "Weergave",
       "language": "Taal",
-      "about": "Over PACE",
+      "about": "Over Grindlog",
       "delete": "Account verwijderen",
       "sports": "Mijn sporten"
     },
@@ -189,13 +192,13 @@
         },
         "weight": {
           "label": "Gewicht",
-          "help": "Gewichtsgeschiedenis en foto's. We raden aan dit privé te houden."
+          "help": "Je gewichtsgeschiedenis. We raden aan dit privé te houden."
         }
       }
     },
     "notifications": {
       "title": "Meldingen",
-      "description": "Kies welke meldingen je in PACE ontvangt.",
+      "description": "Kies welke meldingen je in Grindlog ontvangt.",
       "items": {
         "friendRequests": "Vriendschapsverzoeken",
         "friendAccepted": "Geaccepteerde vriendschapsverzoeken",
@@ -216,8 +219,8 @@
       "done": "Je account en al je gegevens zijn verwijderd."
     },
     "about": {
-      "title": "Over PACE",
-      "text": "PACE helpt sporters om gedisciplineerder en consistenter te trainen: een trainingskalender, een persoonlijk prestatiedashboard, weekrapporten en vrienden die elkaar gemotiveerd houden.",
+      "title": "Over Grindlog",
+      "text": "Grindlog helpt sporters om gedisciplineerder en consistenter te trainen: een trainingskalender, een persoonlijk prestatiedashboard, weekrapporten en vrienden die elkaar gemotiveerd houden.",
       "privacy": "Privacy staat voorop. Je gegevens zijn alleen voor jou zichtbaar, tenzij je ze zelf deelt, en als je je account verwijdert, wordt alles verwijderd.",
       "version": "Versie"
     }
@@ -299,7 +302,7 @@
     },
     "api": {
       "unknown_error": "Er ging iets mis. Probeer het opnieuw.",
-      "network_error": "PACE is niet bereikbaar. Controleer je verbinding.",
+      "network_error": "Grindlog is niet bereikbaar. Controleer je verbinding.",
       "internal_error": "Er ging aan onze kant iets mis. Probeer het opnieuw.",
       "invalid_credentials": "Onjuist e-mailadres of wachtwoord.",
       "too_many_requests": "Te veel pogingen. Wacht een paar minuten en probeer het opnieuw.",
@@ -376,8 +379,13 @@
       "month": "Maand",
       "week": "Week",
       "more": "+{{count}} meer",
-      "restDay": "Geen training: rustdag.",
-      "futureDay": "Deze dag is nog niet geweest."
+      "restDay": "Rustdag volgens je rooster.",
+      "planned": "Gepland",
+      "open": "Nog niet ingevuld",
+      "missed": "Gemist",
+      "fill": "Invullen",
+      "nothingPlanned": "Niets gepland.",
+      "noTraining": "Geen training gelogd."
     },
     "stats": {
       "thisMonth": "Deze maand",
@@ -432,7 +440,9 @@
       },
       "punctuality": {
         "question": "Was je op tijd?",
-        "short": "Op tijd"
+        "short": "Op tijd",
+        "lateReason": "Waarom was je te laat?",
+        "latePlaceholder": "Bijvoorbeeld: file, laat wakker, werk liep uit"
       },
       "training": {
         "question": "Welke training heb je gevolgd?",
@@ -441,7 +451,8 @@
         "placeholder": "Bijvoorbeeld: boksen, benen, sparren",
         "recent": "Jouw trainingen",
         "tooShort": "Typ minstens 2 letters.",
-        "short": "Welke training"
+        "short": "Welke training",
+        "others": "Andere sporten"
       },
       "energy": {
         "question": "Hoe was je energieniveau?",
@@ -477,7 +488,11 @@
         "notePlaceholder": "Bijvoorbeeld: mijn linkerknie doet pijn bij squats",
         "noteHint": "Alleen jij ziet dit.",
         "causeLabel": "Waardoor denk je dat je deze blessure hebt? (mag je overslaan)",
-        "causePlaceholder": "Bijvoorbeeld: verkeerd geland, niet opgewarmd, te veel getraind"
+        "causePlaceholder": "Bijvoorbeeld: verkeerd geland, niet opgewarmd, te veel getraind",
+        "continuedQuestion": "Kon je doortrainen?",
+        "continuedYes": "Ja, ik kon doortrainen",
+        "continuedNo": "Nee, ik moest stoppen",
+        "continuedRequired": "Kies of je kon doortrainen."
       },
       "summary": {
         "title": "Klopt alles?",
@@ -487,7 +502,67 @@
         "missing": "Nog niet ingevuld"
       },
       "scoreHint": "Tik op het antwoord dat het beste past.",
-      "reasonHint": "Mag je overslaan. Alleen jij ziet dit. Het komt terug in je weekrapport."
+      "reasonHint": "Mag je overslaan. Alleen jij ziet dit. Het komt terug in je weekrapport.",
+      "techniques": {
+        "question": "Welke technieken heb je gedaan bij {{sport}}?",
+        "hint": "Tik op een techniek om hem af te vinken, of tel met + en − hoe vaak je hem deed. Mag je overslaan.",
+        "short": "Technieken",
+        "summary_one": "{{count}} techniek gedaan",
+        "summary_other": "{{count}} technieken gedaan",
+        "none": "Geen afgevinkt",
+        "target_one": "Doel: {{count}} keer",
+        "target_other": "Doel: {{count}} keer",
+        "less": "Minder",
+        "more": "Meer",
+        "reps": "Aantal keer",
+        "editList": "Lijst aanpassen"
+      },
+      "which": {
+        "hint": "Dit stond vandaag in je rooster.",
+        "other": "Ik deed een extra training die niet in mijn rooster staat"
+      },
+      "saved": {
+        "title": "Training opgeslagen.",
+        "toList": "Wil je doorgaan naar je to-do lijst voor {{sport}} om af te vinken wat je hebt gedaan?",
+        "openList": "Ja, naar mijn to-do lijst",
+        "noList": "Je hebt nog geen to-do lijst voor {{sport}}. Wil je er een maken, met technieken die je wilt oefenen?",
+        "makeList": "Ja, lijst maken",
+        "done": "Nee, klaar"
+      },
+      "sleep": {
+        "question": "Hoe heb je geslapen?",
+        "short": "Slaap",
+        "labels": {
+          "1": "Heel slecht",
+          "2": "Niet goed",
+          "3": "Oké",
+          "4": "Goed",
+          "5": "Heel goed"
+        },
+        "reason": {
+          "good": "Waardoor heb je goed geslapen?",
+          "bad": "Waardoor heb je slecht geslapen?",
+          "goodPlaceholder": "Bijvoorbeeld: op tijd naar bed, veel rust",
+          "badPlaceholder": "Bijvoorbeeld: laat naar bed, stress, vaak wakker"
+        }
+      },
+      "body": {
+        "question": "Hoe voelt je lichaam?",
+        "short": "Lichaam",
+        "labels": {
+          "1": "Heel slecht",
+          "2": "Niet goed",
+          "3": "Oké",
+          "4": "Goed",
+          "5": "Topfit"
+        },
+        "reason": {
+          "good": "Wat maakt dat je lichaam zo goed voelt?",
+          "bad": "Wat voel je in je lichaam?",
+          "goodPlaceholder": "Bijvoorbeeld: goed hersteld, soepel, sterk",
+          "badPlaceholder": "Bijvoorbeeld: stijve benen, moe, pijnlijke schouder"
+        }
+      }
     }
   },
   "charts": {
@@ -562,8 +637,8 @@
     }
   },
   "reports": {
-    "title": "Weekrapporten",
-    "subtitle": "Elke zondag om 18:00 (jouw tijd) analyseert PACE je week.",
+    "title": "Rapporten",
+    "subtitle": "Elke zondag een weekrapport, aan het eind van de maand een maandrapport en aan het eind van het jaar een jaarrapport.",
     "empty": "Nog geen rapporten",
     "emptyHint": "Je eerste rapport verschijnt zondag om 18:00.",
     "new": "Nieuw",
@@ -631,12 +706,125 @@
       "streak": "Je streak staat nu op {{weeks}} weken.",
       "lowEnergy": "Je energie was laag (gemiddeld {{avg, number}} van 5).",
       "injuries_one": "Je had bij {{count}} training een blessure. Let er goed op.",
-      "injuries_other": "Je had bij {{count}} trainingen een blessure. Let er goed op."
+      "injuries_other": "Je had bij {{count}} trainingen een blessure. Let er goed op.",
+      "attendance": "Je deed {{done}} van de {{planned}} geplande trainingen ({{pct}}%).",
+      "attendanceAll_one": "Je was bij je geplande training.",
+      "attendanceAll_other": "Je was bij alle {{count}} geplande trainingen.",
+      "missedOverslept_one": "Je hebt {{count}} keer een training gemist door verslapen.",
+      "missedOverslept_other": "Je hebt {{count}} keer een training gemist door verslapen.",
+      "missedSick_one": "Je hebt {{count}} training gemist omdat je ziek was.",
+      "missedSick_other": "Je hebt {{count}} trainingen gemist omdat je ziek was.",
+      "missedInjury_one": "Je hebt {{count}} training gemist door een blessure.",
+      "missedInjury_other": "Je hebt {{count}} trainingen gemist door een blessure.",
+      "missedOther_one": "Je hebt {{count}} training gemist om een andere reden.",
+      "missedOther_other": "Je hebt {{count}} trainingen gemist om een andere reden.",
+      "lowEnergyWeightCut": "Je energie was laag (gemiddeld {{avg, number}} van 5). Dat past bij afvallen: let goed op eten en slapen.",
+      "weightCutLeft": "Nog {{left, number}} kg tot je doel van {{target, number}} kg.",
+      "weightCutReached": "Je hebt je doelgewicht van {{target, number}} kg gehaald.",
+      "weightDown": "Je bent {{kg, number}} kg afgevallen.",
+      "weightUpDuringCut": "Je bent {{kg, number}} kg aangekomen terwijl je aan het afvallen bent.",
+      "competitionSoon": "Je wedstrijd {{name}} is over {{days}} dagen.",
+      "techniquesDone_one": "Je hebt je technieken {{count}} keer geoefend ({{items}} verschillende).",
+      "techniquesDone_other": "Je hebt je technieken {{count}} keer geoefend ({{items}} verschillende).",
+      "injuryStopped_one": "Je moest {{count}} keer stoppen door een blessure. Neem rust als het nodig is.",
+      "injuryStopped_other": "Je moest {{count}} keer stoppen door een blessure. Neem rust als het nodig is.",
+      "periodNoTraining": "Je hebt in deze periode geen trainingen geregistreerd.",
+      "periodOverview": "Trainingen: {{sessions}} · trainingsdagen: {{days}} · uren: {{hours, number}}.",
+      "periodNoComparison": "Er is nog geen eerdere periode om mee te vergelijken.",
+      "periodHoursUp": "Je trainde {{now, number}} uur, {{pct}}% meer dan {{previous}} ({{before, number}} u).",
+      "periodHoursDown": "Je trainde {{now, number}} uur, {{pct}}% minder dan {{previous}} ({{before, number}} u).",
+      "periodHoursSame": "Je trainde evenveel uren als {{previous}} ({{now, number}} u).",
+      "periodDaysUp": "Meer trainingsdagen dan {{previous}}: {{now}} in plaats van {{before}}.",
+      "periodDaysDown": "Minder trainingsdagen dan {{previous}}: {{now}} in plaats van {{before}}.",
+      "periodAttendanceUp": "Je kwam vaker naar je geplande trainingen: van {{before}}% naar {{now}}%.",
+      "periodAttendanceDown": "Je kwam minder vaak naar je geplande trainingen: van {{before}}% naar {{now}}%.",
+      "missedNoMotivation_one": "Je hebt {{count}} training overgeslagen omdat je geen zin had.",
+      "missedNoMotivation_other": "Je hebt {{count}} trainingen overgeslagen omdat je geen zin had.",
+      "lowSleep": "Je hebt slecht geslapen voor je trainingen (gemiddeld {{avg, number}} van 5).",
+      "lowBody": "Je lichaam voelde niet goed na je trainingen (gemiddeld {{avg, number}} van 5).",
+      "periodRatingUp": "Je trainingen gingen beter dan {{previous}}: gemiddeld {{now, number}} in plaats van {{before, number}}.",
+      "periodRatingDown": "Je trainingen gingen minder goed dan {{previous}}: gemiddeld {{now, number}} in plaats van {{before, number}}.",
+      "periodEnergyUp": "Je had meer energie dan {{previous}}: gemiddeld {{now, number}} in plaats van {{before, number}}.",
+      "periodEnergyDown": "Je had minder energie dan {{previous}}: gemiddeld {{now, number}} in plaats van {{before, number}}.",
+      "periodSleepUp": "Je sliep beter dan {{previous}}: gemiddeld {{now, number}} in plaats van {{before, number}}.",
+      "periodBodyUp": "Je lichaam voelde beter dan {{previous}}: gemiddeld {{now, number}} in plaats van {{before, number}}.",
+      "periodSleepDown": "Je sliep slechter dan {{previous}}: gemiddeld {{now, number}} in plaats van {{before, number}}.",
+      "periodBodyDown": "Je lichaam voelde slechter dan {{previous}}: gemiddeld {{now, number}} in plaats van {{before, number}}.",
+      "techniquesReached_one": "Je haalde het doel van {{count}} techniek op je to-do lijst.",
+      "techniquesReached_other": "Je haalde het doel van {{count}} technieken op je to-do lijst.",
+      "techniquesBehind_one": "Bij {{count}} techniek op je to-do lijst haalde je het doel niet.",
+      "techniquesBehind_other": "Bij {{count}} technieken op je to-do lijst haalde je het doel niet."
     },
     "energySessions": "Je energie",
     "injurySessions": "Blessures",
     "injuryWhere": "Waar",
-    "injuryCause": "Oorzaak"
+    "injuryCause": "Oorzaak",
+    "injuryContinued": "Doorgetraind",
+    "period": {
+      "label": "Soort rapport",
+      "tabs": {
+        "week": "Week",
+        "month": "Maand",
+        "year": "Jaar"
+      },
+      "title": {
+        "month": "Maandrapport",
+        "year": "Jaarrapport"
+      },
+      "this": {
+        "month": "Deze maand",
+        "year": "Dit jaar"
+      },
+      "previousShort": {
+        "month": "Vorige maand",
+        "year": "Vorig jaar"
+      },
+      "previous": {
+        "month": "vorige maand",
+        "year": "vorig jaar"
+      },
+      "noPrevious": {
+        "month": "Vorige maand waren er geen trainingen, dus er is nog niets om te vergelijken.",
+        "year": "Vorig jaar waren er geen trainingen, dus er is nog niets om te vergelijken."
+      },
+      "emptyHint": {
+        "month": "Je eerste maandrapport komt op de laatste dag van de maand om 18:00.",
+        "year": "Je eerste jaarrapport komt op 31 december om 18:00."
+      },
+      "compareTitle": {
+        "month": "Uren per maand",
+        "year": "Uren per jaar"
+      },
+      "days": "Dag {{days}}"
+    },
+    "plan": {
+      "attendanceTitle": "Geplande trainingen",
+      "attendanceDetail": "{{done}} van de {{planned}} geplande trainingen gedaan",
+      "attendance": "Opkomst",
+      "attendanceShort": "opkomst {{pct}}%",
+      "averageEnergy": "Gem. energie",
+      "techniquesTitle": "Technieken",
+      "inSessions_one": "in {{count}} training",
+      "inSessions_other": "in {{count}} trainingen",
+      "contextTitle": "Wat speelde er",
+      "weightCut": "Je was aan het afvallen: van {{start}} kg naar {{target}} kg voor {{deadline}}.",
+      "weight": "Je gewicht ging van {{first}} kg naar {{last}} kg.",
+      "averageSleep": "Gem. slaap",
+      "averageBody": "Gem. lichaam",
+      "averageRating": "Gem. training",
+      "goalReached": "{{name}}: {{pct}}% van je doel",
+      "notableTitle": "Opvallende momenten",
+      "notableHint": "Trainingen die eruit sprongen, met de redenen die je zelf gaf.",
+      "vsPrevious": "vorige periode {{count}}× ({{diff}})",
+      "why": {
+        "late": "Te laat",
+        "rating": "Training: {{label}}",
+        "energy": "Energie: {{label}}",
+        "injury": "Blessure",
+        "sleep": "Slaap: {{label}}",
+        "body": "Lichaam: {{label}}"
+      }
+    }
   },
   "social": {
     "title": "Vrienden",
@@ -744,10 +932,10 @@
   },
   "weight": {
     "title": "Gewicht",
-    "subtitle": "Je gewicht door de tijd. Een foto van de weegschaal mag, maar hoeft niet.",
+    "subtitle": "Je gewicht door de tijd. Vul minstens één keer per week je gewicht in.",
     "add": "Meting toevoegen",
-    "privacyPrivate": "Alleen jij ziet je gewicht en foto's.",
-    "privacyShared": "Vrienden zien je gewichtswaarden. Foto's en notities blijven privé.",
+    "privacyPrivate": "Alleen jij ziet je gewicht.",
+    "privacyShared": "Vrienden zien je gewichtswaarden. Notities blijven privé.",
     "privacyLink": "Wijzigen in privacy-instellingen",
     "current": "Huidig gewicht",
     "change": "Verschil",
@@ -757,21 +945,18 @@
     "history": "Gewicht door de tijd",
     "measurements": "Metingen",
     "empty": "Nog geen metingen. Voeg je eerste meting toe.",
-    "evidence": "Foto van de weegschaal",
-    "evidenceAlt": "Weegschaal met {{weight}}",
-    "viewPhoto": "Foto",
     "delete": "Meting verwijderen",
-    "deleteConfirm": "Verwijderen met foto",
     "weightKg": "Gewicht (kg)",
-    "evidenceHelp": "Niet verplicht. Je hoeft geen foto toe te voegen. Doe je het wel, zorg dan dat de cijfers goed te lezen zijn. Locatiegegevens worden verwijderd.",
-    "previewAlt": "Gekozen foto",
-    "choosePhoto": "Foto maken of kiezen",
-    "changePhoto": "Andere foto kiezen",
     "note": "Notitie (optioneel)",
     "noteHint": "Alleen jij ziet dit.",
     "save": "Meting opslaan",
-    "profileLink": "Gewichtsverloop met fotobewijs. Standaard privé.",
-    "evidenceOptional": "Foto van de weegschaal (mag je overslaan)"
+    "profileLink": "Je gewichtsverloop. Standaard privé.",
+    "reminder": {
+      "title": "Weeg jezelf deze week",
+      "last": "Je laatste gewicht was {{kg}} kg op {{date}}. Vul je gewicht van deze week in.",
+      "first": "Vul je gewicht in. Grindlog vraagt er elke week om, zo zie je je verloop.",
+      "save": "Opslaan"
+    }
   },
   "notifications": {
     "title": "Meldingen",
@@ -790,7 +975,171 @@
       "weeklyReport": "Je weekrapport voor de week van {{week}} staat klaar.",
       "goalsAchieved": "Je hebt {{achieved}} van de {{total}} doelen gehaald in de week van {{week}}.",
       "streakMilestone": "Streak-mijlpaal: {{weeks}} weken op rij je doel voor trainingsdagen gehaald.",
-      "unknown": "Nieuwe melding."
+      "unknown": "Nieuwe melding.",
+      "monthlyReport": "Je maandrapport voor {{month}} staat klaar.",
+      "yearlyReport": "Je jaarrapport voor {{year}} staat klaar."
+    }
+  },
+  "onboarding": {
+    "later": "Later afmaken",
+    "progress": "Stap {{current}} van {{total}}",
+    "skip": "Overslaan",
+    "finish": "Klaar",
+    "sports": {
+      "title": "Welkom, {{name}}! Welke sporten doe je?",
+      "hint": "Kies alles wat je doet. Je kunt er meerdere kiezen.",
+      "required": "Kies minstens één sport."
+    },
+    "schedule": {
+      "title": "Wanneer train je?",
+      "hint": "Zet per dag je trainingen erin, met de tijd en de sport. Heb je meer trainingen op een dag? Voeg er gewoon nog een toe. Dagen zonder training zijn rustdagen.",
+      "empty": "Geen vast rooster? Ga dan gewoon verder. Je kunt het later instellen bij Mijn plan."
+    },
+    "techniques": {
+      "title": "Waar wil je aan werken?",
+      "hint": "Maak per sport een lijstje met technieken of bewegingen die je wilt oefenen, eventueel met hoe vaak per training. Na een training vink je aan hoe vaak je ze hebt gedaan. Dit mag je overslaan."
+    },
+    "competition": {
+      "title": "Heb je een wedstrijd gepland?",
+      "hint": "Dan telt Grindlog af en houdt het rapport er rekening mee."
+    },
+    "weightCut": {
+      "title": "Ben je aan het afvallen?",
+      "hint": "Bijvoorbeeld om op gewicht te komen voor een wedstrijd. Dan weet Grindlog waarom je energie lager kan zijn."
+    }
+  },
+  "plan": {
+    "title": "Mijn plan",
+    "subtitle": "Je trainingsweek, je technieken, je wedstrijden en je gewichtsdoel. Grindlog gebruikt dit om je na elke training de juiste vragen te stellen.",
+    "schedule": {
+      "title": "Trainingsrooster",
+      "description": "Na elke geplande training vraagt Grindlog of je hebt getraind.",
+      "training": "Training",
+      "rest": "Rust",
+      "restDay": "Rustdag",
+      "sessionLabel": "Training {{number}}",
+      "from": "Van",
+      "until": "Tot",
+      "remove": "Training verwijderen",
+      "addSession": "Nog een training op deze dag",
+      "errors": {
+        "before_start": "De eindtijd moet na de begintijd liggen.",
+        "overlaps": "Deze training overlapt met een andere training op deze dag."
+      }
+    },
+    "techniques": {
+      "title": "Technieken per sport",
+      "description": "Je to-do lijst per sport. Na een training vink je aan hoe vaak je elke techniek hebt gedaan.",
+      "count_one": "{{count}} techniek",
+      "count_other": "{{count}} technieken",
+      "name": "Techniek",
+      "target": "Hoe vaak per training (mag je leeg laten)",
+      "targetShort": "Aantal",
+      "placeholder": "Bijv. draaitrap naar het lichaam",
+      "add": "Toevoegen",
+      "addFor": "Techniek toevoegen voor {{sport}}",
+      "remove": "Verwijderen",
+      "tooShort": "Typ minstens 2 letters.",
+      "hint": "Aantal leeg laten? Dan vink je hem alleen af.",
+      "otherSport": "Lijst maken voor een andere sport",
+      "chooseSport": "Kies een sport"
+    },
+    "competition": {
+      "title": "Wedstrijden",
+      "description": "Grindlog telt af naar je volgende wedstrijd en noemt hem in je rapporten.",
+      "add": "Wedstrijd toevoegen",
+      "none": "Je hebt geen wedstrijden gepland.",
+      "remove": "Wedstrijd verwijderen",
+      "name": "Naam van de wedstrijd",
+      "namePlaceholder": "Bijv. Enfusion Talents Amsterdam",
+      "date": "Datum",
+      "sport": "Sport",
+      "noSport": "Geen specifieke sport",
+      "kind": "Wat voor wedstrijd is het? (mag je overslaan)",
+      "kindPlaceholder": "Bijv. amateurpartij, 3 rondes van 2 minuten",
+      "weightClass": "Gewichtsklasse in kg (mag je overslaan)",
+      "weightClassHint": "Het gewicht waarop je moet uitkomen."
+    },
+    "weightCut": {
+      "title": "Afvallen",
+      "description": "Vul in hoeveel kilo je wilt afvallen en wanneer. Je voortgang volgt uit je gewichtsmetingen.",
+      "current": "Huidig gewicht (kg)",
+      "toLose": "Hoeveel kilo afvallen?",
+      "toLoseError": "Vul in hoeveel kilo je wilt afvallen.",
+      "deadline": "Wanneer moet je op gewicht zijn?",
+      "deadlinePast": "Kies een datum na vandaag.",
+      "forCompetition": "Voor welke wedstrijd?",
+      "noCompetition": "Niet voor een wedstrijd",
+      "summary": "Je doel is {{target}} kg over {{days}} dagen. Dat is ongeveer {{perWeek}} kg per week.",
+      "fastWarning": "Meer dan 1 kg per week is snel. Doe dit liever samen met je trainer of een diëtist.",
+      "stop": "Ik ben gestopt met afvallen"
+    },
+    "missed": {
+      "title": "Niet getraind",
+      "intro": "{{sport}} van {{start}} tot {{end}}",
+      "question": "Waarom heb je niet getraind?",
+      "reasons": {
+        "sick": "Ziek",
+        "overslept": "Verslapen",
+        "injury": "Blessure",
+        "other": "Andere reden",
+        "no_motivation": "Geen zin"
+      },
+      "note": "Wil je er iets over kwijt? (mag je overslaan)",
+      "noteOther": "Wat was de reden? (mag je overslaan)",
+      "noteHint": "Alleen jij ziet dit. Het komt terug in je rapport.",
+      "placeholders": {
+        "sick": "Bijv. griep, koorts",
+        "overslept": "Bijv. laat naar bed gegaan",
+        "injury": "Bijv. mijn knie deed nog pijn",
+        "other": "Bijv. werk, familie, vervoer",
+        "no_motivation": "Bijvoorbeeld: geen motivatie, moe, liever iets anders gedaan"
+      },
+      "save": "Opslaan"
+    },
+    "today": {
+      "today": "Vandaag",
+      "yesterday": "Gisteren",
+      "questionLabel": "Vraag over je training",
+      "planned": "{{day}} had je {{sport}} van {{start}} tot {{end}}.",
+      "didYouTrain": "Heb je vandaag getraind?",
+      "didYouTrainThen": "Heb je toen getraind?",
+      "yes": "Ja",
+      "no": "Nee",
+      "setupTitle": "Zet je trainingsrooster in Grindlog",
+      "setupText": "Dan vraagt Grindlog na elke training zelf hoe het ging, en of je er was.",
+      "setupButton": "Rooster instellen",
+      "editSchedule": "Rooster aanpassen",
+      "restDay": "Vandaag is je rustdag. Goed herstellen!",
+      "status": {
+        "upcoming": "Gepland",
+        "due": "Vraag open",
+        "done": "Getraind",
+        "missed": "Gemist"
+      },
+      "goalsTitle": "Heb je een wedstrijd of wil je afvallen?",
+      "goalsText": "Zet het in Grindlog, dan telt de app af en snapt je rapport waarom je energie soms lager is.",
+      "goalsButton": "Wedstrijd of afvallen instellen",
+      "nextCompetition": "Volgende wedstrijd",
+      "weightClass": "{{kg}} kg",
+      "days_one": "dag",
+      "days_other": "dagen",
+      "weightCut": "Afvallen",
+      "kgLeft": "Nog {{kg}} kg tot {{target}} kg",
+      "targetReached": "Doel van {{target}} kg gehaald",
+      "cutDeadline_one": "Voor {{date}} · nog {{count}} dag",
+      "cutDeadline_other": "Voor {{date}} · nog {{count}} dagen",
+      "logWeight": "Weeg jezelf en vul je gewicht in om je voortgang te zien."
+    },
+    "sports": {
+      "own": "Jouw sporten",
+      "other": "Andere sporten"
+    },
+    "prompt": {
+      "title": "Je training",
+      "more_one": "Daarna nog {{count}} training",
+      "more_other": "Daarna nog {{count}} trainingen",
+      "skip": "Overslaan"
     }
   }
 }

@@ -19,6 +19,17 @@ export function notificationText(t: TFunction, n: AppNotification, lang: string)
           reaction: t(`social.reactions.${p.type}`),
         },
       );
+    case 'monthlyReport':
+      return t('notifications.text.monthlyReport', {
+        month:
+          typeof p.start === 'string'
+            ? formatDay(p.start, lang, { month: 'long', year: 'numeric' })
+            : '',
+      });
+    case 'yearlyReport':
+      return t('notifications.text.yearlyReport', {
+        year: typeof p.start === 'string' ? p.start.slice(0, 4) : '',
+      });
     case 'weeklyReport':
     case 'goalsAchieved':
       return t(`notifications.text.${n.key}`, {

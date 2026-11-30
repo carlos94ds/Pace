@@ -2,7 +2,7 @@
 
 ## 1. Starting point
 
-There is no existing PACE code: the GitHub repository was empty and no PACE folder existed locally. The project starts from scratch, so there is no working code that could be overwritten.
+There is no existing Grindlog code: the GitHub repository was empty and no Grindlog folder existed locally. The project starts from scratch, so there is no working code that could be overwritten.
 
 Local tooling found: Node.js 26, npm, git, GitHub CLI, Homebrew and MySQL Workbench. There is no local MySQL server: development runs against a MySQL database on Railway (see [CHALLENGES.md](CHALLENGES.md#10-development-database)).
 

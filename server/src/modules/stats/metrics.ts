@@ -33,6 +33,15 @@ export interface SessionFact {
   injuryCause: string | null;
   ratingReason: string | null;
   energyReason: string | null;
+  /** Missing in older test data; null when not asked. */
+  injuryContinued?: boolean | null;
+  lateReason?: string | null;
+  body?: number | null;
+  bodyReason?: string | null;
+  sleep?: number | null;
+  sleepReason?: string | null;
+  /** The planned training this session answers. */
+  slotId?: string | null;
   reflection: string | null;
 }
 
@@ -76,6 +85,8 @@ export function totals(sessions: SessionFact[], sports: Map<string, Sport>): Per
     averageRating: average(sessions.map((s) => s.rating)),
     averageIntensity: average(sessions.map((s) => s.intensity)),
     averageEnergy: average(sessions.map((s) => s.energy)),
+    averageSleep: average(sessions.map((s) => s.sleep ?? null)),
+    averageBody: average(sessions.map((s) => s.body ?? null)),
     injuries: sessions.filter((s) => s.injured).length,
     perSport: [...bySport.entries()]
       .map(([id, v]) => ({ sport: sports.get(id)!, ...v }))

@@ -123,6 +123,8 @@ export interface Me {
     trainingLevel: TrainingLevel;
     personalGoals: string | null;
     timezone: string;
+    /** False until the guided setup after registering is finished or skipped. */
+    onboarded: boolean;
     /** In the user's order; the first is the default for new sessions. */
     gyms: Gym[];
     sports: Sport[];

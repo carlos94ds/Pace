@@ -1,6 +1,7 @@
 import {
   Bell,
   CalendarDays,
+  ClipboardList,
   FileText,
   History,
   LayoutDashboard,
@@ -17,6 +18,7 @@ import { Avatar } from '../components/Avatar';
 import { Logo } from '../components/Logo';
 import { useCurrentUser, useLogout } from '../features/auth/session';
 import { useUnreadCount } from '../features/notifications/queries';
+import { CheckInPrompt } from '../features/plan/CheckInPrompt';
 
 interface NavItem {
   to: string;
@@ -32,6 +34,7 @@ interface NavItem {
 const NAV: NavItem[] = [
   { to: '/', labelKey: 'nav.dashboard', icon: LayoutDashboard },
   { to: '/calendar', labelKey: 'nav.calendar', icon: CalendarDays },
+  { to: '/plan', labelKey: 'nav.plan', icon: ClipboardList },
   { to: '/history', labelKey: 'nav.history', icon: History, desktopOnly: true },
   { to: '/reports', labelKey: 'nav.reports', icon: FileText },
   { to: '/friends', labelKey: 'nav.friends', icon: Users },
@@ -155,8 +158,11 @@ export function AppShell() {
         <Outlet />
       </main>
 
+      {/* Asks about an ended training as soon as the app opens, on whatever page. */}
+      <CheckInPrompt />
+
       <nav
-        className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+        className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-6 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
         aria-label={t('nav.main')}
       >
         {NAV.filter((item) => !item.desktopOnly).map(({ to, labelKey, icon: Icon }) => (

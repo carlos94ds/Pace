@@ -17,7 +17,8 @@
     "reports": "Rapports",
     "friends": "Amis",
     "weight": "Poids",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "plan": "Mon plan"
   },
   "fields": {
     "email": "E-mail",
@@ -39,10 +40,10 @@
     "backToLogin": "Retour à la connexion",
     "login": {
       "title": "Se connecter",
-      "subtitle": "Content de te revoir sur PACE.",
+      "subtitle": "Content de te revoir sur Grindlog.",
       "forgot": "Mot de passe oublié ?",
       "submit": "Se connecter",
-      "noAccount": "Nouveau sur PACE ?",
+      "noAccount": "Nouveau sur Grindlog ?",
       "link": "Se connecter"
     },
     "register": {
@@ -69,7 +70,7 @@
   },
   "profile": {
     "title": "Profil",
-    "subtitle": "Ce que les autres voient de toi sur PACE. Tes amis ne voient que ce que tes paramètres de confidentialité autorisent.",
+    "subtitle": "Ce que les autres voient de toi sur Grindlog. Tes amis ne voient que ce que tes paramètres de confidentialité autorisent.",
     "photo": "Photo de profil",
     "about": "À propos de toi",
     "training": "Entraînement",
@@ -108,7 +109,7 @@
     "kickboxing": "Kickboxing",
     "boxing": "Boxe",
     "muay-thai": "Muay-thaï",
-    "bjj": "JJB",
+    "bjj": "Jiu-jitsu (BJJ)",
     "wrestling": "Lutte",
     "judo": "Judo",
     "gym": "Musculation",
@@ -116,7 +117,9 @@
     "running": "Course à pied",
     "cycling": "Cyclisme",
     "swimming": "Natation",
-    "mobility": "Mobilité / Yoga"
+    "mobility": "Mobilité / Yoga",
+    "taekwondo": "Taekwondo",
+    "striking": "Striking"
   },
   "settings": {
     "title": "Paramètres",
@@ -128,14 +131,14 @@
       "system": "Système"
     },
     "textSize": "Taille du texte",
-    "textSizeHelp": "Réduit ou agrandit tout le texte de PACE.",
+    "textSizeHelp": "Réduit ou agrandit tout le texte de Grindlog.",
     "textSizes": {
       "small": "Petite",
       "medium": "Moyenne",
       "large": "Grande"
     },
     "language": "Langue",
-    "languageHelp": "Tout le texte de PACE change immédiatement.",
+    "languageHelp": "Tout le texte de Grindlog change immédiatement.",
     "nav": {
       "account": "Compte",
       "privacy": "Confidentialité",
@@ -189,13 +192,13 @@
         },
         "weight": {
           "label": "Poids",
-          "help": "Historique de poids et photos. Nous conseillons de le garder privé."
+          "help": "L'historique de ton poids. Nous te conseillons de le garder privé."
         }
       }
     },
     "notifications": {
       "title": "Notifications",
-      "description": "Choisis les notifications que tu reçois dans PACE.",
+      "description": "Choisis les notifications que tu reçois dans Grindlog.",
       "items": {
         "friendRequests": "Demandes d'ami",
         "friendAccepted": "Demandes d'ami acceptées",
@@ -216,8 +219,8 @@
       "done": "Ton compte et toutes tes données ont été supprimés."
     },
     "about": {
-      "title": "À propos de PACE",
-      "text": "PACE aide les sportifs à s'entraîner avec plus de discipline et de régularité : un calendrier d'entraînement, un tableau de bord de performance personnel, des rapports hebdomadaires et des amis qui se motivent mutuellement.",
+      "title": "À propos de Grindlog",
+      "text": "Grindlog aide les sportifs à s'entraîner avec plus de discipline et de régularité : un calendrier d'entraînement, un tableau de bord de performance personnel, des rapports hebdomadaires et des amis qui se motivent mutuellement.",
       "privacy": "La confidentialité passe en premier. Tes données ne sont visibles que par toi, sauf si tu choisis de les partager, et supprimer ton compte supprime tout.",
       "version": "Version"
     }
@@ -299,7 +302,7 @@
     },
     "api": {
       "unknown_error": "Une erreur s'est produite. Réessaie.",
-      "network_error": "Impossible de joindre PACE. Vérifie ta connexion.",
+      "network_error": "Impossible de joindre Grindlog. Vérifie ta connexion.",
       "internal_error": "Une erreur s'est produite de notre côté. Réessaie.",
       "invalid_credentials": "E-mail ou mot de passe incorrect.",
       "too_many_requests": "Trop de tentatives. Attends quelques minutes et réessaie.",
@@ -376,8 +379,13 @@
       "month": "Mois",
       "week": "Semaine",
       "more": "+{{count}} de plus",
-      "restDay": "Pas d'entraînement : jour de repos.",
-      "futureDay": "Ce jour n'est pas encore arrivé."
+      "restDay": "Jour de repos selon ton planning.",
+      "planned": "Prévu",
+      "open": "Pas encore rempli",
+      "missed": "Manqué",
+      "fill": "Remplir",
+      "nothingPlanned": "Rien de prévu.",
+      "noTraining": "Aucun entraînement enregistré."
     },
     "stats": {
       "thisMonth": "Ce mois-ci",
@@ -432,7 +440,9 @@
       },
       "punctuality": {
         "question": "Étais-tu à l'heure ?",
-        "short": "À l'heure"
+        "short": "À l'heure",
+        "lateReason": "Pourquoi étais-tu en retard ?",
+        "latePlaceholder": "Ex. bouchons, réveil tardif, travail qui a débordé"
       },
       "training": {
         "question": "Quel entraînement as-tu fait ?",
@@ -441,7 +451,8 @@
         "placeholder": "Par exemple : boxe, jambes, sparring",
         "recent": "Tes entraînements",
         "tooShort": "Écris au moins 2 lettres.",
-        "short": "Quel entraînement"
+        "short": "Quel entraînement",
+        "others": "Autres sports"
       },
       "energy": {
         "question": "Comment était ton niveau d'énergie ?",
@@ -477,7 +488,11 @@
         "notePlaceholder": "Par exemple : mon genou gauche me fait mal en squat",
         "noteHint": "Toi seul peux voir ceci.",
         "causeLabel": "Pourquoi penses-tu avoir cette blessure ? (facultatif)",
-        "causePlaceholder": "Par exemple : mauvaise réception, pas d'échauffement, trop d'entraînement"
+        "causePlaceholder": "Par exemple : mauvaise réception, pas d'échauffement, trop d'entraînement",
+        "continuedQuestion": "As-tu pu continuer l'entraînement ?",
+        "continuedYes": "Oui, j'ai pu continuer",
+        "continuedNo": "Non, j'ai dû arrêter",
+        "continuedRequired": "Indique si tu as pu continuer."
       },
       "summary": {
         "title": "Tout est correct ?",
@@ -487,7 +502,67 @@
         "missing": "Pas encore répondu"
       },
       "scoreHint": "Touche la réponse qui correspond le mieux.",
-      "reasonHint": "Facultatif. Toi seul peux voir ceci. Cela apparaît dans ton rapport de la semaine."
+      "reasonHint": "Facultatif. Toi seul peux voir ceci. Cela apparaît dans ton rapport de la semaine.",
+      "techniques": {
+        "question": "Quelles techniques as-tu faites en {{sport}} ?",
+        "hint": "Touche une technique pour la cocher, ou compte avec + et − combien de fois tu l'as faite. Tu peux passer cette étape.",
+        "short": "Techniques",
+        "summary_one": "{{count}} technique faite",
+        "summary_other": "{{count}} techniques faites",
+        "none": "Rien de coché",
+        "target_one": "Objectif : {{count}} fois",
+        "target_other": "Objectif : {{count}} fois",
+        "less": "Moins",
+        "more": "Plus",
+        "reps": "Nombre de fois",
+        "editList": "Modifier la liste"
+      },
+      "which": {
+        "hint": "C'était dans ton planning aujourd'hui.",
+        "other": "J'ai fait un entraînement en plus qui n'est pas dans mon planning"
+      },
+      "saved": {
+        "title": "Entraînement enregistré.",
+        "toList": "Veux-tu passer à ta liste de tâches de {{sport}} pour cocher ce que tu as fait ?",
+        "openList": "Oui, vers ma liste",
+        "noList": "Tu n'as pas encore de liste de tâches pour {{sport}}. Veux-tu en créer une avec des techniques à travailler ?",
+        "makeList": "Oui, créer une liste",
+        "done": "Non, terminé"
+      },
+      "sleep": {
+        "question": "Comment as-tu dormi ?",
+        "short": "Sommeil",
+        "labels": {
+          "1": "Très mal",
+          "2": "Pas bien",
+          "3": "Correct",
+          "4": "Bien",
+          "5": "Très bien"
+        },
+        "reason": {
+          "good": "Pourquoi as-tu bien dormi ?",
+          "bad": "Pourquoi as-tu mal dormi ?",
+          "goodPlaceholder": "Ex. couché tôt, soirée calme",
+          "badPlaceholder": "Ex. couché tard, stress, réveils fréquents"
+        }
+      },
+      "body": {
+        "question": "Comment se sent ton corps ?",
+        "short": "Corps",
+        "labels": {
+          "1": "Très mal",
+          "2": "Pas bien",
+          "3": "Correct",
+          "4": "Bien",
+          "5": "En pleine forme"
+        },
+        "reason": {
+          "good": "Qu'est-ce qui fait que ton corps se sent si bien ?",
+          "bad": "Que ressens-tu dans ton corps ?",
+          "goodPlaceholder": "Ex. bien récupéré, souple, fort",
+          "badPlaceholder": "Ex. jambes raides, fatigué, épaule douloureuse"
+        }
+      }
     }
   },
   "charts": {
@@ -562,8 +637,8 @@
     }
   },
   "reports": {
-    "title": "Rapports hebdomadaires",
-    "subtitle": "Chaque dimanche à 18 h (ton heure), PACE analyse ta semaine.",
+    "title": "Rapports",
+    "subtitle": "Un rapport hebdomadaire chaque dimanche, un rapport mensuel en fin de mois et un rapport annuel en fin d'année.",
     "empty": "Pas encore de rapport",
     "emptyHint": "Ton premier rapport arrive dimanche à 18 h.",
     "new": "Nouveau",
@@ -631,12 +706,125 @@
       "streak": "Ta série est maintenant de {{weeks}} semaines.",
       "lowEnergy": "Ton niveau d'énergie était bas (moyenne de {{avg, number}} sur 5).",
       "injuries_one": "Tu as signalé une blessure lors de {{count}} entraînement. Prends-en soin.",
-      "injuries_other": "Tu as signalé une blessure lors de {{count}} entraînements. Prends-en soin."
+      "injuries_other": "Tu as signalé une blessure lors de {{count}} entraînements. Prends-en soin.",
+      "attendance": "Tu as fait {{done}} sur {{planned}} entraînements prévus ({{pct}} %).",
+      "attendanceAll_one": "Tu étais à ton entraînement prévu.",
+      "attendanceAll_other": "Tu étais à tous les {{count}} entraînements prévus.",
+      "missedOverslept_one": "Tu as manqué {{count}} entraînement parce que tu ne t'es pas réveillé.",
+      "missedOverslept_other": "Tu as manqué {{count}} entraînements parce que tu ne t'es pas réveillé.",
+      "missedSick_one": "Tu as manqué {{count}} entraînement parce que tu étais malade.",
+      "missedSick_other": "Tu as manqué {{count}} entraînements parce que tu étais malade.",
+      "missedInjury_one": "Tu as manqué {{count}} entraînement à cause d'une blessure.",
+      "missedInjury_other": "Tu as manqué {{count}} entraînements à cause d'une blessure.",
+      "missedOther_one": "Tu as manqué {{count}} entraînement pour une autre raison.",
+      "missedOther_other": "Tu as manqué {{count}} entraînements pour une autre raison.",
+      "lowEnergyWeightCut": "Ton énergie était basse (moyenne {{avg, number}} sur 5). C'est normal en perte de poids : fais attention à l'alimentation et au sommeil.",
+      "weightCutLeft": "Encore {{left, number}} kg jusqu'à ton objectif de {{target, number}} kg.",
+      "weightCutReached": "Tu as atteint ton poids cible de {{target, number}} kg.",
+      "weightDown": "Tu as perdu {{kg, number}} kg.",
+      "weightUpDuringCut": "Tu as pris {{kg, number}} kg pendant ta perte de poids.",
+      "competitionSoon": "Ta compétition {{name}} est dans {{days}} jours.",
+      "techniquesDone_one": "Tu as travaillé tes techniques {{count}} fois ({{items}} différentes).",
+      "techniquesDone_other": "Tu as travaillé tes techniques {{count}} fois ({{items}} différentes).",
+      "injuryStopped_one": "Tu as dû arrêter {{count}} fois à cause d'une blessure. Repose-toi si nécessaire.",
+      "injuryStopped_other": "Tu as dû arrêter {{count}} fois à cause d'une blessure. Repose-toi si nécessaire.",
+      "periodNoTraining": "Tu n'as enregistré aucun entraînement sur cette période.",
+      "periodOverview": "Entraînements : {{sessions}} · jours d'entraînement : {{days}} · heures : {{hours, number}}.",
+      "periodNoComparison": "Il n'y a pas encore de période précédente à comparer.",
+      "periodHoursUp": "Tu t'es entraîné {{now, number}} heures, {{pct}} % de plus que {{previous}} ({{before, number}} h).",
+      "periodHoursDown": "Tu t'es entraîné {{now, number}} heures, {{pct}} % de moins que {{previous}} ({{before, number}} h).",
+      "periodHoursSame": "Tu t'es entraîné autant d'heures que {{previous}} ({{now, number}} h).",
+      "periodDaysUp": "Plus de jours d'entraînement que {{previous}} : {{now}} au lieu de {{before}}.",
+      "periodDaysDown": "Moins de jours d'entraînement que {{previous}} : {{now}} au lieu de {{before}}.",
+      "periodAttendanceUp": "Tu es venu plus souvent à tes entraînements prévus : de {{before}} % à {{now}} %.",
+      "periodAttendanceDown": "Tu es venu moins souvent à tes entraînements prévus : de {{before}} % à {{now}} %.",
+      "missedNoMotivation_one": "Tu as sauté {{count}} entraînement parce que tu n'avais pas envie.",
+      "missedNoMotivation_other": "Tu as sauté {{count}} entraînements parce que tu n'avais pas envie.",
+      "lowSleep": "Tu as mal dormi avant tes entraînements (moyenne {{avg, number}} sur 5).",
+      "lowBody": "Ton corps ne se sentait pas bien après tes entraînements (moyenne {{avg, number}} sur 5).",
+      "periodRatingUp": "Tes entraînements se sont mieux passés que {{previous}} : moyenne {{now, number}} au lieu de {{before, number}}.",
+      "periodRatingDown": "Tes entraînements se sont moins bien passés que {{previous}} : moyenne {{now, number}} au lieu de {{before, number}}.",
+      "periodEnergyUp": "Tu avais plus d'énergie que {{previous}} : moyenne {{now, number}} au lieu de {{before, number}}.",
+      "periodEnergyDown": "Tu avais moins d'énergie que {{previous}} : moyenne {{now, number}} au lieu de {{before, number}}.",
+      "periodSleepUp": "Tu as mieux dormi que {{previous}} : moyenne {{now, number}} au lieu de {{before, number}}.",
+      "periodBodyUp": "Ton corps se sentait mieux que {{previous}} : moyenne {{now, number}} au lieu de {{before, number}}.",
+      "periodSleepDown": "Tu as moins bien dormi que {{previous}} : moyenne {{now, number}} au lieu de {{before, number}}.",
+      "periodBodyDown": "Ton corps se sentait moins bien que {{previous}} : moyenne {{now, number}} au lieu de {{before, number}}.",
+      "techniquesReached_one": "Tu as atteint l'objectif de {{count}} technique de ta liste.",
+      "techniquesReached_other": "Tu as atteint l'objectif de {{count}} techniques de ta liste.",
+      "techniquesBehind_one": "Pour {{count}} technique de ta liste, tu n'as pas atteint l'objectif.",
+      "techniquesBehind_other": "Pour {{count}} techniques de ta liste, tu n'as pas atteint l'objectif."
     },
     "energySessions": "Ton énergie",
     "injurySessions": "Blessures",
     "injuryWhere": "Où",
-    "injuryCause": "Cause"
+    "injuryCause": "Cause",
+    "injuryContinued": "A continué",
+    "period": {
+      "label": "Type de rapport",
+      "tabs": {
+        "week": "Semaine",
+        "month": "Mois",
+        "year": "Année"
+      },
+      "title": {
+        "month": "Rapport mensuel",
+        "year": "Rapport annuel"
+      },
+      "this": {
+        "month": "Ce mois-ci",
+        "year": "Cette année"
+      },
+      "previousShort": {
+        "month": "Mois dernier",
+        "year": "Année dernière"
+      },
+      "previous": {
+        "month": "le mois dernier",
+        "year": "l'année dernière"
+      },
+      "noPrevious": {
+        "month": "Il n'y a pas eu d'entraînement le mois dernier, donc rien à comparer pour l'instant.",
+        "year": "Il n'y a pas eu d'entraînement l'année dernière, donc rien à comparer pour l'instant."
+      },
+      "emptyHint": {
+        "month": "Ton premier rapport mensuel arrive le dernier jour du mois à 18 h.",
+        "year": "Ton premier rapport annuel arrive le 31 décembre à 18 h."
+      },
+      "compareTitle": {
+        "month": "Heures par mois",
+        "year": "Heures par année"
+      },
+      "days": "Jours {{days}}"
+    },
+    "plan": {
+      "attendanceTitle": "Entraînements prévus",
+      "attendanceDetail": "{{done}} sur {{planned}} entraînements prévus faits",
+      "attendance": "Présence",
+      "attendanceShort": "présence {{pct}} %",
+      "averageEnergy": "Énergie moy.",
+      "techniquesTitle": "Techniques",
+      "inSessions_one": "en {{count}} entraînement",
+      "inSessions_other": "en {{count}} entraînements",
+      "contextTitle": "Ce qui se passait",
+      "weightCut": "Tu perdais du poids : de {{start}} kg à {{target}} kg avant le {{deadline}}.",
+      "weight": "Ton poids est passé de {{first}} kg à {{last}} kg.",
+      "averageSleep": "Sommeil moy.",
+      "averageBody": "Corps moy.",
+      "averageRating": "Entraînement moy.",
+      "goalReached": "{{name}} : {{pct}} % de ton objectif",
+      "notableTitle": "Moments marquants",
+      "notableHint": "Les entraînements qui sortaient du lot, avec les raisons que tu as données.",
+      "vsPrevious": "période précédente {{count}}× ({{diff}})",
+      "why": {
+        "late": "En retard",
+        "rating": "Entraînement : {{label}}",
+        "energy": "Énergie : {{label}}",
+        "injury": "Blessure",
+        "sleep": "Sommeil : {{label}}",
+        "body": "Corps : {{label}}"
+      }
+    }
   },
   "social": {
     "title": "Amis",
@@ -744,10 +932,10 @@
   },
   "weight": {
     "title": "Poids",
-    "subtitle": "Ton poids au fil du temps. La photo de la balance est facultative.",
+    "subtitle": "Ton poids au fil du temps. Note ton poids au moins une fois par semaine.",
     "add": "Ajouter une mesure",
-    "privacyPrivate": "Toi seul vois ton poids et tes photos.",
-    "privacyShared": "Tes amis voient tes valeurs de poids. Les photos et notes restent privées.",
+    "privacyPrivate": "Toi seul vois ton poids.",
+    "privacyShared": "Tes amis voient tes valeurs de poids. Les notes restent privées.",
     "privacyLink": "Modifier dans les paramètres de confidentialité",
     "current": "Poids actuel",
     "change": "Évolution",
@@ -757,21 +945,18 @@
     "history": "Poids dans le temps",
     "measurements": "Mesures",
     "empty": "Pas encore de mesures. Ajoute la première.",
-    "evidence": "Photo de la balance",
-    "evidenceAlt": "Balance affichant {{weight}}",
-    "viewPhoto": "Photo",
     "delete": "Supprimer la mesure",
-    "deleteConfirm": "Supprimer avec la photo",
     "weightKg": "Poids (kg)",
-    "evidenceHelp": "Facultatif. Tu n'as pas besoin d'ajouter une photo. Si tu le fais, les chiffres doivent être bien lisibles. Les données de localisation sont supprimées.",
-    "previewAlt": "Photo choisie",
-    "choosePhoto": "Prendre ou choisir une photo",
-    "changePhoto": "Choisir une autre photo",
     "note": "Note (facultatif)",
     "noteHint": "Toi seul la vois.",
     "save": "Enregistrer la mesure",
-    "profileLink": "Historique du poids avec preuve photo. Privé par défaut.",
-    "evidenceOptional": "Photo de la balance (facultatif)"
+    "profileLink": "L'évolution de ton poids. Privé par défaut.",
+    "reminder": {
+      "title": "Pèse-toi cette semaine",
+      "last": "Ton dernier poids était {{kg}} kg le {{date}}. Note ton poids de cette semaine.",
+      "first": "Note ton poids. Grindlog te le demande chaque semaine pour que tu voies son évolution.",
+      "save": "Enregistrer"
+    }
   },
   "notifications": {
     "title": "Notifications",
@@ -790,7 +975,171 @@
       "weeklyReport": "Ton rapport pour la semaine du {{week}} est prêt.",
       "goalsAchieved": "Tu as atteint {{achieved}} objectifs sur {{total}} la semaine du {{week}}.",
       "streakMilestone": "Étape de série : objectif de jours atteint {{weeks}} semaines de suite.",
-      "unknown": "Nouvelle notification."
+      "unknown": "Nouvelle notification.",
+      "monthlyReport": "Ton rapport mensuel de {{month}} est prêt.",
+      "yearlyReport": "Ton rapport annuel {{year}} est prêt."
+    }
+  },
+  "onboarding": {
+    "later": "Terminer plus tard",
+    "progress": "Étape {{current}} sur {{total}}",
+    "skip": "Passer",
+    "finish": "Terminé",
+    "sports": {
+      "title": "Bienvenue, {{name}} ! Quels sports pratiques-tu ?",
+      "hint": "Choisis tout ce que tu pratiques. Tu peux en choisir plusieurs.",
+      "required": "Choisis au moins un sport."
+    },
+    "schedule": {
+      "title": "Quand t'entraînes-tu ?",
+      "hint": "Ajoute tes entraînements par jour, avec l'heure et le sport. Plusieurs entraînements le même jour ? Ajoute-en simplement un autre. Les jours sans entraînement sont des jours de repos.",
+      "empty": "Pas de planning fixe ? Continue simplement. Tu pourras le régler plus tard dans Mon plan."
+    },
+    "techniques": {
+      "title": "Sur quoi veux-tu travailler ?",
+      "hint": "Fais une liste par sport des techniques ou mouvements à travailler, avec si tu veux un nombre par entraînement. Après l'entraînement, tu coches combien de fois tu les as faits. Tu peux passer cette étape."
+    },
+    "competition": {
+      "title": "As-tu une compétition prévue ?",
+      "hint": "Grindlog fait alors le compte à rebours et tes rapports en tiennent compte."
+    },
+    "weightCut": {
+      "title": "Es-tu en train de perdre du poids ?",
+      "hint": "Par exemple pour faire le poids pour une compétition. Grindlog sait alors pourquoi ton énergie peut être plus basse."
+    }
+  },
+  "plan": {
+    "title": "Mon plan",
+    "subtitle": "Ta semaine d'entraînement, tes techniques, tes compétitions et ton objectif de poids. Grindlog s'en sert pour te poser les bonnes questions après chaque entraînement.",
+    "schedule": {
+      "title": "Planning d'entraînement",
+      "description": "Après chaque entraînement prévu, Grindlog te demande si tu t'es entraîné.",
+      "training": "Entraînement",
+      "rest": "Repos",
+      "restDay": "Jour de repos",
+      "sessionLabel": "Entraînement {{number}}",
+      "from": "De",
+      "until": "À",
+      "remove": "Supprimer l'entraînement",
+      "addSession": "Un autre entraînement ce jour-là",
+      "errors": {
+        "before_start": "L'heure de fin doit être après l'heure de début.",
+        "overlaps": "Cet entraînement chevauche un autre entraînement ce jour-là."
+      }
+    },
+    "techniques": {
+      "title": "Techniques par sport",
+      "description": "Ta liste de tâches par sport. Après l'entraînement, tu coches combien de fois tu as fait chaque technique.",
+      "count_one": "{{count}} technique",
+      "count_other": "{{count}} techniques",
+      "name": "Technique",
+      "target": "Combien de fois par entraînement (facultatif)",
+      "targetShort": "Nombre",
+      "placeholder": "Ex. coup de pied retourné au corps",
+      "add": "Ajouter",
+      "addFor": "Ajouter une technique pour {{sport}}",
+      "remove": "Supprimer",
+      "tooShort": "Tape au moins 2 lettres.",
+      "hint": "Pas de nombre ? Tu la coches simplement.",
+      "otherSport": "Créer une liste pour un autre sport",
+      "chooseSport": "Choisis un sport"
+    },
+    "competition": {
+      "title": "Compétitions",
+      "description": "Grindlog fait le compte à rebours jusqu'à ta prochaine compétition et la mentionne dans tes rapports.",
+      "add": "Ajouter une compétition",
+      "none": "Tu n'as aucune compétition prévue.",
+      "remove": "Supprimer la compétition",
+      "name": "Nom de la compétition",
+      "namePlaceholder": "Ex. Enfusion Talents Amsterdam",
+      "date": "Date",
+      "sport": "Sport",
+      "noSport": "Pas de sport précis",
+      "kind": "Quel type de compétition ? (facultatif)",
+      "kindPlaceholder": "Ex. combat amateur, 3 rounds de 2 minutes",
+      "weightClass": "Catégorie de poids en kg (facultatif)",
+      "weightClassHint": "Le poids que tu dois faire."
+    },
+    "weightCut": {
+      "title": "Perte de poids",
+      "description": "Indique combien de kilos tu veux perdre et pour quand. Ta progression suit tes pesées.",
+      "current": "Poids actuel (kg)",
+      "toLose": "Combien de kilos à perdre ?",
+      "toLoseError": "Indique combien de kilos tu veux perdre.",
+      "deadline": "Pour quand dois-tu faire le poids ?",
+      "deadlinePast": "Choisis une date après aujourd'hui.",
+      "forCompetition": "Pour quelle compétition ?",
+      "noCompetition": "Pas pour une compétition",
+      "summary": "Ton objectif est {{target}} kg dans {{days}} jours. C'est environ {{perWeek}} kg par semaine.",
+      "fastWarning": "Plus de 1 kg par semaine, c'est rapide. Fais-le plutôt avec ton coach ou un diététicien.",
+      "stop": "J'ai arrêté de perdre du poids"
+    },
+    "missed": {
+      "title": "Pas d'entraînement",
+      "intro": "{{sport}} de {{start}} à {{end}}",
+      "question": "Pourquoi ne t'es-tu pas entraîné ?",
+      "reasons": {
+        "sick": "Malade",
+        "overslept": "Pas réveillé",
+        "injury": "Blessure",
+        "other": "Autre raison",
+        "no_motivation": "Pas envie"
+      },
+      "note": "Tu veux ajouter quelque chose ? (facultatif)",
+      "noteOther": "Quelle était la raison ? (facultatif)",
+      "noteHint": "Toi seul vois ceci. Ça revient dans ton rapport.",
+      "placeholders": {
+        "sick": "Ex. grippe, fièvre",
+        "overslept": "Ex. couché tard",
+        "injury": "Ex. mon genou faisait encore mal",
+        "other": "Ex. travail, famille, transport",
+        "no_motivation": "Ex. pas de motivation, fatigué, fait autre chose"
+      },
+      "save": "Enregistrer"
+    },
+    "today": {
+      "today": "Aujourd'hui",
+      "yesterday": "Hier",
+      "questionLabel": "Question sur ton entraînement",
+      "planned": "{{day}}, tu avais {{sport}} de {{start}} à {{end}}.",
+      "didYouTrain": "T'es-tu entraîné aujourd'hui ?",
+      "didYouTrainThen": "T'es-tu entraîné ce jour-là ?",
+      "yes": "Oui",
+      "no": "Non",
+      "setupTitle": "Mets ton planning d'entraînement dans Grindlog",
+      "setupText": "Grindlog te demandera alors après chaque entraînement comment ça s'est passé et si tu étais là.",
+      "setupButton": "Régler le planning",
+      "editSchedule": "Modifier le planning",
+      "restDay": "Aujourd'hui, c'est ton jour de repos. Bonne récupération !",
+      "status": {
+        "upcoming": "Prévu",
+        "due": "Question ouverte",
+        "done": "Entraîné",
+        "missed": "Manqué"
+      },
+      "goalsTitle": "Une compétition ou une perte de poids ?",
+      "goalsText": "Mets-le dans Grindlog : l'appli fait le compte à rebours et ton rapport comprend pourquoi ton énergie est parfois plus basse.",
+      "goalsButton": "Régler compétition ou perte de poids",
+      "nextCompetition": "Prochaine compétition",
+      "weightClass": "{{kg}} kg",
+      "days_one": "jour",
+      "days_other": "jours",
+      "weightCut": "Perte de poids",
+      "kgLeft": "Encore {{kg}} kg jusqu'à {{target}} kg",
+      "targetReached": "Objectif de {{target}} kg atteint",
+      "cutDeadline_one": "Avant le {{date}} · encore {{count}} jour",
+      "cutDeadline_other": "Avant le {{date}} · encore {{count}} jours",
+      "logWeight": "Pèse-toi et note ton poids pour voir ta progression."
+    },
+    "sports": {
+      "own": "Tes sports",
+      "other": "Autres sports"
+    },
+    "prompt": {
+      "title": "Ton entraînement",
+      "more_one": "Encore {{count}} entraînement ensuite",
+      "more_other": "Encore {{count}} entraînements ensuite",
+      "skip": "Passer"
     }
   }
 }

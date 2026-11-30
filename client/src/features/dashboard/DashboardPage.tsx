@@ -23,6 +23,8 @@ import { useCurrentUser } from '../auth/session';
 import { formatDay, formatDuration, toHours } from '../training/format';
 import { SessionDialog } from '../training/SessionDialog';
 import { SportDistribution } from '../training/SportDistribution';
+import { TodayCard } from '../plan/TodayCard';
+import { WeightReminder } from '../weight/WeightReminder';
 import { GoalsCard } from './GoalsCard';
 import { useDashboard, useReports } from './queries';
 
@@ -93,6 +95,9 @@ export function DashboardPage() {
           </>
         }
       />
+
+      <TodayCard />
+      <WeightReminder />
 
       {latest && !latest.viewedAt && (
         <Link

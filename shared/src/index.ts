@@ -10,3 +10,4 @@ export * from './stats';
 export * from './social';
 export * from './notifications';
 export * from './weights';
+export * from './plan';

@@ -21,7 +21,10 @@ test('dashboard, goals and weekly report', async ({ page }, testInfo) => {
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page).toHaveURL(/\/profile$/);
+  // New accounts start in the guided setup; these tests skip it.
+  await expect(page).toHaveURL(/\/welcome$/);
+  await page.getByRole('button', { name: 'Finish later' }).click();
+  await expect(page).toHaveURL(/\/$/);
 
   await page.getByRole('link', { name: 'Dashboard' }).first().click();
   await expect(page.getByRole('heading', { name: 'Welcome back, Carlos' })).toBeVisible();
@@ -32,17 +35,21 @@ test('dashboard, goals and weekly report', async ({ page }, testInfo) => {
   // A training from the dashboard.
   await page.getByRole('button', { name: 'Add training' }).click();
   const dialog = page.getByRole('dialog');
-  await dialog.getByRole('button', { name: /Good/ }).click();
-  await dialog.getByRole('button', { name: 'Next' }).click(); // the reason is optional
-  await dialog.getByRole('button', { name: 'On time' }).click();
   await dialog.getByLabel('Training', { exact: true }).fill('BJJ');
   await dialog.getByRole('button', { name: 'Next' }).click();
+  await dialog.getByRole('button', { name: 'On time' }).click();
+  await dialog.getByRole('button', { name: /Good/ }).first().click();
+  await dialog.getByRole('button', { name: 'Next' }).click(); // the reason is optional
   await dialog.getByRole('button', { name: /High/ }).click();
   await dialog.getByRole('button', { name: 'Next' }).click();
+  await dialog.getByRole('button', { name: /Okay/ }).click(); // sleep
+  await dialog.getByRole('button', { name: 'No', exact: true }).click();
+  await dialog.getByRole('button', { name: /Okay/ }).click(); // body
+  await dialog.getByRole('button', { name: 'Change: Time' }).click();
   await dialog.getByRole('button', { name: '1:30 h', exact: true }).click();
   await dialog.getByRole('button', { name: 'Next' }).click();
-  await dialog.getByRole('button', { name: 'No', exact: true }).click();
   await dialog.getByRole('button', { name: 'Save training' }).click();
+  await dialog.getByRole('button', { name: 'No, done' }).click();
   await expect(dialog).toBeHidden();
   await expect(kpi('Training hours')).toContainText('1.5');
   await expect(kpi('Trainings')).toContainText('1');

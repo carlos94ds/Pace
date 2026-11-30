@@ -46,7 +46,7 @@ const app = createApp(ctx, {
 const stopScheduler = startScheduler(ctx);
 
 const server = app.listen(env.PORT, () => {
-  logger.info(`PACE API listening on http://localhost:${env.PORT}`);
+  logger.info(`Grindlog API listening on http://localhost:${env.PORT}`);
 });
 
 async function shutdown(signal: string) {
