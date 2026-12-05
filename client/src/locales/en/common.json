@@ -504,18 +504,24 @@
       "scoreHint": "Tap the answer that fits best.",
       "reasonHint": "Optional. Only you can see this. It comes back in your weekly report.",
       "techniques": {
-        "question": "Which techniques did you do in {{sport}}?",
-        "hint": "Tap a technique to tick it off, or count with + and − how often you did it. You can skip this.",
+        "question": "Which techniques did you do?",
+        "hint": "Fill in how often you did each technique; it adds up to your total. Did something from another sport? Those lists are here too. You can skip this.",
         "short": "Techniques",
         "summary_one": "{{count}} technique done",
         "summary_other": "{{count}} techniques done",
-        "none": "None ticked off",
-        "target_one": "Goal: {{count}} time",
-        "target_other": "Goal: {{count}} times",
+        "none": "Nothing filled in",
         "less": "Fewer",
         "more": "More",
         "reps": "Times",
-        "editList": "Edit list"
+        "editList": "Manage lists",
+        "total_one": "Total: {{count}}×",
+        "total_other": "Total: {{count}}×",
+        "search": "Search a technique",
+        "noMatch": "No technique found. Add it below.",
+        "otherSport": "Other",
+        "addTitle": "Did something else? Add it",
+        "addSport": "Sport of the technique",
+        "tooMany": "You've reached the maximum number of techniques. Remove a few first."
       },
       "which": {
         "hint": "This was in your schedule today.",
@@ -523,10 +529,8 @@
       },
       "saved": {
         "title": "Training saved.",
-        "toList": "Do you want to go on to your to-do list for {{sport}} to tick off what you did?",
-        "openList": "Yes, to my to-do list",
-        "noList": "You don't have a to-do list for {{sport}} yet. Do you want to make one, with techniques you want to practise?",
-        "makeList": "Yes, make a list",
+        "toList": "Do you want to fill in which techniques you did and how often?",
+        "openList": "Yes, fill in techniques",
         "done": "No, done"
       },
       "sleep": {
@@ -750,10 +754,10 @@
       "periodBodyUp": "Your body felt better than {{previous}}: average {{now, number}} instead of {{before, number}}.",
       "periodSleepDown": "You slept worse than {{previous}}: average {{now, number}} instead of {{before, number}}.",
       "periodBodyDown": "Your body felt worse than {{previous}}: average {{now, number}} instead of {{before, number}}.",
-      "techniquesReached_one": "You reached the goal of {{count}} technique on your to-do list.",
-      "techniquesReached_other": "You reached the goal of {{count}} techniques on your to-do list.",
-      "techniquesBehind_one": "For {{count}} technique on your to-do list you didn't reach the goal.",
-      "techniquesBehind_other": "For {{count}} techniques on your to-do list you didn't reach the goal."
+      "techniquesReached_one": "You reached the goal for {{count}} technique.",
+      "techniquesReached_other": "You reached the goal for {{count}} techniques.",
+      "techniquesBehind_one": "You didn't reach the goal for {{count}} technique.",
+      "techniquesBehind_other": "You didn't reach the goal for {{count}} techniques."
     },
     "energySessions": "Your energy",
     "injurySessions": "Injuries",
@@ -996,8 +1000,8 @@
       "empty": "No fixed schedule? Just continue. You can set it up later under My plan."
     },
     "techniques": {
-      "title": "What do you want to work on?",
-      "hint": "Make a list per sport of techniques or movements you want to practise, optionally with how often per training. After a training you tick off how often you did them. You can skip this."
+      "title": "Which techniques do you want to keep count of?",
+      "hint": "Set up techniques or movements per sport that you want to keep count of. After a training you fill in how often you did them, and it adds up. You can skip this and add them later."
     },
     "competition": {
       "title": "Do you have a competition planned?",
@@ -1028,21 +1032,26 @@
       }
     },
     "techniques": {
-      "title": "Techniques per sport",
-      "description": "Your to-do list per sport. After a training you tick off how often you did each technique.",
+      "title": "Techniques",
+      "description": "Your techniques per sport and how often you've done them in total. After every training you fill in what you did, even if it belongs to another sport.",
       "count_one": "{{count}} technique",
       "count_other": "{{count}} techniques",
       "name": "Technique",
-      "target": "How often per training (optional)",
-      "targetShort": "Times",
-      "placeholder": "E.g. spinning kick to the body",
+      "placeholder": "E.g. no-look body shot",
       "add": "Add",
       "addFor": "Add a technique for {{sport}}",
       "remove": "Remove",
       "tooShort": "Type at least 2 letters.",
-      "hint": "No number? Then you just tick it off.",
+      "hint": "You can also add new techniques while filling in a training.",
       "otherSport": "Make a list for another sport",
-      "chooseSport": "Choose a sport"
+      "chooseSport": "Choose a sport",
+      "total_one": "Done {{count}} time",
+      "total_other": "Done {{count}} times",
+      "manageTitle": "Manage lists",
+      "sportTotal_one": "{{count}}× in total",
+      "sportTotal_other": "{{count}}× in total",
+      "overviewEmpty": "No techniques yet. Add them below, or while filling in a training.",
+      "overviewReports": "You'll find this per week, month and year in your reports."
     },
     "competition": {
       "title": "Competitions",

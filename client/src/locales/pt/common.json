@@ -504,18 +504,24 @@
       "scoreHint": "Toca na resposta que melhor se aplica.",
       "reasonHint": "Opcional. Só tu vês isto. Aparece no teu relatório semanal.",
       "techniques": {
-        "question": "Que técnicas fizeste em {{sport}}?",
-        "hint": "Toca numa técnica para a marcar, ou conta com + e − quantas vezes a fizeste. Podes saltar este passo.",
+        "question": "Que técnicas fizeste?",
+        "hint": "Indica quantas vezes fizeste cada técnica; soma ao teu total. Fizeste algo de outro desporto? Essas listas também estão aqui. Podes saltar.",
         "short": "Técnicas",
         "summary_one": "{{count}} técnica feita",
         "summary_other": "{{count}} técnicas feitas",
-        "none": "Nada marcado",
-        "target_one": "Objetivo: {{count}} vez",
-        "target_other": "Objetivo: {{count}} vezes",
+        "none": "Nada preenchido",
         "less": "Menos",
         "more": "Mais",
         "reps": "Vezes",
-        "editList": "Editar lista"
+        "editList": "Gerir listas",
+        "total_one": "Total: {{count}}×",
+        "total_other": "Total: {{count}}×",
+        "search": "Procurar uma técnica",
+        "noMatch": "Nenhuma técnica encontrada. Adiciona-a abaixo.",
+        "otherSport": "Outro",
+        "addTitle": "Fizeste outra coisa? Adiciona",
+        "addSport": "Desporto da técnica",
+        "tooMany": "Chegaste ao número máximo de técnicas. Remove algumas primeiro."
       },
       "which": {
         "hint": "Isto estava no teu horário hoje.",
@@ -523,10 +529,8 @@
       },
       "saved": {
         "title": "Treino guardado.",
-        "toList": "Queres continuar para a tua lista de tarefas de {{sport}} para marcar o que fizeste?",
-        "openList": "Sim, para a minha lista",
-        "noList": "Ainda não tens uma lista de tarefas para {{sport}}. Queres criar uma com técnicas que queres praticar?",
-        "makeList": "Sim, criar lista",
+        "toList": "Queres indicar que técnicas fizeste e quantas vezes?",
+        "openList": "Sim, preencher técnicas",
         "done": "Não, concluído"
       },
       "sleep": {
@@ -750,10 +754,10 @@
       "periodBodyUp": "O teu corpo sentiu-se melhor do que {{previous}}: média {{now, number}} em vez de {{before, number}}.",
       "periodSleepDown": "Dormiste pior do que {{previous}}: média {{now, number}} em vez de {{before, number}}.",
       "periodBodyDown": "O teu corpo sentiu-se pior do que {{previous}}: média {{now, number}} em vez de {{before, number}}.",
-      "techniquesReached_one": "Atingiste o objetivo de {{count}} técnica da tua lista.",
-      "techniquesReached_other": "Atingiste o objetivo de {{count}} técnicas da tua lista.",
-      "techniquesBehind_one": "Em {{count}} técnica da tua lista não atingiste o objetivo.",
-      "techniquesBehind_other": "Em {{count}} técnicas da tua lista não atingiste o objetivo."
+      "techniquesReached_one": "Atingiste o objetivo de {{count}} técnica.",
+      "techniquesReached_other": "Atingiste o objetivo de {{count}} técnicas.",
+      "techniquesBehind_one": "Não atingiste o objetivo de {{count}} técnica.",
+      "techniquesBehind_other": "Não atingiste o objetivo de {{count}} técnicas."
     },
     "energySessions": "A tua energia",
     "injurySessions": "Lesões",
@@ -996,8 +1000,8 @@
       "empty": "Não tens horário fixo? Continua. Podes configurá-lo mais tarde em O meu plano."
     },
     "techniques": {
-      "title": "Em que queres trabalhar?",
-      "hint": "Faz uma lista por desporto de técnicas ou movimentos que queres praticar, se quiseres com quantas vezes por treino. Depois do treino marcas quantas vezes as fizeste. Podes saltar este passo."
+      "title": "Que técnicas queres contar?",
+      "hint": "Prepara por desporto as técnicas ou movimentos que queres contar. Depois do treino indicas quantas vezes os fizeste e vai somando. Podes saltar e adicionar mais tarde."
     },
     "competition": {
       "title": "Tens uma competição marcada?",
@@ -1028,21 +1032,26 @@
       }
     },
     "techniques": {
-      "title": "Técnicas por desporto",
-      "description": "A tua lista de tarefas por desporto. Depois do treino marcas quantas vezes fizeste cada técnica.",
+      "title": "Técnicas",
+      "description": "As tuas técnicas por desporto e quantas vezes as fizeste no total. Depois de cada treino indicas o que fizeste, mesmo que pertença a outro desporto.",
       "count_one": "{{count}} técnica",
       "count_other": "{{count}} técnicas",
       "name": "Técnica",
-      "target": "Quantas vezes por treino (opcional)",
-      "targetShort": "Vezes",
-      "placeholder": "Ex. pontapé giratório ao corpo",
+      "placeholder": "Ex. golpe ao corpo sem olhar",
       "add": "Adicionar",
       "addFor": "Adicionar técnica para {{sport}}",
       "remove": "Remover",
       "tooShort": "Escreve pelo menos 2 letras.",
-      "hint": "Sem número? Então só a marcas.",
+      "hint": "Também podes adicionar técnicas novas ao preencher um treino.",
       "otherSport": "Criar uma lista para outro desporto",
-      "chooseSport": "Escolhe um desporto"
+      "chooseSport": "Escolhe um desporto",
+      "total_one": "Feita {{count}} vez",
+      "total_other": "Feita {{count}} vezes",
+      "manageTitle": "Gerir listas",
+      "sportTotal_one": "{{count}}× no total",
+      "sportTotal_other": "{{count}}× no total",
+      "overviewEmpty": "Ainda sem técnicas. Adiciona-as abaixo ou ao preencher um treino.",
+      "overviewReports": "Vês isto por semana, mês e ano nos teus relatórios."
     },
     "competition": {
       "title": "Competições",

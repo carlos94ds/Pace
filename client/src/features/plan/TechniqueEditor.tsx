@@ -1,10 +1,4 @@
-import {
-  MAX_REPS,
-  TECHNIQUE_NAME_MAX,
-  type Sport,
-  type Technique,
-  type TechniqueInput,
-} from '@pace/shared';
+import { TECHNIQUE_NAME_MAX, type Sport, type Technique, type TechniqueInput } from '@pace/shared';
 import { ListChecks, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -16,8 +10,8 @@ export interface TechniqueDraft {
   id?: string;
   sportId: string;
   name: string;
-  /** Text while typing; empty means "just tick it off". */
-  target: string;
+  /** How often it was done so far; 0 for a new one. */
+  total: number;
 }
 
 let nextKey = 0;
@@ -28,29 +22,26 @@ export const toTechniqueDrafts = (items: Technique[]): TechniqueDraft[] =>
     id: t.id,
     sportId: t.sportId,
     name: t.name,
-    target: t.target ? String(t.target) : '',
+    total: t.total,
   }));
 
 /** Drafts without a usable name are left out. */
 export const toTechniqueInput = (drafts: TechniqueDraft[]): TechniqueInput[] =>
   drafts
     .filter((d) => d.name.trim().length >= 2)
-    .map((d) => {
-      const target = Math.round(Number(d.target));
-      return {
-        ...(d.id && { id: d.id }),
-        sportId: d.sportId,
-        name: d.name.trim(),
-        target: d.target.trim() && target >= 1 ? Math.min(target, MAX_REPS) : null,
-      };
-    });
+    .map((d) => ({
+      ...(d.id && { id: d.id }),
+      sportId: d.sportId,
+      name: d.name.trim(),
+      target: null,
+    }));
 
 const INPUT =
   'h-10 rounded-lg border border-border bg-surface px-3 text-sm focus-visible:outline-2 focus-visible:outline-accent';
 
 /**
- * A to-do list per sport: techniques or movements to practise, each with an optional number
- * of times per training. After a training the user ticks off how often they did each one.
+ * The techniques the user keeps count of, per sport, with how often each was done so far.
+ * After any training the user fills in what they did, from any sport's list.
  */
 export function TechniqueEditor({
   value,
@@ -96,10 +87,7 @@ export function TechniqueEditor({
             {items.length > 0 && (
               <ul className="mb-3 flex flex-col gap-2">
                 {items.map((item) => (
-                  <li
-                    key={item.key}
-                    className="grid grid-cols-[1fr_5.5rem_auto] items-center gap-2"
-                  >
+                  <li key={item.key} className="grid grid-cols-[1fr_auto_auto] items-center gap-2">
                     <input
                       value={item.name}
                       maxLength={TECHNIQUE_NAME_MAX}
@@ -107,17 +95,16 @@ export function TechniqueEditor({
                       aria-label={t('plan.techniques.name')}
                       className={INPUT}
                     />
-                    <input
-                      type="number"
-                      inputMode="numeric"
-                      min={1}
-                      max={MAX_REPS}
-                      value={item.target}
-                      placeholder={t('plan.techniques.targetShort')}
-                      onChange={(e) => update(item.key, { target: e.target.value })}
-                      aria-label={t('plan.techniques.target')}
-                      className={`${INPUT} tabular`}
-                    />
+                    <span
+                      className="tabular min-w-12 text-right text-sm font-semibold"
+                      title={t('plan.techniques.total', { count: item.total })}
+                    >
+                      {item.total}×
+                      <span className="sr-only">
+                        {' '}
+                        {t('plan.techniques.total', { count: item.total })}
+                      </span>
+                    </span>
                     <button
                       type="button"
                       onClick={() => onChange(value.filter((d) => d.key !== item.key))}
@@ -132,8 +119,8 @@ export function TechniqueEditor({
             )}
             <AddTechnique
               sport={sport}
-              onAdd={(name, target) =>
-                onChange([...value, { key: `new-${nextKey++}`, sportId: sport.id, name, target }])
+              onAdd={(name) =>
+                onChange([...value, { key: `new-${nextKey++}`, sportId: sport.id, name, total: 0 }])
               }
             />
           </section>
@@ -160,16 +147,9 @@ export function TechniqueEditor({
   );
 }
 
-function AddTechnique({
-  sport,
-  onAdd,
-}: {
-  sport: Sport;
-  onAdd: (name: string, target: string) => void;
-}) {
+function AddTechnique({ sport, onAdd }: { sport: Sport; onAdd: (name: string) => void }) {
   const { t } = useTranslation();
   const [name, setName] = useState('');
-  const [target, setTarget] = useState('');
   const [error, setError] = useState(false);
 
   function add() {
@@ -177,15 +157,14 @@ function AddTechnique({
       setError(true);
       return;
     }
-    onAdd(name.trim(), target);
+    onAdd(name.trim());
     setName('');
-    setTarget('');
     setError(false);
   }
 
   return (
     <div className="flex flex-col gap-1">
-      <div className="grid grid-cols-[1fr_5.5rem_auto] items-center gap-2">
+      <div className="grid grid-cols-[1fr_auto] items-center gap-2">
         <input
           value={name}
           maxLength={TECHNIQUE_NAME_MAX}
@@ -202,23 +181,6 @@ function AddTechnique({
             }
           }}
           className={INPUT}
-        />
-        <input
-          type="number"
-          inputMode="numeric"
-          min={1}
-          max={MAX_REPS}
-          value={target}
-          placeholder={t('plan.techniques.targetShort')}
-          aria-label={t('plan.techniques.target')}
-          onChange={(e) => setTarget(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              add();
-            }
-          }}
-          className={`${INPUT} tabular`}
         />
         <button
           type="button"

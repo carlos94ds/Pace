@@ -1,6 +1,7 @@
 import type {
   CompetitionInput,
   MissedInput,
+  NewTechniqueInput,
   Plan,
   PlannedTraining,
   ScheduleInput,
@@ -55,6 +56,11 @@ export const useSaveSchedule = () =>
 export const useSaveTechniques = () =>
   usePlanMutation((items: TechniqueInput[]) =>
     api<Plan>('/plan/techniques', { method: 'PUT', body: { items } }),
+  );
+
+export const useAddTechnique = () =>
+  usePlanMutation((input: NewTechniqueInput) =>
+    api<Plan>('/plan/techniques', { method: 'POST', body: input }),
   );
 
 export const useSaveCompetition = () =>

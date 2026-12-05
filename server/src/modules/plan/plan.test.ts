@@ -142,6 +142,46 @@ describe('training plan', () => {
     expect(again.techniques).toHaveLength(1);
   });
 
+  it('adds up techniques of any sport over trainings', async () => {
+    const { agent } = await registeredAgent(app);
+    // Added on the fly; the same name again is not a second technique.
+    await agent
+      .post('/api/v1/plan/techniques')
+      .send({ sportId: builtIn.striking, name: 'No-look body shot' })
+      .expect(200);
+    const plan = (
+      await agent
+        .post('/api/v1/plan/techniques')
+        .send({ sportId: builtIn.striking, name: 'no-look body shot' })
+        .expect(200)
+    ).body as Plan;
+    expect(plan.techniques).toEqual([
+      expect.objectContaining({ name: 'No-look body shot', total: 0 }),
+    ]);
+    const shot = plan.techniques[0]!.id;
+    // Two Muay Thai trainings, each with a striking technique.
+    for (const date of ['2026-11-02', '2026-11-09']) {
+      await agent
+        .post('/api/v1/sessions')
+        .send({
+          date,
+          sportId: builtIn['muay-thai'],
+          gymId: null,
+          durationMinutes: 60,
+          punctuality: 'on_time',
+          rating: 4,
+          energy: 4,
+          injured: false,
+          reflection: '',
+          shareDetails: false,
+          techniques: [{ techniqueId: shot, reps: 2 }],
+        })
+        .expect(201);
+    }
+    const after = (await agent.get('/api/v1/plan').expect(200)).body as Plan;
+    expect(after.techniques[0]).toMatchObject({ id: shot, total: 4 });
+  });
+
   it('rejects techniques and slots of another user', async () => {
     const a = await registeredAgent(app);
     const b = await registeredAgent(app);

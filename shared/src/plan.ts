@@ -62,6 +62,13 @@ export const techniquesInputSchema = z.object({
   items: z.array(techniqueInputSchema).max(MAX_TECHNIQUES),
 });
 
+/** One technique added on the fly, e.g. during a check-in. */
+export const newTechniqueInputSchema = z.object({
+  sportId: z.uuid(),
+  name: z.string().trim().min(2).max(TECHNIQUE_NAME_MAX),
+});
+export type NewTechniqueInput = z.infer<typeof newTechniqueInputSchema>;
+
 const optionalText = (max: number) =>
   z
     .string()
@@ -123,6 +130,8 @@ export interface Technique {
   sportId: string;
   name: string;
   target: number | null;
+  /** How often it was done over all trainings so far. */
+  total: number;
 }
 
 export interface Competition {

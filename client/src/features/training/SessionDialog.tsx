@@ -5,6 +5,7 @@ import {
   REFLECTION_MAX,
   SCORES,
   SPORT_COLORS,
+  TECHNIQUE_NAME_MAX,
   TRAINING_NAME_MAX,
   TRAINING_NAME_MIN,
   asksReason,
@@ -29,7 +30,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
@@ -42,7 +43,8 @@ import { GymPicker } from '../profile/GymPicker';
 import { sportName } from '../profile/sports';
 import { useNavigate } from 'react-router';
 import { MissedForm } from '../plan/MissedDialog';
-import { usePlan, useToday } from '../plan/queries';
+import { useAddTechnique, usePlan, useToday } from '../plan/queries';
+import { SportOptions, usePlanSports } from '../plan/sports';
 import { formatDuration } from './format';
 import { useDeleteSession, useSaveSession, useSaveSport, useSports } from './queries';
 
@@ -230,15 +232,27 @@ function CheckIn({
         ? toMinutes(usualSlot.end) - toMinutes(usualSlot.start)
         : DEFAULT_MINUTES);
 
-  // The to-do list of the sport, plus anything an edited session already logged.
-  const listed: TechniqueRow[] = (plan.data?.techniques ?? []).filter(
-    (x) => x.sportId === (saved?.session.sport.id ?? typedSport?.id),
+  // Every technique of every sport: a Muay Thai training can still have had a striking move.
+  // What this training already stored is taken off the total, so the total adds up live.
+  const focusSportId = saved?.session.sport.id ?? typedSport?.id;
+  const stored = new Map(
+    (saved ? saved.input.techniques : (session?.techniques ?? [])).map((x) => [
+      x.techniqueId,
+      x.reps,
+    ]),
   );
+  const listed: TechniqueRow[] = (plan.data?.techniques ?? []).map((x) => ({
+    id: x.id,
+    sportId: x.sportId,
+    name: x.name,
+    before: Math.max(0, x.total - (stored.get(x.id) ?? 0)),
+  }));
   const techniqueRows: TechniqueRow[] = [
     ...listed,
+    // Removed from the list since, but logged on this training.
     ...(session?.techniques ?? [])
       .filter((x) => !listed.some((l) => l.id === x.techniqueId))
-      .map((x) => ({ id: x.techniqueId, name: x.name, target: x.target })),
+      .map((x) => ({ id: x.techniqueId, sportId: x.sportId, name: x.name, before: 0 })),
   ];
   const steps: readonly Question[] = planned ? PLANNED_STEPS : STEPS;
 
@@ -346,7 +360,6 @@ function CheckIn({
       injuryCause: values.injured ? values.injuryCause : null,
       injuryContinued: values.injured ? values.injuryContinued : null,
       slotId,
-      // Only techniques of the list shown for this sport; a changed sport drops the others.
       techniques: doneTechniqueInput(),
       // A reason only belongs to a score that asks for one.
       ratingReason: asksReason(values.rating) ? values.ratingReason : null,
@@ -366,7 +379,7 @@ function CheckIn({
       { id: session?.id, input: data },
       {
         onSuccess: (result) => {
-          // Editing ends here; a new training goes on to the to-do list suggestion.
+          // Editing ends here; a new training goes on to filling in the techniques.
           if (session) onDone();
           else {
             setSaved({ session: result, input: data });
@@ -378,7 +391,7 @@ function CheckIn({
     );
   }
 
-  /** After saving: store what was ticked off on the to-do list. */
+  /** After saving: store which techniques were done and how often. */
   function saveTechniques() {
     if (!saved) return;
     save.mutate(
@@ -588,7 +601,7 @@ function CheckIn({
       {step === 'techniques' && (
         <TechniquesStep
           rows={techniqueRows}
-          sport={savedSport ?? typedSport}
+          focusSportId={focusSportId}
           value={values.techniques}
           onChange={(techniques) => set('techniques', techniques)}
           onNext={saved ? saveTechniques : () => setStep('summary')}
@@ -604,37 +617,18 @@ function CheckIn({
             <CheckCircle2 className="size-6 text-success" aria-hidden="true" />
             {t('training.checkin.saved.title')}
           </p>
-          {techniqueRows.length > 0 ? (
-            <>
-              <p className="text-sm text-muted">
-                {t('training.checkin.saved.toList', { sport: sportName(t, savedSport) })}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <Button className="h-11 sm:px-6" onClick={() => setStep('techniques')}>
-                  <ListChecks className="size-4" aria-hidden="true" />
-                  {t('training.checkin.saved.openList')}
-                </Button>
-                <Button variant="ghost" className="h-11" onClick={onDone}>
-                  {t('training.checkin.saved.done')}
-                </Button>
-              </div>
-            </>
-          ) : (
-            <>
-              <p className="text-sm text-muted">
-                {t('training.checkin.saved.noList', { sport: sportName(t, savedSport) })}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <Button className="h-11 sm:px-6" onClick={goToList}>
-                  <ListChecks className="size-4" aria-hidden="true" />
-                  {t('training.checkin.saved.makeList')}
-                </Button>
-                <Button variant="ghost" className="h-11" onClick={onDone}>
-                  {t('training.checkin.saved.done')}
-                </Button>
-              </div>
-            </>
-          )}
+          <p className="text-sm text-muted">
+            {t('training.checkin.saved.toList', { sport: sportName(t, savedSport) })}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button className="h-11 sm:px-6" onClick={() => setStep('techniques')}>
+              <ListChecks className="size-4" aria-hidden="true" />
+              {t('training.checkin.saved.openList')}
+            </Button>
+            <Button variant="ghost" className="h-11" onClick={onDone}>
+              {t('training.checkin.saved.done')}
+            </Button>
+          </div>
         </div>
       )}
 
@@ -713,7 +707,7 @@ function CheckIn({
               detail={asksReason(values.body) ? values.bodyReason.trim() : ''}
               onEdit={() => edit('body')}
             />
-            {session && techniqueRows.length > 0 && (
+            {session && (
               <SummaryRow
                 label={t('training.checkin.techniques.short')}
                 value={
@@ -1256,8 +1250,10 @@ function ReasonForm({
 
 interface TechniqueRow {
   id: string;
+  sportId: string;
   name: string;
-  target: number | null;
+  /** Done in other trainings, so before this one. */
+  before: number;
 }
 
 /** Minutes of a planned training. */
@@ -1271,12 +1267,13 @@ function findSport(sports: Sport[], typed: string, t: ReturnType<typeof useTrans
 }
 
 /**
- * The sport's to-do list: tap + or − to count how often each item was done, or tap the item
- * to fill in its target at once. Skipping is fine.
+ * What the user did, from the technique lists of every sport: count with + and − how often
+ * each technique was done. It adds up to the total over all trainings. Something new can be
+ * added right here. Skipping is fine.
  */
 function TechniquesStep({
   rows,
-  sport,
+  focusSportId,
   value,
   onChange,
   onNext,
@@ -1285,93 +1282,152 @@ function TechniquesStep({
   onEditList,
 }: {
   rows: TechniqueRow[];
-  sport: Sport | undefined;
+  /** The sport of this training: its list comes first and is always open. */
+  focusSportId: string | undefined;
   value: Record<string, number>;
   onChange: (value: Record<string, number>) => void;
   onNext: () => void;
   nextLabel?: string;
   busy?: boolean;
-  /** Goes to the to-do list itself, to add or change items. */
+  /** Goes to the technique lists, to rename or remove items. */
   onEditList: () => void;
 }) {
   const { t } = useTranslation();
+  const sports = usePlanSports().all;
+  const [search, setSearch] = useState('');
   const setReps = (id: string, reps: number) =>
     onChange({ ...value, [id]: Math.max(0, Math.min(1000, reps)) });
 
-  return (
-    <Question
-      title={t('training.checkin.techniques.question', {
-        sport: sport ? sportName(t, sport) : '',
-      })}
-      hint={t('training.checkin.techniques.hint')}
-    >
-      <ul className="flex flex-col gap-2">
-        {rows.map((row) => {
-          const reps = value[row.id] ?? 0;
-          const done = row.target ? reps >= row.target : reps > 0;
-          return (
-            <li
-              key={row.id}
-              className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 ${
-                done ? 'border-success/40 bg-success/5' : 'border-border'
-              }`}
-            >
+  const wanted = normalise(search);
+  const shown = wanted ? rows.filter((r) => normalise(r.name).includes(wanted)) : rows;
+  // The training's sport first, then the other sports in their usual order.
+  const order = (id: string) =>
+    id === focusSportId ? -1 : sports.findIndex((s) => s.id === id) + 1 || sports.length + 1;
+  const groups = [...new Set(shown.map((r) => r.sportId))]
+    .sort((a, b) => order(a) - order(b))
+    .map((sportId) => ({
+      sportId,
+      sport: sports.find((s) => s.id === sportId),
+      rows: shown.filter((r) => r.sportId === sportId),
+    }));
+
+  const list = (items: TechniqueRow[]) => (
+    <ul className="flex flex-col gap-2">
+      {items.map((row) => {
+        const reps = value[row.id] ?? 0;
+        return (
+          <li
+            key={row.id}
+            className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 ${
+              reps > 0 ? 'border-success/40 bg-success/5' : 'border-border'
+            }`}
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-medium">{row.name}</span>
+              <span className="tabular block text-xs text-muted">
+                {t('training.checkin.techniques.total', { count: row.before + reps })}
+              </span>
+            </span>
+            <div className="flex items-center gap-1">
               <button
                 type="button"
-                onClick={() => setReps(row.id, reps > 0 ? 0 : (row.target ?? 1))}
-                aria-pressed={reps > 0}
-                className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                onClick={() => setReps(row.id, reps - 1)}
+                disabled={reps === 0}
+                className="flex size-9 items-center justify-center rounded-lg border border-border hover:bg-surface-2 disabled:opacity-40"
+                aria-label={`${t('training.checkin.techniques.less')}: ${row.name}`}
               >
-                <span
-                  className={`flex size-6 shrink-0 items-center justify-center rounded-md border ${
-                    reps > 0 ? 'border-success bg-success text-white' : 'border-border'
-                  }`}
-                  aria-hidden="true"
-                >
-                  {reps > 0 && <Check className="size-4" />}
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-sm font-medium">{row.name}</span>
-                  {row.target && (
-                    <span className="block text-xs text-muted">
-                      {t('training.checkin.techniques.target', { count: row.target })}
-                    </span>
-                  )}
-                </span>
+                <Minus className="size-4" aria-hidden="true" />
               </button>
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => setReps(row.id, reps - 1)}
-                  disabled={reps === 0}
-                  className="flex size-9 items-center justify-center rounded-lg border border-border hover:bg-surface-2 disabled:opacity-40"
-                  aria-label={`${t('training.checkin.techniques.less')}: ${row.name}`}
-                >
-                  <Minus className="size-4" aria-hidden="true" />
-                </button>
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  max={1000}
-                  value={reps}
-                  onChange={(e) => setReps(row.id, Math.round(Number(e.target.value) || 0))}
-                  className="tabular h-9 w-14 rounded-lg border border-border bg-surface text-center text-sm focus-visible:outline-2 focus-visible:outline-accent"
-                  aria-label={`${t('training.checkin.techniques.reps')}: ${row.name}`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setReps(row.id, reps + 1)}
-                  className="flex size-9 items-center justify-center rounded-lg border border-border hover:bg-surface-2"
-                  aria-label={`${t('training.checkin.techniques.more')}: ${row.name}`}
-                >
-                  <Plus className="size-4" aria-hidden="true" />
-                </button>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+              <input
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={1000}
+                value={reps}
+                onChange={(e) => setReps(row.id, Math.round(Number(e.target.value) || 0))}
+                className="tabular h-9 w-14 rounded-lg border border-border bg-surface text-center text-sm focus-visible:outline-2 focus-visible:outline-accent"
+                aria-label={`${t('training.checkin.techniques.reps')}: ${row.name}`}
+              />
+              <button
+                type="button"
+                onClick={() => setReps(row.id, reps + 1)}
+                className="flex size-9 items-center justify-center rounded-lg border border-border hover:bg-surface-2"
+                aria-label={`${t('training.checkin.techniques.more')}: ${row.name}`}
+              >
+                <Plus className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+
+  const heading = (sport: Sport | undefined, items: TechniqueRow[]) => {
+    const done = items.filter((r) => (value[r.id] ?? 0) > 0).length;
+    return (
+      <span className="flex items-center gap-2 text-sm font-medium">
+        <span
+          className="size-2.5 shrink-0 rounded-full"
+          style={{ backgroundColor: sport?.color ?? 'currentColor' }}
+          aria-hidden="true"
+        />
+        {sport ? sportName(t, sport) : t('training.checkin.techniques.otherSport')}
+        <span className="text-xs font-normal text-muted">
+          {done
+            ? t('training.checkin.techniques.summary', { count: done })
+            : t('plan.techniques.count', { count: items.length })}
+        </span>
+      </span>
+    );
+  };
+
+  return (
+    <Question
+      title={t('training.checkin.techniques.question')}
+      hint={t('training.checkin.techniques.hint')}
+    >
+      {rows.length > 6 && (
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder={t('training.checkin.techniques.search')}
+          aria-label={t('training.checkin.techniques.search')}
+          className="h-10 rounded-lg border border-border bg-surface px-3 text-sm focus-visible:outline-2 focus-visible:outline-accent"
+        />
+      )}
+      {wanted && groups.length === 0 && (
+        <p className="text-sm text-muted">{t('training.checkin.techniques.noMatch')}</p>
+      )}
+      {groups.map((g) =>
+        g.sportId === focusSportId || wanted ? (
+          <section key={g.sportId} className="flex flex-col gap-2">
+            {heading(g.sport, g.rows)}
+            {list(g.rows)}
+          </section>
+        ) : (
+          <details
+            key={g.sportId}
+            open={g.rows.some((r) => (value[r.id] ?? 0) > 0) || undefined}
+            className="group rounded-xl border border-border px-3 py-2.5 [&[open]]:pb-3"
+          >
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
+              {heading(g.sport, g.rows)}
+              <Plus className="size-4 text-muted group-open:rotate-45" aria-hidden="true" />
+            </summary>
+            <div className="mt-3">{list(g.rows)}</div>
+          </details>
+        ),
+      )}
+      <AddDoneTechnique
+        focusSportId={focusSportId}
+        initialName={groups.length === 0 ? search : ''}
+        onAdded={(id, reps) => {
+          onChange({ ...value, [id]: Math.max(1, Math.min(1000, (value[id] ?? 0) + reps)) });
+          setSearch('');
+        }}
+      />
       <div className="flex flex-wrap items-center gap-2">
         <Button onClick={onNext} disabled={busy} className="h-11 sm:px-6">
           {nextLabel ?? t('training.checkin.next')}
@@ -1382,6 +1438,113 @@ function TechniquesStep({
         </Button>
       </div>
     </Question>
+  );
+}
+
+/** A technique that isn't on any list yet: pick its sport, name it and say how often. */
+function AddDoneTechnique({
+  focusSportId,
+  initialName,
+  onAdded,
+}: {
+  focusSportId: string | undefined;
+  initialName: string;
+  onAdded: (techniqueId: string, reps: number) => void;
+}) {
+  const { t } = useTranslation();
+  const sports = usePlanSports();
+  const add = useAddTechnique();
+  const [sportId, setSportId] = useState(focusSportId ?? sports.all[0]?.id ?? '');
+  const [name, setName] = useState<string | null>(null);
+  const [reps, setReps] = useState('1');
+  const [error, setError] = useState<string | null>(null);
+  const typed = name ?? initialName;
+
+  function submit() {
+    const clean = typed.trim().replace(/\s+/g, ' ');
+    if (clean.length < 2) {
+      setError(t('plan.techniques.tooShort'));
+      return;
+    }
+    if (!sportId) return;
+    add.mutate(
+      { sportId, name: clean },
+      {
+        onSuccess: (plan) => {
+          const added = plan.techniques.find(
+            (x) => x.sportId === sportId && x.name.toLowerCase() === clean.toLowerCase(),
+          );
+          if (added) onAdded(added.id, Math.max(1, Math.round(Number(reps)) || 1));
+          setName(null);
+          setReps('1');
+          setError(null);
+        },
+        onError: (err) =>
+          setError(
+            apiFieldErrors(err).name === 'too_many'
+              ? t('training.checkin.techniques.tooMany')
+              : formMessage(t, err),
+          ),
+      },
+    );
+  }
+
+  const field =
+    'h-10 rounded-lg border border-border bg-surface px-3 text-sm focus-visible:outline-2 focus-visible:outline-accent';
+  const onEnter = (e: KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      submit();
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-2 rounded-xl border border-dashed border-border p-3">
+      <p className="text-sm font-medium">{t('training.checkin.techniques.addTitle')}</p>
+      <div className="grid grid-cols-[1fr_4.5rem] gap-2 sm:grid-cols-[10rem_1fr_4.5rem_auto]">
+        <select
+          value={sportId}
+          onChange={(e) => setSportId(e.target.value)}
+          aria-label={t('training.checkin.techniques.addSport')}
+          className={`${field} col-span-2 px-2 sm:col-span-1`}
+        >
+          <SportOptions sports={sports} />
+        </select>
+        <input
+          value={typed}
+          maxLength={TECHNIQUE_NAME_MAX}
+          placeholder={t('plan.techniques.placeholder')}
+          aria-label={t('plan.techniques.name')}
+          onChange={(e) => {
+            setName(e.target.value);
+            setError(null);
+          }}
+          onKeyDown={onEnter}
+          className={field}
+        />
+        <input
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={1000}
+          value={reps}
+          onChange={(e) => setReps(e.target.value)}
+          onKeyDown={onEnter}
+          aria-label={t('training.checkin.techniques.reps')}
+          className={`${field} tabular text-center`}
+        />
+        <Button
+          variant="secondary"
+          onClick={submit}
+          disabled={add.isPending}
+          className="col-span-2 h-10 sm:col-span-1"
+        >
+          <Plus className="size-4" aria-hidden="true" />
+          {t('plan.techniques.add')}
+        </Button>
+      </div>
+      {error && <p className="text-xs text-danger">{error}</p>}
+    </div>
   );
 }
 

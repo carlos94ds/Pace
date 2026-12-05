@@ -28,7 +28,7 @@ async function checkIn(
   await expect(dialog.getByRole('heading', { name: 'Check your answers' })).toBeVisible();
 }
 
-/** After saving, Grindlog suggests the to-do list; this test says no. */
+/** After saving, Grindlog offers to fill in techniques; this test says no. */
 async function finish(page: Page) {
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Save training' }).click();
@@ -105,9 +105,9 @@ test('training calendar', async ({ page }, testInfo) => {
   await dialog.getByRole('button', { name: 'Next' }).click();
   await dialog.getByLabel(/Anything else to add/).fill('Good sparring, slow start.');
   await shot('form');
-  // After saving Grindlog suggests a to-do list for the sport.
+  // After saving Grindlog offers to fill in the techniques.
   await dialog.getByRole('button', { name: 'Save training' }).click();
-  await expect(dialog.getByText(/You don't have a to-do list for MMA yet/)).toBeVisible();
+  await expect(dialog.getByText(/which techniques you did/)).toBeVisible();
   await dialog.getByRole('button', { name: 'No, done' }).click();
   await expect(dialog).toBeHidden();
 

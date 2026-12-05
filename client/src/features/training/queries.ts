@@ -57,7 +57,12 @@ export const useHistory = (filters: HistoryFilters) =>
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
 
-const refreshTraining = (client: QueryClient) => client.invalidateQueries({ queryKey: TRAINING });
+// The plan holds how often each technique was done in total, so it follows every training.
+const refreshTraining = (client: QueryClient) =>
+  Promise.all([
+    client.invalidateQueries({ queryKey: TRAINING }),
+    client.invalidateQueries({ queryKey: ['plan'] }),
+  ]);
 
 export function useSaveSession() {
   const client = useQueryClient();

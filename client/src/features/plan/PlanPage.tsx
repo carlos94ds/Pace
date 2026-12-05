@@ -15,9 +15,10 @@ import { CompetitionForm, WeightCutForm } from './GoalForms';
 import { useDeleteCompetition, usePlan, useSaveSchedule, useSaveTechniques } from './queries';
 import { ScheduleEditor, scheduleErrors, toDrafts, toScheduleInput } from './ScheduleEditor';
 import { usePlanSports } from './sports';
+import { TechniqueOverview } from './TechniqueOverview';
 import { TechniqueEditor, toTechniqueDrafts, toTechniqueInput } from './TechniqueEditor';
 
-/** Everything from the setup, to change later: week schedule, to-do lists, competitions, weight cut. */
+/** Everything from the setup, to change later: week schedule, technique lists, competitions, weight cut. */
 export function PlanPage() {
   const { t } = useTranslation();
   const plan = usePlan();
@@ -115,8 +116,11 @@ function TechniquesSection() {
   const [drafts, setDrafts] = useState(() => toTechniqueDrafts(plan.data!.techniques));
 
   return (
-    <section id="techniques" className="scroll-mt-20">
+    <section id="techniques" className="flex scroll-mt-20 flex-col gap-6">
       <Card title={t('plan.techniques.title')} description={t('plan.techniques.description')}>
+        <TechniqueOverview techniques={plan.data!.techniques} />
+      </Card>
+      <Card title={t('plan.techniques.manageTitle')} description={t('plan.techniques.hint')}>
         <TechniqueEditor value={drafts} onChange={setDrafts} sports={me.profile.sports} />
         <SaveRow
           busy={save.isPending}

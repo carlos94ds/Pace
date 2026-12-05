@@ -153,6 +153,7 @@ export interface TrainingSession {
 
 export interface SessionTechnique {
   techniqueId: string;
+  sportId: string;
   name: string;
   target: number | null;
   reps: number;

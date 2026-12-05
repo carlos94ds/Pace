@@ -87,10 +87,18 @@ test('check-in question when the app opens', async ({ page }) => {
   // The duration comes from the schedule: 20 minutes.
   await expect(checkIn.getByText('20 min')).toBeVisible();
   await checkIn.getByRole('button', { name: 'Save training' }).click();
-  // Then Grindlog suggests ticking off the kickboxing to-do list.
-  await expect(checkIn.getByText(/to-do list for Kickboxing/)).toBeVisible();
-  await checkIn.getByRole('button', { name: 'Yes, to my to-do list' }).click();
-  await checkIn.getByRole('button', { name: /^Low kick/ }).click();
+  // Then Grindlog asks which techniques were done, from any sport.
+  await expect(checkIn.getByText(/which techniques you did/)).toBeVisible();
+  await checkIn.getByRole('button', { name: 'Yes, fill in techniques' }).click();
+  await checkIn.getByRole('button', { name: 'More: Low kick' }).click();
+  await checkIn.getByRole('button', { name: 'More: Low kick' }).click();
+  await expect(checkIn.getByText('Total: 2×')).toBeVisible();
+  // Something from another sport, added on the spot.
+  await checkIn.getByLabel('Sport of the technique').selectOption({ label: 'Striking' });
+  await checkIn.getByLabel('Technique', { exact: true }).fill('No-look body shot');
+  await checkIn.getByLabel('Times', { exact: true }).last().fill('2');
+  await checkIn.getByRole('button', { name: 'Add' }).click();
+  await expect(checkIn.getByLabel('Times: No-look body shot')).toHaveValue('2');
   await checkIn.getByRole('button', { name: 'Save' }).click();
   await expect(checkIn).toBeHidden();
 
@@ -105,6 +113,12 @@ test('check-in question when the app opens', async ({ page }) => {
   await expect(prompt).toBeHidden();
   await page.reload();
   await expect(prompt).toBeHidden();
+
+  // The overview counts every technique over all trainings.
+  await page.goto('/plan#techniques');
+  const overview = page.locator('#techniques');
+  await expect(overview.getByText('No-look body shot').first()).toBeVisible();
+  await expect(overview.getByText('2× in total').first()).toBeVisible();
 
   // The calendar tells the same story: the training as a session, the other one missed.
   await page.goto(`/calendar?view=week&date=${yesterdayIso}`);

@@ -8,6 +8,8 @@ import {
   scheduleInputSchema,
   statsQuerySchema,
   techniquesInputSchema,
+  newTechniqueInputSchema,
+  MAX_TECHNIQUES,
   todayIn,
   toMinutes,
   toUtcDate,
@@ -135,7 +137,7 @@ export function planRouter(ctx: AppContext): Router {
 
   async function loadPlan(userId: string): Promise<Plan> {
     const timezone = await loadTimezone(prisma, userId);
-    const [profile, schedule, techniques, competitions, weightCut] = await Promise.all([
+    const [profile, schedule, techniques, totals, competitions, weightCut] = await Promise.all([
       prisma.userProfile.findUniqueOrThrow({ where: { userId }, select: { onboardedAt: true } }),
       loadSchedule(prisma, userId),
       prisma.technique.findMany({
@@ -143,13 +145,21 @@ export function planRouter(ctx: AppContext): Router {
         select: { id: true, sportId: true, name: true, target: true },
         orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
       }),
+      prisma.sessionTechnique.groupBy({
+        by: ['techniqueId'],
+        where: { technique: { userId, archivedAt: null } },
+        _sum: { reps: true },
+      }),
       upcomingCompetitions(prisma, userId, todayIn(timezone)),
       loadWeightCut(prisma, userId),
     ]);
     return {
       onboarded: profile.onboardedAt !== null,
       schedule,
-      techniques,
+      techniques: techniques.map((x) => ({
+        ...x,
+        total: totals.find((n) => n.techniqueId === x.id)?._sum.reps ?? 0,
+      })),
       competitions,
       weightCut,
     };
@@ -269,6 +279,27 @@ export function planRouter(ctx: AppContext): Router {
         else await tx.technique.create({ data: { ...data, userId } });
       }
     });
+    res.json(await loadPlan(userId));
+  });
+
+  /** Adds one technique at the end of its list; the same name for that sport is reused. */
+  router.post('/plan/techniques', async (req, res) => {
+    const userId = currentUserId(req);
+    const { sportId, name } = parseBody(newTechniqueInputSchema, req);
+    await checkSports(userId, [sportId], 'sportId');
+    const active = await prisma.technique.findMany({
+      where: { userId, archivedAt: null },
+      select: { sportId: true, name: true, position: true },
+    });
+    const same = active.some(
+      (t) => t.sportId === sportId && t.name.toLowerCase() === name.toLowerCase(),
+    );
+    if (!same) {
+      if (active.length >= MAX_TECHNIQUES)
+        throw new HttpError(400, 'validation_error', { name: 'too_many' });
+      const position = Math.max(-1, ...active.map((t) => t.position)) + 1;
+      await prisma.technique.create({ data: { userId, sportId, name, position, target: null } });
+    }
     res.json(await loadPlan(userId));
   });
 

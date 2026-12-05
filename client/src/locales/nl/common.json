@@ -504,18 +504,24 @@
       "scoreHint": "Tik op het antwoord dat het beste past.",
       "reasonHint": "Mag je overslaan. Alleen jij ziet dit. Het komt terug in je weekrapport.",
       "techniques": {
-        "question": "Welke technieken heb je gedaan bij {{sport}}?",
-        "hint": "Tik op een techniek om hem af te vinken, of tel met + en − hoe vaak je hem deed. Mag je overslaan.",
+        "question": "Welke technieken heb je gedaan?",
+        "hint": "Vul in hoe vaak je elke techniek deed, dat telt op bij je totaal. Iets van een andere sport gedaan? Die lijsten staan er ook bij. Mag je overslaan.",
         "short": "Technieken",
         "summary_one": "{{count}} techniek gedaan",
         "summary_other": "{{count}} technieken gedaan",
-        "none": "Geen afgevinkt",
-        "target_one": "Doel: {{count}} keer",
-        "target_other": "Doel: {{count}} keer",
+        "none": "Niks ingevuld",
         "less": "Minder",
         "more": "Meer",
         "reps": "Aantal keer",
-        "editList": "Lijst aanpassen"
+        "editList": "Lijsten beheren",
+        "total_one": "Totaal: {{count}}×",
+        "total_other": "Totaal: {{count}}×",
+        "search": "Zoek een techniek",
+        "noMatch": "Geen techniek gevonden. Voeg hem hieronder toe.",
+        "otherSport": "Overig",
+        "addTitle": "Iets anders gedaan? Voeg het toe",
+        "addSport": "Sport van de techniek",
+        "tooMany": "Je hebt het maximum aantal technieken bereikt. Haal er eerst een paar weg."
       },
       "which": {
         "hint": "Dit stond vandaag in je rooster.",
@@ -523,10 +529,8 @@
       },
       "saved": {
         "title": "Training opgeslagen.",
-        "toList": "Wil je doorgaan naar je to-do lijst voor {{sport}} om af te vinken wat je hebt gedaan?",
-        "openList": "Ja, naar mijn to-do lijst",
-        "noList": "Je hebt nog geen to-do lijst voor {{sport}}. Wil je er een maken, met technieken die je wilt oefenen?",
-        "makeList": "Ja, lijst maken",
+        "toList": "Wil je invullen welke technieken je hebt gedaan en hoe vaak?",
+        "openList": "Ja, technieken invullen",
         "done": "Nee, klaar"
       },
       "sleep": {
@@ -750,10 +754,10 @@
       "periodBodyUp": "Je lichaam voelde beter dan {{previous}}: gemiddeld {{now, number}} in plaats van {{before, number}}.",
       "periodSleepDown": "Je sliep slechter dan {{previous}}: gemiddeld {{now, number}} in plaats van {{before, number}}.",
       "periodBodyDown": "Je lichaam voelde slechter dan {{previous}}: gemiddeld {{now, number}} in plaats van {{before, number}}.",
-      "techniquesReached_one": "Je haalde het doel van {{count}} techniek op je to-do lijst.",
-      "techniquesReached_other": "Je haalde het doel van {{count}} technieken op je to-do lijst.",
-      "techniquesBehind_one": "Bij {{count}} techniek op je to-do lijst haalde je het doel niet.",
-      "techniquesBehind_other": "Bij {{count}} technieken op je to-do lijst haalde je het doel niet."
+      "techniquesReached_one": "Je haalde het doel van {{count}} techniek.",
+      "techniquesReached_other": "Je haalde het doel van {{count}} technieken.",
+      "techniquesBehind_one": "Bij {{count}} techniek haalde je het doel niet.",
+      "techniquesBehind_other": "Bij {{count}} technieken haalde je het doel niet."
     },
     "energySessions": "Je energie",
     "injurySessions": "Blessures",
@@ -996,8 +1000,8 @@
       "empty": "Geen vast rooster? Ga dan gewoon verder. Je kunt het later instellen bij Mijn plan."
     },
     "techniques": {
-      "title": "Waar wil je aan werken?",
-      "hint": "Maak per sport een lijstje met technieken of bewegingen die je wilt oefenen, eventueel met hoe vaak per training. Na een training vink je aan hoe vaak je ze hebt gedaan. Dit mag je overslaan."
+      "title": "Welke technieken wil je bijhouden?",
+      "hint": "Zet per sport alvast technieken of bewegingen klaar die je bijhoudt. Na een training vul je in hoe vaak je ze deed, dat telt op. Mag je overslaan, je kunt ook later toevoegen."
     },
     "competition": {
       "title": "Heb je een wedstrijd gepland?",
@@ -1028,21 +1032,26 @@
       }
     },
     "techniques": {
-      "title": "Technieken per sport",
-      "description": "Je to-do lijst per sport. Na een training vink je aan hoe vaak je elke techniek hebt gedaan.",
+      "title": "Technieken",
+      "description": "Je technieken per sport en hoe vaak je ze in totaal hebt gedaan. Na elke training vul je in wat je deed, ook als het bij een andere sport hoort.",
       "count_one": "{{count}} techniek",
       "count_other": "{{count}} technieken",
       "name": "Techniek",
-      "target": "Hoe vaak per training (mag je leeg laten)",
-      "targetShort": "Aantal",
-      "placeholder": "Bijv. draaitrap naar het lichaam",
+      "placeholder": "Bijv. no-look body shot",
       "add": "Toevoegen",
       "addFor": "Techniek toevoegen voor {{sport}}",
       "remove": "Verwijderen",
       "tooShort": "Typ minstens 2 letters.",
-      "hint": "Aantal leeg laten? Dan vink je hem alleen af.",
+      "hint": "Je kunt ook tijdens het invullen na een training nieuwe technieken toevoegen.",
       "otherSport": "Lijst maken voor een andere sport",
-      "chooseSport": "Kies een sport"
+      "chooseSport": "Kies een sport",
+      "total_one": "{{count}} keer gedaan",
+      "total_other": "{{count}} keer gedaan",
+      "manageTitle": "Lijsten beheren",
+      "sportTotal_one": "{{count}}× in totaal",
+      "sportTotal_other": "{{count}}× in totaal",
+      "overviewEmpty": "Nog geen technieken. Voeg ze hieronder toe, of tijdens het invullen na een training.",
+      "overviewReports": "Per week, maand en jaar zie je dit terug in je rapporten."
     },
     "competition": {
       "title": "Wedstrijden",

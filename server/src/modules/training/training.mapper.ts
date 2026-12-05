@@ -35,7 +35,7 @@ export const sessionSelect = {
   techniques: {
     select: {
       reps: true,
-      technique: { select: { id: true, name: true, target: true, position: true } },
+      technique: { select: { id: true, sportId: true, name: true, target: true, position: true } },
     },
   },
 } satisfies Prisma.TrainingSessionSelect;
@@ -50,6 +50,7 @@ export function toOwnerSession(row: Row): TrainingSession {
       .sort((a, b) => a.technique.position - b.technique.position)
       .map(({ reps, technique }) => ({
         techniqueId: technique.id,
+        sportId: technique.sportId,
         name: technique.name,
         target: technique.target,
         reps,

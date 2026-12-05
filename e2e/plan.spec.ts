@@ -43,7 +43,9 @@ test('guided setup and plan page', async ({ page }, testInfo) => {
   await page.getByRole('button', { name: 'Next' }).click();
 
   // 3. Techniques for kickboxing.
-  await expect(page.getByRole('heading', { name: 'What do you want to work on?' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Which techniques do you want to keep count of?' }),
+  ).toBeVisible();
   await page.getByLabel('Add a technique for Kickboxing').fill('Spinning kick to the body');
   await page.getByLabel('Add a technique for Kickboxing').press('Enter');
   await page.getByRole('button', { name: 'Next' }).click();
