@@ -1051,7 +1051,10 @@
       "sportTotal_one": "{{count}}× insgesamt",
       "sportTotal_other": "{{count}}× insgesamt",
       "overviewEmpty": "Noch keine Techniken. Füge sie unten hinzu oder beim Eintragen nach einem Training.",
-      "overviewReports": "Pro Woche, Monat und Jahr findest du das in deinen Berichten."
+      "overviewReports": "Pro Woche, Monat und Jahr findest du das in deinen Berichten.",
+      "countFor": "Zählen für",
+      "countHint": "Vergessen einzutragen? Tippe auf + oder −, es zählt für den Tag, den du hier wählst.",
+      "belowZero": "Du kannst nicht unter 0 kommen."
     },
     "competition": {
       "title": "Wettkämpfe",

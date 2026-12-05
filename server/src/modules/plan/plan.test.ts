@@ -180,6 +180,36 @@ describe('training plan', () => {
     }
     const after = (await agent.get('/api/v1/plan').expect(200)).body as Plan;
     expect(after.techniques[0]).toMatchObject({ id: shot, total: 4 });
+
+    // Forgotten in a check-in: counted later from the overview, and corrected.
+    let counted = (
+      await agent
+        .post(`/api/v1/plan/techniques/${shot}/entries`)
+        .send({ date: '2026-11-10', reps: 3 })
+        .expect(200)
+    ).body as Plan;
+    expect(counted.techniques[0]!.total).toBe(7);
+    counted = (
+      await agent
+        .post(`/api/v1/plan/techniques/${shot}/entries`)
+        .send({ date: '2026-11-10', reps: -1 })
+        .expect(200)
+    ).body as Plan;
+    expect(counted.techniques[0]!.total).toBe(6);
+    const below = await agent
+      .post(`/api/v1/plan/techniques/${shot}/entries`)
+      .send({ date: '2026-11-10', reps: -7 });
+    expect(below.body.error.fields).toEqual({ reps: 'below_zero' });
+    const future = await agent
+      .post(`/api/v1/plan/techniques/${shot}/entries`)
+      .send({ date: '2999-01-01', reps: 1 });
+    expect(future.body.error.fields).toEqual({ date: 'in_future' });
+    // Someone else's technique can't be counted.
+    const other = await registeredAgent(app);
+    await other.agent
+      .post(`/api/v1/plan/techniques/${shot}/entries`)
+      .send({ date: '2026-11-10', reps: 1 })
+      .expect(404);
   });
 
   it('rejects techniques and slots of another user', async () => {

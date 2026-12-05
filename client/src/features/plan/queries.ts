@@ -5,6 +5,7 @@ import type {
   Plan,
   PlannedTraining,
   ScheduleInput,
+  TechniqueEntryInput,
   TechniqueInput,
   Today,
   WeightCutInput,
@@ -61,6 +62,12 @@ export const useSaveTechniques = () =>
 export const useAddTechnique = () =>
   usePlanMutation((input: NewTechniqueInput) =>
     api<Plan>('/plan/techniques', { method: 'POST', body: input }),
+  );
+
+/** Reps counted later from the overview; the plan comes back with the new total. */
+export const useAddTechniqueEntry = () =>
+  usePlanMutation(({ id, input }: { id: string; input: TechniqueEntryInput }) =>
+    api<Plan>(`/plan/techniques/${id}/entries`, { method: 'POST', body: input }),
   );
 
 export const useSaveCompetition = () =>

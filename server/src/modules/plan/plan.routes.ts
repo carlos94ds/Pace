@@ -9,6 +9,7 @@ import {
   statsQuerySchema,
   techniquesInputSchema,
   newTechniqueInputSchema,
+  techniqueEntryInputSchema,
   MAX_TECHNIQUES,
   todayIn,
   toMinutes,
@@ -137,28 +138,38 @@ export function planRouter(ctx: AppContext): Router {
 
   async function loadPlan(userId: string): Promise<Plan> {
     const timezone = await loadTimezone(prisma, userId);
-    const [profile, schedule, techniques, totals, competitions, weightCut] = await Promise.all([
-      prisma.userProfile.findUniqueOrThrow({ where: { userId }, select: { onboardedAt: true } }),
-      loadSchedule(prisma, userId),
-      prisma.technique.findMany({
-        where: { userId, archivedAt: null },
-        select: { id: true, sportId: true, name: true, target: true },
-        orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
-      }),
-      prisma.sessionTechnique.groupBy({
-        by: ['techniqueId'],
-        where: { technique: { userId, archivedAt: null } },
-        _sum: { reps: true },
-      }),
-      upcomingCompetitions(prisma, userId, todayIn(timezone)),
-      loadWeightCut(prisma, userId),
-    ]);
+    const [profile, schedule, techniques, totals, extra, competitions, weightCut] =
+      await Promise.all([
+        prisma.userProfile.findUniqueOrThrow({ where: { userId }, select: { onboardedAt: true } }),
+        loadSchedule(prisma, userId),
+        prisma.technique.findMany({
+          where: { userId, archivedAt: null },
+          select: { id: true, sportId: true, name: true, target: true },
+          orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
+        }),
+        prisma.sessionTechnique.groupBy({
+          by: ['techniqueId'],
+          where: { technique: { userId, archivedAt: null } },
+          _sum: { reps: true },
+        }),
+        prisma.techniqueEntry.groupBy({
+          by: ['techniqueId'],
+          where: { technique: { userId, archivedAt: null } },
+          _sum: { reps: true },
+        }),
+        upcomingCompetitions(prisma, userId, todayIn(timezone)),
+        loadWeightCut(prisma, userId),
+      ]);
     return {
       onboarded: profile.onboardedAt !== null,
       schedule,
       techniques: techniques.map((x) => ({
         ...x,
-        total: totals.find((n) => n.techniqueId === x.id)?._sum.reps ?? 0,
+        total: Math.max(
+          0,
+          (totals.find((n) => n.techniqueId === x.id)?._sum.reps ?? 0) +
+            (extra.find((n) => n.techniqueId === x.id)?._sum.reps ?? 0),
+        ),
       })),
       competitions,
       weightCut,
@@ -300,6 +311,35 @@ export function planRouter(ctx: AppContext): Router {
       const position = Math.max(-1, ...active.map((t) => t.position)) + 1;
       await prisma.technique.create({ data: { userId, sportId, name, position, target: null } });
     }
+    res.json(await loadPlan(userId));
+  });
+
+  /** Reps counted from the overview: forgotten in a check-in, or a correction. */
+  router.post('/plan/techniques/:id/entries', async (req, res) => {
+    const userId = currentUserId(req);
+    const id = paramId(req);
+    const input = parseBody(techniqueEntryInputSchema, req);
+    if (input.date > todayIn(await loadTimezone(prisma, userId))) {
+      throw new HttpError(400, 'validation_error', { date: 'in_future' });
+    }
+    const technique = await prisma.technique.findFirst({
+      where: { id, userId, archivedAt: null },
+      select: { id: true },
+    });
+    if (!technique) throw new HttpError(404, 'not_found');
+    if (input.reps < 0) {
+      const [logged, extra] = await Promise.all([
+        prisma.sessionTechnique.aggregate({ where: { techniqueId: id }, _sum: { reps: true } }),
+        prisma.techniqueEntry.aggregate({ where: { techniqueId: id }, _sum: { reps: true } }),
+      ]);
+      const total = (logged._sum.reps ?? 0) + (extra._sum.reps ?? 0);
+      if (total + input.reps < 0) {
+        throw new HttpError(400, 'validation_error', { reps: 'below_zero' });
+      }
+    }
+    await prisma.techniqueEntry.create({
+      data: { techniqueId: id, date: toUtcDate(input.date), reps: input.reps },
+    });
     res.json(await loadPlan(userId));
   });
 

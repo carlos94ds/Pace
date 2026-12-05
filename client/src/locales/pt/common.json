@@ -1051,7 +1051,10 @@
       "sportTotal_one": "{{count}}× no total",
       "sportTotal_other": "{{count}}× no total",
       "overviewEmpty": "Ainda sem técnicas. Adiciona-as abaixo ou ao preencher um treino.",
-      "overviewReports": "Vês isto por semana, mês e ano nos teus relatórios."
+      "overviewReports": "Vês isto por semana, mês e ano nos teus relatórios.",
+      "countFor": "Contar para",
+      "countHint": "Esqueceste de preencher? Toca em + ou − e conta para o dia que escolheres aqui.",
+      "belowZero": "Não podes ficar abaixo de 0."
     },
     "competition": {
       "title": "Competições",

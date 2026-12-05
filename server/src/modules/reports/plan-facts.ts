@@ -39,6 +39,8 @@ export interface TechniqueLogFact {
   target: number | null;
   sport: Sport;
   reps: number;
+  /** False for reps counted later from the overview: no training to count. Default true. */
+  session?: boolean;
 }
 
 export interface WeightCutFact {
@@ -62,7 +64,7 @@ const kg = (v: { toString(): string }) => Number(v.toString());
 
 type Db = Pick<
   PrismaClient,
-  'missedTraining' | 'sessionTechnique' | 'weightCut' | 'weightMeasurement' | 'competition'
+  'missedTraining' | 'sessionTechnique' | 'techniqueEntry' | 'weightCut' | 'weightMeasurement' | 'competition'
 >;
 
 /** Everything from `from` to `to`, plus competitions up to the horizon after it. */
@@ -74,7 +76,10 @@ export async function loadPlanFacts(
   toLocalDate: (d: Date) => IsoDate,
 ): Promise<PlanFacts> {
   const range = { gte: toUtcDate(from), lte: toUtcDate(to) };
-  const [missed, logs, cuts, weights, competitions] = await Promise.all([
+  const techniqueSelect = {
+    select: { id: true, name: true, target: true, sport: { select: sportSelect } },
+  } as const;
+  const [missed, logs, entries, cuts, weights, competitions] = await Promise.all([
     prisma.missedTraining.findMany({
       where: { userId, date: range },
       select: { date: true, reason: true, note: true, sport: { select: sportSelect } },
@@ -85,10 +90,12 @@ export async function loadPlanFacts(
       select: {
         reps: true,
         session: { select: { date: true } },
-        technique: {
-          select: { id: true, name: true, target: true, sport: { select: sportSelect } },
-        },
+        technique: techniqueSelect,
       },
+    }),
+    prisma.techniqueEntry.findMany({
+      where: { technique: { userId }, date: range },
+      select: { reps: true, date: true, technique: techniqueSelect },
     }),
     prisma.weightCut.findMany({
       where: { userId, startedOn: { lte: toUtcDate(to) } },
@@ -115,13 +122,17 @@ export async function loadPlanFacts(
       reason: toApi<MissedReason>(m.reason),
       note: m.note,
     })),
-    techniques: logs.map((l) => ({
-      date: fromUtcDate(l.session.date),
+    techniques: [
+      ...logs.map((l) => ({ ...l, date: l.session.date, session: true })),
+      ...entries.map((e) => ({ ...e, session: false })),
+    ].map((l) => ({
+      date: fromUtcDate(l.date),
       techniqueId: l.technique.id,
       name: l.technique.name,
       target: l.technique.target,
       sport: l.technique.sport,
       reps: l.reps,
+      session: l.session,
     })),
     weightCuts: cuts.map((c) => ({
       startKg: kg(c.startKg),
@@ -171,10 +182,13 @@ export function techniqueTotals(logs: TechniqueLogFact[]): TechniqueTotal[] {
       sessions: 0,
     };
     entry.reps += l.reps;
-    entry.sessions++;
+    if (l.session !== false) entry.sessions++;
     totals.set(l.techniqueId, entry);
   }
-  return [...totals.values()].sort((a, b) => b.reps - a.reps || a.name.localeCompare(b.name));
+  // A correction can take a period below zero; that period shows nothing for it.
+  return [...totals.values()]
+    .filter((x) => x.reps > 0)
+    .sort((a, b) => b.reps - a.reps || a.name.localeCompare(b.name));
 }
 
 export function reportContext(facts: PlanFacts, from: IsoDate, to: IsoDate): ReportContext {

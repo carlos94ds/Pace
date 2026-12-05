@@ -119,6 +119,13 @@ test('check-in question when the app opens', async ({ page }) => {
   const overview = page.locator('#techniques');
   await expect(overview.getByText('No-look body shot').first()).toBeVisible();
   await expect(overview.getByText('2× in total').first()).toBeVisible();
+  // Forgot one: tap + in the overview, and it stays after a reload.
+  const counted = page.waitForResponse((r) => r.url().includes('/entries') && r.ok());
+  await overview.getByRole('button', { name: 'More: No-look body shot' }).first().click();
+  await counted;
+  await expect(overview.getByText('3× in total').first()).toBeVisible();
+  await page.reload();
+  await expect(page.locator('#techniques').getByText('3× in total').first()).toBeVisible();
 
   // The calendar tells the same story: the training as a session, the other one missed.
   await page.goto(`/calendar?view=week&date=${yesterdayIso}`);

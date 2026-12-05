@@ -1051,7 +1051,10 @@
       "sportTotal_one": "{{count}}× in totaal",
       "sportTotal_other": "{{count}}× in totaal",
       "overviewEmpty": "Nog geen technieken. Voeg ze hieronder toe, of tijdens het invullen na een training.",
-      "overviewReports": "Per week, maand en jaar zie je dit terug in je rapporten."
+      "overviewReports": "Per week, maand en jaar zie je dit terug in je rapporten.",
+      "countFor": "Bijtellen voor",
+      "countHint": "Vergeten in te vullen? Tik op + of − en het telt mee op de dag die je hier kiest.",
+      "belowZero": "Je kunt niet onder 0 komen."
     },
     "competition": {
       "title": "Wedstrijden",

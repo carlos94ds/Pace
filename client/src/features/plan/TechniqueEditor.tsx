@@ -10,8 +10,6 @@ export interface TechniqueDraft {
   id?: string;
   sportId: string;
   name: string;
-  /** How often it was done so far; 0 for a new one. */
-  total: number;
 }
 
 let nextKey = 0;
@@ -22,7 +20,6 @@ export const toTechniqueDrafts = (items: Technique[]): TechniqueDraft[] =>
     id: t.id,
     sportId: t.sportId,
     name: t.name,
-    total: t.total,
   }));
 
 /** Drafts without a usable name are left out. */
@@ -87,7 +84,7 @@ export function TechniqueEditor({
             {items.length > 0 && (
               <ul className="mb-3 flex flex-col gap-2">
                 {items.map((item) => (
-                  <li key={item.key} className="grid grid-cols-[1fr_auto_auto] items-center gap-2">
+                  <li key={item.key} className="grid grid-cols-[1fr_auto] items-center gap-2">
                     <input
                       value={item.name}
                       maxLength={TECHNIQUE_NAME_MAX}
@@ -95,16 +92,6 @@ export function TechniqueEditor({
                       aria-label={t('plan.techniques.name')}
                       className={INPUT}
                     />
-                    <span
-                      className="tabular min-w-12 text-right text-sm font-semibold"
-                      title={t('plan.techniques.total', { count: item.total })}
-                    >
-                      {item.total}×
-                      <span className="sr-only">
-                        {' '}
-                        {t('plan.techniques.total', { count: item.total })}
-                      </span>
-                    </span>
                     <button
                       type="button"
                       onClick={() => onChange(value.filter((d) => d.key !== item.key))}
@@ -120,7 +107,7 @@ export function TechniqueEditor({
             <AddTechnique
               sport={sport}
               onAdd={(name) =>
-                onChange([...value, { key: `new-${nextKey++}`, sportId: sport.id, name, total: 0 }])
+                onChange([...value, { key: `new-${nextKey++}`, sportId: sport.id, name }])
               }
             />
           </section>

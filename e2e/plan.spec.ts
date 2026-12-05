@@ -63,7 +63,9 @@ test('guided setup and plan page', async ({ page }, testInfo) => {
   // The plan page shows everything from the setup.
   await page.goto('/plan');
   await expect(page.getByRole('heading', { name: 'My plan', level: 1 })).toBeVisible();
-  await expect(page.locator('#techniques input').first()).toHaveValue('Spinning kick to the body');
+  await expect(
+    page.locator('#techniques').getByLabel('Technique', { exact: true }).first(),
+  ).toHaveValue('Spinning kick to the body');
   await shot('plan');
   expect(errors).toEqual([]);
 

@@ -69,6 +69,18 @@ export const newTechniqueInputSchema = z.object({
 });
 export type NewTechniqueInput = z.infer<typeof newTechniqueInputSchema>;
 
+/** Reps counted later from the overview, on a given day; negative takes some off. */
+export const techniqueEntryInputSchema = z.object({
+  date: isoDateSchema,
+  reps: z
+    .number()
+    .int()
+    .min(-MAX_REPS)
+    .max(MAX_REPS)
+    .refine((n) => n !== 0, 'zero'),
+});
+export type TechniqueEntryInput = z.infer<typeof techniqueEntryInputSchema>;
+
 const optionalText = (max: number) =>
   z
     .string()

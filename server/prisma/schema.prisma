@@ -357,12 +357,26 @@ model Technique {
   /// Removed from the list; kept so old trainings still show what was done.
   archivedAt DateTime?
 
-  user  User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  sport Sport              @relation(fields: [sportId], references: [id], onDelete: Cascade)
-  logs  SessionTechnique[]
+  user    User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sport   Sport              @relation(fields: [sportId], references: [id], onDelete: Cascade)
+  logs    SessionTechnique[]
+  entries TechniqueEntry[]
 
   @@index([userId, sportId])
   @@index([sportId])
+}
+
+/// Reps counted outside a check-in, e.g. forgotten earlier. Negative corrects a mistake.
+model TechniqueEntry {
+  id          String   @id @default(uuid()) @db.Char(36)
+  techniqueId String   @db.Char(36)
+  date        DateTime @db.Date
+  reps        Int      @db.SmallInt // CHECK -1000..1000, not 0
+  createdAt   DateTime @default(now())
+
+  technique Technique @relation(fields: [techniqueId], references: [id], onDelete: Cascade)
+
+  @@index([techniqueId, date])
 }
 
 /// How often a technique was done in one training.
