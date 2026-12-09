@@ -46,7 +46,13 @@ import { MissedForm } from '../plan/MissedDialog';
 import { useAddTechnique, usePlan, useToday } from '../plan/queries';
 import { SportOptions, usePlanSports } from '../plan/sports';
 import { formatDuration } from './format';
-import { useDeleteSession, useSaveSession, useSaveSport, useSports } from './queries';
+import {
+  useDeleteSession,
+  useRecentSessions,
+  useSaveSession,
+  useSaveSport,
+  useSports,
+} from './queries';
 
 /**
  * Feedback on a training, one question per screen, in this order: on time (and why late), how
@@ -122,6 +128,11 @@ interface Values {
   /** Minutes the user set themselves; null means "from the schedule". */
   minutes: number | null;
   injured: boolean | null;
+  /**
+   * Whether the injury is the one from the previous training, which then is not asked again.
+   * null until answered: an edited session then follows what it stored.
+   */
+  sameInjury: boolean | null;
   injuryContinued: boolean | null;
   injuryNote: string;
   injuryCause: string;
@@ -166,6 +177,13 @@ function CheckIn({
   const [picked, setPicked] = useState<PlannedTraining | null>(null);
   const planned = plannedProp ?? picked ?? undefined;
   const startDate = session?.date ?? plannedProp?.date ?? (date && date <= today ? date : today);
+  // The training before this one: with an injury there, Grindlog asks if it's still the same.
+  const recent = useRecentSessions(startDate);
+  const recentItems = recent.data?.items ?? [];
+  const previous = session
+    ? recentItems[recentItems.findIndex((x) => x.id === session.id) + 1]
+    : recentItems[0];
+  const previousInjury = previous?.injured ? previous : null;
 
   // Planned trainings of that day the user hasn't answered yet: "was it one of these?"
   const open =
@@ -205,6 +223,7 @@ function CheckIn({
     energyReason: session?.energyReason ?? '',
     minutes: session?.durationMinutes ?? null,
     injured: session ? session.injured : null,
+    sameInjury: null,
     injuryContinued: session?.injuryContinued ?? null,
     injuryNote: session?.injuryNote ?? '',
     injuryCause: session?.injuryCause ?? '',
@@ -584,12 +603,33 @@ function CheckIn({
       {step === 'injury' && (
         <InjuryStep
           injured={values.injured}
+          same={values.sameInjury ?? isSameInjury(session, previousInjury)}
+          previous={previousInjury}
           continued={values.injuryContinued}
           note={values.injuryNote}
           cause={values.injuryCause}
-          onAnswer={(injured) => {
-            set('injured', injured);
-            if (!injured) next('injury');
+          onAnswer={(answer) => {
+            const wasSame = values.sameInjury ?? isSameInjury(session, previousInjury);
+            setValues((v) => ({
+              ...v,
+              injured: answer !== 'none',
+              sameInjury: answer === 'same',
+              // The same injury keeps what the user wrote last time; a new one starts empty.
+              injuryNote:
+                answer === 'same'
+                  ? (previousInjury?.injuryNote ?? '')
+                  : wasSame
+                    ? ''
+                    : v.injuryNote,
+              injuryCause:
+                answer === 'same'
+                  ? (previousInjury?.injuryCause ?? '')
+                  : wasSame
+                    ? ''
+                    : v.injuryCause,
+            }));
+            setError(null);
+            if (answer === 'none') next('injury');
           }}
           onContinued={(continued) => set('injuryContinued', continued)}
           onNote={(note) => set('injuryNote', note)}
@@ -838,11 +878,19 @@ function Choices<T extends string | number | boolean>({
 }: {
   value: T | null;
   options: { value: T; label: string; detail?: string }[];
-  columns: 2 | 5;
+  columns: 2 | 3 | 5;
   onChange: (value: T) => void;
 }) {
   return (
-    <div className={`grid gap-2 ${columns === 2 ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-5'}`}>
+    <div
+      className={`grid gap-2 ${
+        columns === 2
+          ? 'grid-cols-2'
+          : columns === 3
+            ? 'grid-cols-1 sm:grid-cols-3'
+            : 'grid-cols-1 sm:grid-cols-5'
+      }`}
+    >
       {options.map((o) => {
         const selected = value === o.value;
         return (
@@ -1060,8 +1108,22 @@ function DurationStep({
   );
 }
 
+type InjuryAnswer = 'none' | 'same' | 'new';
+
+/** An edited session whose injury text matches the previous training was logged as "the same". */
+function isSameInjury(session: TrainingSession | undefined, previous: TrainingSession | null) {
+  return Boolean(
+    session?.injured &&
+    previous &&
+    (session.injuryNote ?? '') === (previous.injuryNote ?? '') &&
+    (session.injuryCause ?? '') === (previous.injuryCause ?? ''),
+  );
+}
+
 function InjuryStep({
   injured,
+  same,
+  previous,
   continued,
   note,
   cause,
@@ -1072,10 +1134,13 @@ function InjuryStep({
   onNext,
 }: {
   injured: boolean | null;
+  same: boolean;
+  /** The previous training, when the user had an injury there. */
+  previous: TrainingSession | null;
   continued: boolean | null;
   note: string;
   cause: string;
-  onAnswer: (injured: boolean) => void;
+  onAnswer: (answer: InjuryAnswer) => void;
   onContinued: (continued: boolean) => void;
   onNote: (note: string) => void;
   onCause: (cause: string) => void;
@@ -1083,17 +1148,44 @@ function InjuryStep({
 }) {
   const { t } = useTranslation();
   const [missing, setMissing] = useState(false);
+  const answer: InjuryAnswer | null =
+    injured === null ? null : !injured ? 'none' : same && previous ? 'same' : 'new';
+  const previousText = previous?.injuryNote?.trim() || previous?.injuryCause?.trim() || '';
   return (
-    <Question title={t('training.checkin.injury.question')} hint={t('training.checkin.tapHint')}>
-      <Choices
-        columns={2}
-        value={injured}
-        options={[
-          { value: false, label: t('training.checkin.injury.no') },
-          { value: true, label: t('training.checkin.injury.yes') },
-        ]}
-        onChange={onAnswer}
-      />
+    <Question
+      title={t(
+        previous ? 'training.checkin.injury.questionAgain' : 'training.checkin.injury.question',
+      )}
+      hint={
+        previous
+          ? previousText
+            ? t('training.checkin.injury.previousHint', { injury: previousText })
+            : t('training.checkin.injury.previousHintEmpty')
+          : t('training.checkin.tapHint')
+      }
+    >
+      {previous ? (
+        <Choices
+          columns={3}
+          value={answer}
+          options={[
+            { value: 'same', label: t('training.checkin.injury.same') },
+            { value: 'new', label: t('training.checkin.injury.new') },
+            { value: 'none', label: t('training.checkin.injury.none') },
+          ]}
+          onChange={onAnswer}
+        />
+      ) : (
+        <Choices
+          columns={2}
+          value={answer}
+          options={[
+            { value: 'none', label: t('training.checkin.injury.no') },
+            { value: 'new', label: t('training.checkin.injury.yes') },
+          ]}
+          onChange={onAnswer}
+        />
+      )}
       {injured && (
         <form
           noValidate
@@ -1129,23 +1221,27 @@ function InjuryStep({
               </p>
             )}
           </fieldset>
-          <TextArea
-            label={t('training.checkin.injury.noteLabel')}
-            value={note}
-            maxLength={INJURY_NOTE_MAX}
-            rows={3}
-            placeholder={t('training.checkin.injury.notePlaceholder')}
-            onChange={(e) => onNote(e.target.value)}
-          />
-          <TextArea
-            label={t('training.checkin.injury.causeLabel')}
-            value={cause}
-            maxLength={REASON_MAX}
-            rows={3}
-            placeholder={t('training.checkin.injury.causePlaceholder')}
-            onChange={(e) => onCause(e.target.value)}
-            hint={t('training.checkin.injury.noteHint')}
-          />
+          {answer !== 'same' && (
+            <>
+              <TextArea
+                label={t('training.checkin.injury.noteLabel')}
+                value={note}
+                maxLength={INJURY_NOTE_MAX}
+                rows={3}
+                placeholder={t('training.checkin.injury.notePlaceholder')}
+                onChange={(e) => onNote(e.target.value)}
+              />
+              <TextArea
+                label={t('training.checkin.injury.causeLabel')}
+                value={cause}
+                maxLength={REASON_MAX}
+                rows={3}
+                placeholder={t('training.checkin.injury.causePlaceholder')}
+                onChange={(e) => onCause(e.target.value)}
+                hint={t('training.checkin.injury.noteHint')}
+              />
+            </>
+          )}
           <NextButton />
         </form>
       )}

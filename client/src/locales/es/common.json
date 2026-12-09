@@ -492,7 +492,13 @@
         "continuedQuestion": "¿Pudiste seguir entrenando?",
         "continuedYes": "Sí, pude seguir",
         "continuedNo": "No, tuve que parar",
-        "continuedRequired": "Indica si pudiste seguir entrenando."
+        "continuedRequired": "Indica si pudiste seguir entrenando.",
+        "questionAgain": "¿Sigues con tu lesión?",
+        "previousHint": "En el último entrenamiento tenías una lesión: {{injury}}",
+        "previousHintEmpty": "En el último entrenamiento tenías una lesión.",
+        "same": "Sí, sigo con la misma lesión",
+        "new": "Sí, una lesión nueva",
+        "none": "No, sin lesión"
       },
       "summary": {
         "title": "¿Está todo bien?",

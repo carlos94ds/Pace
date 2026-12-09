@@ -492,7 +492,13 @@
         "continuedQuestion": "Konntest du weitertrainieren?",
         "continuedYes": "Ja, ich konnte weitertrainieren",
         "continuedNo": "Nein, ich musste aufhören",
-        "continuedRequired": "Wähle, ob du weitertrainieren konntest."
+        "continuedRequired": "Wähle, ob du weitertrainieren konntest.",
+        "questionAgain": "Hast du noch deine Verletzung?",
+        "previousHint": "Beim letzten Training hattest du eine Verletzung: {{injury}}",
+        "previousHintEmpty": "Beim letzten Training hattest du eine Verletzung.",
+        "same": "Ja, immer noch dieselbe Verletzung",
+        "new": "Ja, eine neue Verletzung",
+        "none": "Nein, keine Verletzung"
       },
       "summary": {
         "title": "Stimmt alles?",

@@ -492,7 +492,13 @@
         "continuedQuestion": "As-tu pu continuer l'entraînement ?",
         "continuedYes": "Oui, j'ai pu continuer",
         "continuedNo": "Non, j'ai dû arrêter",
-        "continuedRequired": "Indique si tu as pu continuer."
+        "continuedRequired": "Indique si tu as pu continuer.",
+        "questionAgain": "As-tu encore ta blessure ?",
+        "previousHint": "Au dernier entraînement, tu avais une blessure : {{injury}}",
+        "previousHintEmpty": "Au dernier entraînement, tu avais une blessure.",
+        "same": "Oui, toujours la même blessure",
+        "new": "Oui, une nouvelle blessure",
+        "none": "Non, pas de blessure"
       },
       "summary": {
         "title": "Tout est correct ?",

@@ -492,7 +492,13 @@
         "continuedQuestion": "Kon je doortrainen?",
         "continuedYes": "Ja, ik kon doortrainen",
         "continuedNo": "Nee, ik moest stoppen",
-        "continuedRequired": "Kies of je kon doortrainen."
+        "continuedRequired": "Kies of je kon doortrainen.",
+        "questionAgain": "Heb je nog last van je blessure?",
+        "previousHint": "Vorige training had je een blessure: {{injury}}",
+        "previousHintEmpty": "Vorige training had je een blessure.",
+        "same": "Ja, nog steeds dezelfde blessure",
+        "new": "Ja, een nieuwe blessure",
+        "none": "Nee, geen blessure"
       },
       "summary": {
         "title": "Klopt alles?",

@@ -492,7 +492,13 @@
         "continuedQuestion": "Sei riuscito a continuare l'allenamento?",
         "continuedYes": "Sì, ho potuto continuare",
         "continuedNo": "No, ho dovuto smettere",
-        "continuedRequired": "Indica se sei riuscito a continuare."
+        "continuedRequired": "Indica se sei riuscito a continuare.",
+        "questionAgain": "Hai ancora il tuo infortunio?",
+        "previousHint": "All'ultimo allenamento avevi un infortunio: {{injury}}",
+        "previousHintEmpty": "All'ultimo allenamento avevi un infortunio.",
+        "same": "Sì, sempre lo stesso infortunio",
+        "new": "Sì, un nuovo infortunio",
+        "none": "No, nessun infortunio"
       },
       "summary": {
         "title": "È tutto giusto?",

@@ -492,7 +492,13 @@
         "continuedQuestion": "Conseguiste continuar a treinar?",
         "continuedYes": "Sim, consegui continuar",
         "continuedNo": "Não, tive de parar",
-        "continuedRequired": "Indica se conseguiste continuar a treinar."
+        "continuedRequired": "Indica se conseguiste continuar a treinar.",
+        "questionAgain": "Ainda tens a tua lesão?",
+        "previousHint": "No último treino tinhas uma lesão: {{injury}}",
+        "previousHintEmpty": "No último treino tinhas uma lesão.",
+        "same": "Sim, ainda a mesma lesão",
+        "new": "Sim, uma lesão nova",
+        "none": "Não, sem lesão"
       },
       "summary": {
         "title": "Está tudo certo?",

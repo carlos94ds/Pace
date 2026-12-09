@@ -57,6 +57,16 @@ export const useHistory = (filters: HistoryFilters) =>
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
 
+/**
+ * The latest sessions up to and including a day, newest first: the check-in looks at the one
+ * before it to ask about an injury from last time.
+ */
+export const useRecentSessions = (to: string) =>
+  useQuery({
+    queryKey: [...TRAINING, 'recent', to],
+    queryFn: () => api<SessionPage>(`/sessions?${query({ to, limit: '5' })}`),
+  });
+
 // The plan holds how often each technique was done in total, so it follows every training.
 const refreshTraining = (client: QueryClient) =>
   Promise.all([

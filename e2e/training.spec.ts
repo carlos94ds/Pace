@@ -4,7 +4,14 @@ import { expect, test, type Page } from '@playwright/test';
 /** Walks through the check-in questions of an extra training, in the order of the day. */
 async function checkIn(
   page: Page,
-  a: { training: string; late?: boolean; rating: string; energy: string },
+  a: {
+    training: string;
+    late?: boolean;
+    rating: string;
+    energy: string;
+    /** The injury from the previous training, to answer "still the same". */
+    sameInjury?: string;
+  },
 ) {
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText('Question 1 of 7')).toBeVisible();
@@ -22,7 +29,20 @@ async function checkIn(
   await dialog.getByLabel('Why was your energy low?').fill('Short night');
   await dialog.getByRole('button', { name: 'Next' }).click();
   await dialog.getByRole('button', { name: /Okay/ }).click(); // sleep
-  await dialog.getByRole('button', { name: 'No', exact: true }).click();
+  if (a.sameInjury) {
+    // The last training had an injury: Grindlog asks if it's still the same one, and then
+    // doesn't ask where it hurts or why again.
+    await expect(dialog.getByText('Do you still have your injury?')).toBeVisible();
+    await expect(
+      dialog.getByText(`Last training you had an injury: ${a.sameInjury}`),
+    ).toBeVisible();
+    await dialog.getByRole('button', { name: 'Yes, still the same injury' }).click();
+    await expect(dialog.getByLabel(/Where does it hurt/)).toBeHidden();
+    await dialog.getByRole('button', { name: 'Yes, I could keep training' }).click();
+    await dialog.getByRole('button', { name: 'Next' }).click();
+  } else {
+    await dialog.getByRole('button', { name: 'No', exact: true }).click();
+  }
   await expect(dialog.getByText('How does your body feel?')).toBeVisible();
   await dialog.getByRole('button', { name: /Okay/ }).click();
   await expect(dialog.getByRole('heading', { name: 'Check your answers' })).toBeVisible();
@@ -139,7 +159,10 @@ test('training calendar', async ({ page }, testInfo) => {
     late: true,
     rating: 'Not great',
     energy: 'Low',
+    sameInjury: 'Left knee',
   });
+  // The injury text from last time is kept.
+  await expect(dialog.getByText('Left knee')).toBeVisible();
   await finish(page);
   await expect(stats.getByText('Trainings', { exact: true }).locator('..')).toContainText('2');
 

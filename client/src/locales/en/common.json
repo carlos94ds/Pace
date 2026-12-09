@@ -492,7 +492,13 @@
         "continuedQuestion": "Could you keep training?",
         "continuedYes": "Yes, I could keep training",
         "continuedNo": "No, I had to stop",
-        "continuedRequired": "Choose whether you could keep training."
+        "continuedRequired": "Choose whether you could keep training.",
+        "questionAgain": "Do you still have your injury?",
+        "previousHint": "Last training you had an injury: {{injury}}",
+        "previousHintEmpty": "Last training you had an injury.",
+        "same": "Yes, still the same injury",
+        "new": "Yes, a new injury",
+        "none": "No, no injury"
       },
       "summary": {
         "title": "Check your answers",
