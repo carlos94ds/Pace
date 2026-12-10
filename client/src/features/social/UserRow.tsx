@@ -24,7 +24,7 @@ export function UserRow({
     action.mutate({ kind, userId: user.id, requestId: user.requestId });
 
   return (
-    <li className="flex items-center gap-3 py-3">
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3">
       <Link to={`/u/${user.username}`} className="flex min-w-0 flex-1 items-center gap-3">
         <Avatar url={user.avatarUrl} name={user.firstName} />
         <span className="min-w-0">
@@ -71,9 +71,9 @@ export function UserRow({
         </div>
       )}
       {action.error && (
-        <span className="sr-only" role="alert">
+        <p className="w-full text-right text-xs text-danger" role="alert">
           {formMessage(t, action.error)}
-        </span>
+        </p>
       )}
     </li>
   );

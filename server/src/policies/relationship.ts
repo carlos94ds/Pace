@@ -6,6 +6,7 @@ import type { PrivacyKey, Relation } from '@pace/shared';
 import type { PrismaClient } from '../generated/prisma/client';
 
 type Db = Pick<PrismaClient, 'friendship' | 'privacySettings'>;
+type ContactDb = Db & Pick<PrismaClient, 'user' | 'phoneContact'>;
 
 export const pairKey = (a: string, b: string) => (a < b ? `${a}:${b}` : `${b}:${a}`);
 
@@ -46,11 +47,11 @@ export function relationFromRow(
 
 /**
  * Username, first name and photo: visible to the user themselves, to anyone they're
- * connected to (friends, or a request in either direction), and to everyone if the user
- * is discoverable.
+ * connected to (friends, or a request in either direction), to everyone if the user
+ * is discoverable, and to their phone contacts if the user may be found by phone number.
  */
 export async function canSeeBasics(
-  prisma: Db,
+  prisma: ContactDb,
   viewerId: string,
   ownerId: string,
   relation?: Relation,
@@ -59,9 +60,47 @@ export async function canSeeBasics(
   if (rel !== 'none') return true;
   const privacy = await prisma.privacySettings.findUnique({
     where: { userId: ownerId },
-    select: { discoverable: true },
+    select: { discoverable: true, findableByPhone: true },
   });
-  return privacy?.discoverable ?? false;
+  if (!privacy) return false;
+  if (privacy.discoverable) return true;
+  return privacy.findableByPhone && (await contactIdsOf(prisma, viewerId, [ownerId])).size > 0;
+}
+
+/**
+ * Which of `candidates` are phone contacts of the viewer: the viewer has their number in
+ * their contacts, or they have the viewer's. Without candidates: all such users.
+ */
+export async function contactIdsOf(
+  prisma: Pick<PrismaClient, 'user' | 'phoneContact'>,
+  viewerId: string,
+  candidates?: string[],
+): Promise<Set<string>> {
+  if (candidates && !candidates.length) return new Set();
+  const others = candidates ? { in: candidates } : { not: viewerId };
+  const [viewer, mine] = await Promise.all([
+    prisma.user.findUniqueOrThrow({ where: { id: viewerId }, select: { phoneHash: true } }),
+    prisma.phoneContact.findMany({ where: { userId: viewerId }, select: { hash: true } }),
+  ]);
+  const [theirNumbers, knowMe] = await Promise.all([
+    // People whose number the viewer has.
+    mine.length
+      ? prisma.user.findMany({
+          where: { id: others, phoneHash: { in: mine.map((c) => c.hash) } },
+          select: { id: true },
+        })
+      : [],
+    // People who have the viewer's number.
+    viewer.phoneHash
+      ? prisma.phoneContact.findMany({
+          where: { hash: viewer.phoneHash, userId: others },
+          select: { userId: true },
+        })
+      : [],
+  ]);
+  const ids = new Set([...theirNumbers.map((u) => u.id), ...knowMe.map((c) => c.userId)]);
+  ids.delete(viewerId);
+  return ids;
 }
 
 const COLUMN: Record<PrivacyKey, string> = {

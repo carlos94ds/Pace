@@ -47,6 +47,7 @@ export async function loadMe(prisma: PrismaClient, userId: string): Promise<Me> 
   return {
     id: user.id,
     email: user.email,
+    phone: user.phone,
     createdAt: user.createdAt.toISOString(),
     profile: {
       username: profile.username,
@@ -74,6 +75,7 @@ export async function loadMe(prisma: PrismaClient, userId: string): Promise<Me> 
     },
     privacy: {
       discoverable: privacy.discoverable,
+      findableByPhone: privacy.findableByPhone,
       profile: toApi<Visibility>(privacy.profileVisibility),
       activity: toApi<Visibility>(privacy.activityVisibility),
       streaks: toApi<Visibility>(privacy.streaksVisibility),

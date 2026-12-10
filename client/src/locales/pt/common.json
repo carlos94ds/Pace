@@ -34,7 +34,10 @@
     "trainingLevel": "Nível de treino",
     "heightCm": "Altura (cm)",
     "personalGoals": "Objetivos de treino pessoais",
-    "timezone": "Fuso horário"
+    "timezone": "Fuso horário",
+    "phone": "Número de telemóvel",
+    "phoneOptional": "Número de telemóvel (opcional)",
+    "phoneHint": "Quem tiver o teu número nos contactos vai ver-te como sugestão. Ninguém vê o teu número."
   },
   "auth": {
     "backToLogin": "Voltar ao início de sessão",
@@ -159,7 +162,11 @@
       "passwordChanged": "Palavra-passe alterada. A sessão foi terminada nos outros dispositivos.",
       "sessions": "Dispositivos",
       "sessionsHelp": "Termina a sessão em todos os dispositivos onde tens sessão iniciada, incluindo este.",
-      "logoutAll": "Terminar sessão em todo o lado"
+      "logoutAll": "Terminar sessão em todo o lado",
+      "phone": "Número de telemóvel",
+      "phoneHelp": "Opcional. Assim quem te conhece encontra-te mais facilmente. O teu número nunca é mostrado a ninguém.",
+      "savePhone": "Guardar número",
+      "removePhone": "Remover número"
     },
     "privacy": {
       "title": "Privacidade",
@@ -194,7 +201,14 @@
           "label": "Peso",
           "help": "O teu histórico de peso. Recomendamos manter isto privado."
         }
-      }
+      },
+      "findableByPhone": "Encontrável pelo número de telemóvel",
+      "findableByPhoneHelp": "Quem tiver o teu número nos contactos vê-te como sugestão e pode enviar-te um pedido.",
+      "contacts": "Contactos guardados",
+      "contactsSaved_one": "{{count}} número dos teus contactos é guardado (cifrado) para sugestões.",
+      "contactsSaved_other": "{{count}} números dos teus contactos são guardados (cifrados) para sugestões.",
+      "contactsNone": "Não há contactos teus guardados.",
+      "contactsForget": "Apagar contactos"
     },
     "notifications": {
       "title": "Notificações",
@@ -298,6 +312,10 @@
       },
       "evidence": {
         "required": "Adiciona uma foto da tua balança com este peso."
+      },
+      "phone": {
+        "invalid_phone": "Introduz um número válido, por ex. +351 912 345 678.",
+        "taken": "Este número já pertence a outra conta."
       }
     },
     "api": {
@@ -668,7 +686,8 @@
       "wentWell": "O que correu bem",
       "improve": "O que pode melhorar",
       "comparison": "Comparado com a semana passada",
-      "body": "Energia e lesões"
+      "body": "Energia e lesões",
+      "advice": "Conselho final"
     },
     "noGoalsSet": "Não tinhas objetivos esta semana.",
     "nothingToSay": "Dados insuficientes para dizer algo aqui.",
@@ -834,6 +853,117 @@
         "sleep": "Sono: {{label}}",
         "body": "Corpo: {{label}}"
       }
+    },
+    "advice": {
+      "help": "O que correu bem, o que correu pior e em que te focar agora. Com base na análise acima.",
+      "next": {
+        "week": "na próxima semana",
+        "month": "no próximo mês",
+        "year": "no próximo ano"
+      },
+      "verdict": {
+        "strong": "Forte",
+        "good": "Bom",
+        "mixed": "Irregular",
+        "attention": "Precisa de atenção",
+        "restart": "Recomeçar"
+      },
+      "verdictText": {
+        "strong": "Quase tudo correu bem.",
+        "good": "Mais bom do que mau, com alguns pontos a melhorar.",
+        "mixed": "Coisas boas, mas também pontos claros a trabalhar.",
+        "attention": "Houve algumas coisas que não deves ignorar.",
+        "restart": "Não houve treinos registados, por isso retoma {{next}}."
+      },
+      "score": "Pontuação",
+      "scoreHelp": "Compara o que correu bem com o que pode melhorar, mais os teus objetivos e presença.",
+      "strengths": "Pontos fortes",
+      "weaknesses": "Pontos de atenção",
+      "noStrengths": "Ainda nada se destacou.",
+      "noWeaknesses": "Sem pontos de atenção. Muito bem.",
+      "plan": "O teu plano para {{next}}",
+      "final": "Conselho final",
+      "finalText": {
+        "strong": "Estás num ritmo forte. Mantém o que funciona e aumenta um pouco {{next}}. Foco: {{focus}}.",
+        "good": "Bom trabalho. Ataca primeiro este ponto {{next}} e fica ainda melhor: {{focus}}.",
+        "mixed": "Há bastante de bom para construir. Escolhe uma coisa {{next}} e mantém-na: {{focus}}.",
+        "attention": "Leva isto a sério e faz menos mas melhor {{next}}. Começa aqui: {{focus}}.",
+        "restart": "Cada treino volta a contar. Planeia dois treinos curtos {{next}} e evolui a partir daí."
+      },
+      "actions": {
+        "restart": {
+          "title": "Recomeçar",
+          "text": "Marca um momento fixo de treino {{next}}, mesmo que curto."
+        },
+        "smallStart": {
+          "title": "Começar devagar",
+          "text": "Dois treinos de 30–45 minutos chegam para recuperar o ritmo."
+        },
+        "setGoals": {
+          "title": "Define objetivos semanais",
+          "text": "Com um objetivo de horas ou dias de treino vês exatamente como estás."
+        },
+        "injury": {
+          "title": "Recupera primeiro da lesão",
+          "text": "Treina à volta da lesão, evita exercícios dolorosos e procura ajuda se a dor continuar."
+        },
+        "competition": {
+          "title": "Prepara-te para {{name}}",
+          "text": "Faltam {{days}} dias. Treina de forma específica, reduz a carga nos últimos dias e descansa bem."
+        },
+        "sleep": {
+          "title": "Dorme melhor",
+          "text": "Aponta para 7–9 horas e horários fixos. Dormir mal tira-te força e foco."
+        },
+        "recovery": {
+          "title": "Mais recuperação",
+          "text": "O teu corpo e a tua energia estavam em baixo. Planeia um treino mais leve ou um dia extra de descanso e cuida da alimentação e hidratação."
+        },
+        "weightCut": {
+          "title": "Controla o teu peso",
+          "text": "O teu peso subiu durante o corte. Vê a tua alimentação e pesa-te a horas fixas."
+        },
+        "weightCutEnergy": {
+          "title": "Energia durante o corte",
+          "text": "Pouca energia é normal ao perder peso. Mantém os treinos duros curtos e come proteína suficiente."
+        },
+        "motivation": {
+          "title": "Recupera a motivação",
+          "text": "Treina com um amigo, experimenta algo novo ou define um objetivo pequeno e alcançável."
+        },
+        "quality": {
+          "title": "Melhores treinos",
+          "text": "Os treinos souberam pior. Escreve porquê e ajusta a intensidade ou o conteúdo."
+        },
+        "routine": {
+          "title": "Rotina fixa",
+          "text": "Chegaste atrasado ou adormeceste mais vezes. Põe um alarme, prepara o saco antes e sai mais cedo."
+        },
+        "consistency": {
+          "title": "Mais regularidade",
+          "text": "Treinaste menos vezes do que antes. Planeia os treinos com antecedência e cumpre-os."
+        },
+        "goals": {
+          "title": "Atinge os teus objetivos",
+          "text": "Nem todos os objetivos foram atingidos. Torna-os alcançáveis ou organiza melhor a tua semana."
+        },
+        "techniques": {
+          "title": "Trabalha as tuas técnicas",
+          "text": "Ficaste para trás nas técnicas. Dá-lhes um lugar fixo em cada treino."
+        },
+        "reflect": {
+          "title": "Escreve o porquê",
+          "text": "Os maus treinos não tinham motivo. Uma nota curta ajuda-te a ver padrões."
+        },
+        "progress": {
+          "title": "Aumenta aos poucos",
+          "text": "Correu tudo bem. Aumenta o volume ou a intensidade cerca de 10 % {{next}}."
+        },
+        "keepRoutine": {
+          "title": "Mantém o que funciona",
+          "text": "Continua a treinar nos mesmos dias e horas. A regularidade é a tua maior força."
+        }
+      }
     }
   },
   "social": {
@@ -865,7 +995,7 @@
     "results": "Resultados",
     "noResults": "Ninguém encontrado.",
     "suggestions": "Sugestões",
-    "suggestionsHelp": "Com base em amigos em comum, no teu ginásio e nos teus desportos.",
+    "suggestionsHelp": "Com base nos teus contactos, amigos em comum, no teu ginásio e nos teus desportos.",
     "noSuggestions": "Sem sugestões de momento.",
     "mutualFriends_one": "{{count}} amigo em comum",
     "mutualFriends_other": "{{count}} amigos em comum",
@@ -897,6 +1027,21 @@
       "lastReport": "Último relatório semanal",
       "noStreakGoal": "{{name}} não definiu um objetivo de dias de treino, por isso ainda não há sequência.",
       "weightShared": "{{name}} partilha valores de peso com amigos. Fotos e notas continuam privadas."
+    },
+    "inContacts": "Nos teus contactos",
+    "contacts": {
+      "title": "Pessoas dos teus contactos",
+      "help": "Vê que conhecidos também usam o Grindlog.",
+      "pick": "Escolher dos contactos",
+      "orPaste": "Ou cola números de telemóvel",
+      "paste": "Cola números de telemóvel",
+      "placeholder": "Um número por linha, por ex. +351 912 345 678",
+      "privacy": "Os números só são guardados cifrados para te dar sugestões mais tarde. Podes apagá-los nas definições.",
+      "search": "Procurar conhecidos",
+      "noMatches_one": "Ainda ninguém encontrado em {{count}} número. Quando alguém se registar, vais vê-lo nas sugestões.",
+      "noMatches_other": "Ainda ninguém encontrado em {{count}} números. Quando alguém se registar, vais vê-lo nas sugestões.",
+      "found_one": "{{count}} conhecido usa o Grindlog:",
+      "found_other": "{{count}} conhecidos usam o Grindlog:"
     }
   },
   "achievements": {

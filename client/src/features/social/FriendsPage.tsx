@@ -1,14 +1,22 @@
-import { Search, Users } from 'lucide-react';
+import { BookUser, Search, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { PageHeader } from '../../app/PageHeader';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
-import { TextField } from '../../components/Field';
+import { TextArea, TextField } from '../../components/Field';
+import { formMessage } from '../../lib/forms';
 import { toHours } from '../training/format';
 import { FeedItemCard } from './FeedItemCard';
-import { useFeed, useFriendRequests, useFriends, useSuggestions, useUserSearch } from './queries';
+import {
+  useContactsMatch,
+  useFeed,
+  useFriendRequests,
+  useFriends,
+  useSuggestions,
+  useUserSearch,
+} from './queries';
 import { UserRow } from './UserRow';
 
 const TABS = ['activity', 'friends', 'requests', 'find'] as const;
@@ -199,6 +207,7 @@ function FindTab() {
           )}
         </Card>
       )}
+      <ContactsCard />
       <Card title={t('social.suggestions')} description={t('social.suggestionsHelp')}>
         {suggestions.data?.length === 0 ? (
           <p className="text-sm text-muted">{t('social.noSuggestions')}</p>
@@ -209,9 +218,11 @@ function FindTab() {
                 key={u.id}
                 user={u}
                 detail={
-                  u.mutualFriends > 0
-                    ? t('social.mutualFriends', { count: u.mutualFriends })
-                    : undefined
+                  u.inContacts
+                    ? t('social.inContacts')
+                    : u.mutualFriends > 0
+                      ? t('social.mutualFriends', { count: u.mutualFriends })
+                      : undefined
                 }
               />
             ))}
@@ -219,5 +230,93 @@ function FindTab() {
         )}
       </Card>
     </div>
+  );
+}
+
+/** The Contact Picker API (Chrome on Android); other browsers don't have it. */
+type ContactsManager = {
+  select: (props: 'tel'[], options: { multiple: boolean }) => Promise<{ tel?: string[] }[]>;
+};
+const contactPicker = (): ContactsManager | null =>
+  typeof navigator !== 'undefined' && 'contacts' in navigator
+    ? (navigator as unknown as { contacts: ContactsManager }).contacts
+    : null;
+
+/** Find people you know by the phone numbers in your address book, picked or pasted. */
+function ContactsCard() {
+  const { t } = useTranslation();
+  const match = useContactsMatch();
+  const [text, setText] = useState('');
+  const picker = contactPicker();
+
+  async function pick() {
+    try {
+      const picked = await picker!.select(['tel'], { multiple: true });
+      const phones = picked.flatMap((c) => c.tel ?? []).slice(0, 2000);
+      if (phones.length) match.mutate(phones);
+    } catch {
+      // Closed without choosing anyone.
+    }
+  }
+
+  function submitPasted() {
+    const phones = text
+      .split(/[\n,;]+/)
+      .map((p) => p.trim())
+      .filter(Boolean)
+      .slice(0, 2000);
+    if (phones.length) match.mutate(phones);
+  }
+
+  return (
+    <Card title={t('social.contacts.title')} description={t('social.contacts.help')}>
+      <div className="flex flex-col gap-4">
+        {picker && (
+          <Button className="self-start" disabled={match.isPending} onClick={() => void pick()}>
+            <BookUser className="size-4" aria-hidden="true" />
+            {t('social.contacts.pick')}
+          </Button>
+        )}
+        <TextArea
+          label={picker ? t('social.contacts.orPaste') : t('social.contacts.paste')}
+          rows={3}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder={t('social.contacts.placeholder')}
+          hint={t('social.contacts.privacy')}
+        />
+        <Button
+          variant="secondary"
+          className="self-start"
+          disabled={match.isPending || !text.trim()}
+          onClick={submitPasted}
+        >
+          <Search className="size-4" aria-hidden="true" />
+          {t('social.contacts.search')}
+        </Button>
+        {match.error && (
+          <p className="text-sm text-danger" role="alert">
+            {formMessage(t, match.error)}
+          </p>
+        )}
+        {match.data &&
+          (match.data.matches.length === 0 ? (
+            <p className="text-sm text-muted">
+              {t('social.contacts.noMatches', { count: match.data.saved })}
+            </p>
+          ) : (
+            <div>
+              <p className="mb-1 text-sm text-muted">
+                {t('social.contacts.found', { count: match.data.matches.length })}
+              </p>
+              <ul className="divide-y divide-border">
+                {match.data.matches.map((u) => (
+                  <UserRow key={u.id} user={u} detail={t('social.inContacts')} />
+                ))}
+              </ul>
+            </div>
+          ))}
+      </div>
+    </Card>
   );
 }

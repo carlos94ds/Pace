@@ -1,4 +1,5 @@
 import type {
+  ContactsMatch,
   FeedPage,
   FriendRequests,
   MyAchievements,
@@ -82,6 +83,16 @@ export function useFriendAction() {
           return api(`/friends/${action.userId}`, { method: 'DELETE' });
       }
     },
+    onSuccess: () => client.invalidateQueries({ queryKey: SOCIAL }),
+  });
+}
+
+/** Matches numbers from the address book with Grindlog accounts; refreshes the suggestions. */
+export function useContactsMatch() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (phones: string[]) =>
+      api<ContactsMatch>('/friends/contacts', { method: 'POST', body: { phones } }),
     onSuccess: () => client.invalidateQueries({ queryKey: SOCIAL }),
   });
 }

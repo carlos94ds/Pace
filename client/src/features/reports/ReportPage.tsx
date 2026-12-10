@@ -1,4 +1,10 @@
-import type { ReportLine, ReportSession, WeekSummary, WeeklyReport } from '@pace/shared';
+import {
+  buildAdvice,
+  type ReportLine,
+  type ReportSession,
+  type WeekSummary,
+  type WeeklyReport,
+} from '@pace/shared';
 import {
   ArrowDown,
   ArrowLeft,
@@ -20,6 +26,7 @@ import { goalLabel, goalValue } from '../dashboard/goalText';
 import { useReport } from '../dashboard/queries';
 import { sportName } from '../profile/sports';
 import { formatDay, formatDuration, toHours } from '../training/format';
+import { AdviceCard } from './AdviceCard';
 import { AttendanceCard, ContextCard, TechniquesCard } from './PlanReportCards';
 
 export function ReportPage() {
@@ -116,6 +123,17 @@ export function ReportPage() {
       </div>
 
       <Comparison report={r} />
+
+      <AdviceCard
+        period="week"
+        advice={buildAdvice({
+          period: 'week',
+          sessions: r.stats.sessions,
+          conclusion: r.conclusion,
+          goals: { achieved: r.stats.goalsAchieved, total: r.stats.goalsTotal },
+          attendancePct: r.highlights.attendance?.pct ?? null,
+        })}
+      />
     </article>
   );
 }

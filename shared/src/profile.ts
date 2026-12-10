@@ -83,6 +83,7 @@ export type PrivacyKey = (typeof PRIVACY_KEYS)[number];
 export const updatePrivacySchema = z
   .object({
     discoverable: z.boolean(),
+    findableByPhone: z.boolean(),
     ...(Object.fromEntries(PRIVACY_KEYS.map((k) => [k, visibilitySchema])) as Record<
       PrivacyKey,
       typeof visibilitySchema
@@ -113,6 +114,8 @@ export interface Gym {
 export interface Me {
   id: string;
   email: string;
+  /** International form ("+31612345678"); only ever shown to the user themselves. */
+  phone: string | null;
   createdAt: string;
   profile: {
     username: string;
@@ -135,7 +138,7 @@ export interface Me {
     textSize: z.infer<typeof textSizeSchema>;
     notifications: Record<NotificationKey, boolean>;
   };
-  privacy: { discoverable: boolean } & Record<PrivacyKey, Visibility>;
+  privacy: { discoverable: boolean; findableByPhone: boolean } & Record<PrivacyKey, Visibility>;
 }
 
 /** Error body for every failed API request. `fields` maps a form field to an error code. */

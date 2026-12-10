@@ -3,6 +3,7 @@ import {
   changeEmailSchema,
   changePasswordSchema,
   deleteAccountSchema,
+  updatePhoneSchema,
   updatePreferencesSchema,
   updatePrivacySchema,
   updateProfileSchema,
@@ -10,8 +11,8 @@ import {
 import { Router } from 'express';
 import multer from 'multer';
 import type { AppContext } from '../../context';
-import type { Prisma } from '../../generated/prisma/client';
-import { hashPassword, verifyPassword } from '../../lib/crypto';
+import { Prisma } from '../../generated/prisma/client';
+import { hashPassword, phoneHash, verifyPassword } from '../../lib/crypto';
 import { toDb } from '../../lib/enums';
 import { queueFileDeletions, tryProcessFileDeletions } from '../../lib/file-deletions';
 import { withDeadlockRetry } from '../../lib/transactions';
@@ -130,6 +131,7 @@ export function meRouter(ctx: AppContext): Router {
       where: { userId },
       data: {
         discoverable: p.discoverable,
+        findableByPhone: p.findableByPhone,
         profileVisibility: visibility(p.profile),
         activityVisibility: visibility(p.activity),
         streaksVisibility: visibility(p.streaks),
@@ -148,6 +150,28 @@ export function meRouter(ctx: AppContext): Router {
     const owner = await prisma.user.findUnique({ where: { email }, select: { id: true } });
     if (owner && owner.id !== userId) throw new HttpError(409, 'conflict', { email: 'taken' });
     await prisma.user.update({ where: { id: userId }, data: { email, emailVerifiedAt: null } });
+    res.json(await loadMe(prisma, userId));
+  });
+
+  /** Sets, changes or (with null) removes the phone number. */
+  router.put('/phone', async (req, res) => {
+    const userId = currentUserId(req);
+    const { phone } = parseBody(updatePhoneSchema, req);
+    if (phone) {
+      const owner = await prisma.user.findUnique({ where: { phone }, select: { id: true } });
+      if (owner && owner.id !== userId) throw new HttpError(409, 'conflict', { phone: 'taken' });
+    }
+    try {
+      await prisma.user.update({
+        where: { id: userId },
+        data: { phone, phoneHash: phone ? phoneHash(phone) : null },
+      });
+    } catch (err) {
+      // Someone else saved the same number at the same moment.
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002')
+        throw new HttpError(409, 'conflict', { phone: 'taken' });
+      throw err;
+    }
     res.json(await loadMe(prisma, userId));
   });
 

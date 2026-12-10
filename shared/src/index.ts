@@ -11,3 +11,5 @@ export * from './social';
 export * from './notifications';
 export * from './weights';
 export * from './plan';
+export * from './phone';
+export * from './advice';

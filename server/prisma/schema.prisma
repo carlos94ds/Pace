@@ -114,6 +114,10 @@ model User {
   id              String    @id @default(uuid()) @db.Char(36)
   email           String    @unique @db.VarChar(191)
   passwordHash    String    @db.VarChar(255)
+  /// Optional, international form ("+31612345678"). Never shown to anyone but the user.
+  phone           String?   @unique @db.VarChar(20)
+  /// SHA-256 of `phone`, compared with the hashes in PhoneContact.
+  phoneHash       String?   @unique @db.Char(64)
   emailVerifiedAt DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
@@ -143,6 +147,7 @@ model User {
   competitions      Competition[]
   weightCuts        WeightCut[]
   periodReports     PeriodReport[]
+  phoneContacts     PhoneContact[]
 }
 
 // "Current weight" is not stored here: it is the latest WeightMeasurement.
@@ -194,6 +199,8 @@ model PrivacySettings {
   userId                 String     @id @db.Char(36)
   // Search and suggestions only ever show username, first name and avatar.
   discoverable           Boolean    @default(true)
+  // People who have the user's phone number in their contacts get them as a suggestion.
+  findableByPhone        Boolean    @default(true)
   profileVisibility      Visibility @default(FRIENDS)
   activityVisibility     Visibility @default(FRIENDS)
   streaksVisibility      Visibility @default(FRIENDS)
@@ -202,6 +209,19 @@ model PrivacySettings {
   weightVisibility       Visibility @default(PRIVATE)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Phone numbers from a user's address book, kept only as hashes, to suggest people they know.
+// The user can remove them all in the settings; they go with the account.
+model PhoneContact {
+  userId    String   @db.Char(36)
+  hash      String   @db.Char(64)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, hash])
+  @@index([hash])
 }
 
 model UserPreferences {

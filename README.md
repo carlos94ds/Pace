@@ -6,6 +6,8 @@ Grindlog helps athletes train with more discipline and consistency. It combines 
 
 ## Status
 
+**December 2026 – Contacts and report advice.** Optional phone number at registration and in the settings, "findable by phone number" privacy switch, friend suggestions from your phone contacts (picked with the Contact Picker or pasted; stored only as hashes, can be cleared in the settings), and a final advice under every weekly, monthly and yearly report: verdict, score, strong points, points of attention and a concrete plan for the next period.
+
 **Phase 7 – Testing and deployment: done.** All seven phases are complete. CI runs every test on every push from an empty database; the browser tests also pass against the live site; nightly database backups are verified by restoring them. See the production checklist in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#production-checklist).
 
 **Phase 6 – Weight, notifications and polish: done.** Weight history with a mandatory photo of the scale (stored privately, location data removed, deleted together with the entry), notification centre with unread count, and every page checked in dark mode, large text and another language.

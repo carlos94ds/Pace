@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { phoneSchema } from './phone';
 import { languageSchema } from './preferences';
 
 export const emailSchema = z.string().trim().toLowerCase().pipe(z.email().max(191));
@@ -30,6 +31,8 @@ export const registerSchema = z.object({
   username: usernameSchema,
   timezone: timezoneSchema,
   language: languageSchema,
+  /** Optional; lets people who have this number in their contacts find the account. */
+  phone: phoneSchema.optional(),
 });
 export type RegisterInput = z.infer<typeof registerSchema>;
 

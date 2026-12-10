@@ -10,6 +10,15 @@ export function sha256(value: string): string {
   return createHash('sha256').update(value).digest('hex');
 }
 
+/**
+ * The hash a phone number (international form, see normalizePhone) is compared by. Contacts are
+ * only ever stored like this, so the database holds no readable numbers of people without an
+ * account.
+ */
+export function phoneHash(phone: string): string {
+  return sha256(`grindlog-phone:${phone}`);
+}
+
 // OWASP-recommended argon2id settings (19 MiB, 2 iterations).
 const ARGON2 = { memoryCost: 19456, timeCost: 2, parallelism: 1 };
 

@@ -2,6 +2,7 @@ import { pipeline } from 'node:stream/promises';
 import {
   addDays,
   fromUtcDate,
+  normalizePhone,
   startOfWeek,
   todayIn,
   toUtcDate,
@@ -13,6 +14,7 @@ import {
 import { Router } from 'express';
 import { z } from 'zod';
 import type { AppContext } from '../../context';
+import { phoneHash } from '../../lib/crypto';
 import { toApi } from '../../lib/enums';
 import { HttpError } from '../../middleware/errors';
 import { currentUserId, requireAuth } from '../../middleware/session';
@@ -45,10 +47,25 @@ export function usersRouter(ctx: AppContext): Router {
   const { prisma } = ctx;
   router.use(requireAuth);
 
-  /** Discoverable users (and people you're already connected to) by username or first name. */
+  /**
+   * Discoverable users (and people you're already connected to) by username or first name,
+   * or by their exact phone number when they may be found by it.
+   */
   router.get('/search', async (req, res) => {
     const { q } = parseQuery(userSearchSchema, req);
     const viewerId = currentUserId(req);
+    const phone = /^[\d\s+\-().]+$/.test(q) ? normalizePhone(q) : null;
+    if (phone) {
+      const found = await prisma.userProfile.findMany({
+        where: {
+          userId: { not: viewerId },
+          user: { phoneHash: phoneHash(phone), privacy: { findableByPhone: true } },
+        },
+        select: publicUserSelect,
+      });
+      res.json(await toCards(ctx, viewerId, found));
+      return;
+    }
     const term = q.replace(/^@/, '').toLowerCase();
     const profiles = await prisma.userProfile.findMany({
       where: {

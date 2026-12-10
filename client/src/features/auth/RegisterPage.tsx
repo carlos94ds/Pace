@@ -20,7 +20,13 @@ import { ME_KEY } from './session';
 export function RegisterPage() {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
-  const [values, setValues] = useState({ firstName: '', username: '', email: '', password: '' });
+  const [values, setValues] = useState({
+    firstName: '',
+    username: '',
+    email: '',
+    password: '',
+    phone: '',
+  });
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -89,6 +95,16 @@ export function RegisterPage() {
           onChange={set('password')}
           hint={t('fields.passwordHint', { min: PASSWORD_MIN })}
           error={fieldMessage(t, 'password', errors.password)}
+        />
+        <TextField
+          label={t('fields.phoneOptional')}
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          value={values.phone}
+          onChange={set('phone')}
+          hint={t('fields.phoneHint')}
+          error={fieldMessage(t, 'phone', errors.phone)}
         />
         <Button type="submit" disabled={busy} className="h-10">
           {t('auth.register.submit')}

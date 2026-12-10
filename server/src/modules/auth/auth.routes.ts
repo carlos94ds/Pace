@@ -9,7 +9,7 @@ import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import type { AppContext } from '../../context';
 import { Prisma } from '../../generated/prisma/client';
-import { hashPassword, randomToken, sha256, verifyPassword } from '../../lib/crypto';
+import { hashPassword, phoneHash, randomToken, sha256, verifyPassword } from '../../lib/crypto';
 import { toApi, toDb } from '../../lib/enums';
 import { HttpError } from '../../middleware/errors';
 import {
@@ -46,17 +46,20 @@ export function authRouter(ctx: AppContext, options: { rateLimit: number }): Rou
   router.post('/register', limiter, async (req, res) => {
     const input = parseBody(registerSchema, req);
 
-    const [emailTaken, usernameTaken] = await Promise.all([
+    const phone = input.phone ?? null;
+    const [emailTaken, usernameTaken, phoneTaken] = await Promise.all([
       prisma.user.findUnique({ where: { email: input.email }, select: { id: true } }),
       prisma.userProfile.findUnique({
         where: { username: input.username },
         select: { userId: true },
       }),
+      phone ? prisma.user.findUnique({ where: { phone }, select: { id: true } }) : null,
     ]);
-    if (emailTaken || usernameTaken) {
+    if (emailTaken || usernameTaken || phoneTaken) {
       throw new HttpError(409, 'conflict', {
         ...(emailTaken && { email: 'taken' }),
         ...(usernameTaken && { username: 'taken' }),
+        ...(phoneTaken && { phone: 'taken' }),
       });
     }
 
@@ -66,6 +69,7 @@ export function authRouter(ctx: AppContext, options: { rateLimit: number }): Rou
         data: {
           email: input.email,
           passwordHash: await hashPassword(input.password),
+          ...(phone && { phone, phoneHash: phoneHash(phone) }),
           profile: {
             create: {
               username: input.username,

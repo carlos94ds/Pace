@@ -14,8 +14,10 @@ describe('registration', () => {
 
     expect(me.email).toBe(user.email);
     expect(me.profile).toMatchObject({ username: user.username, firstName: 'Test' });
+    expect(me.phone).toBeNull();
     expect(me.privacy).toEqual({
       discoverable: true,
+      findableByPhone: true,
       profile: 'friends',
       activity: 'friends',
       streaks: 'friends',

@@ -34,7 +34,10 @@
     "trainingLevel": "Training level",
     "heightCm": "Height (cm)",
     "personalGoals": "Personal training goals",
-    "timezone": "Time zone"
+    "timezone": "Time zone",
+    "phone": "Phone number",
+    "phoneOptional": "Phone number (optional)",
+    "phoneHint": "People who have your number in their contacts will get you as a suggestion. Nobody sees your number."
   },
   "auth": {
     "backToLogin": "Back to log in",
@@ -159,7 +162,11 @@
       "passwordChanged": "Password changed. Other devices have been logged out.",
       "sessions": "Devices",
       "sessionsHelp": "Log out on every device where you're logged in, including this one.",
-      "logoutAll": "Log out everywhere"
+      "logoutAll": "Log out everywhere",
+      "phone": "Phone number",
+      "phoneHelp": "Optional. Helps people who know you find you. Your number is never shown to anyone.",
+      "savePhone": "Save number",
+      "removePhone": "Remove number"
     },
     "privacy": {
       "title": "Privacy",
@@ -194,7 +201,14 @@
           "label": "Weight",
           "help": "Your weight history. We recommend keeping this private."
         }
-      }
+      },
+      "findableByPhone": "Findable by phone number",
+      "findableByPhoneHelp": "People who have your number in their contacts get you as a suggestion and can send you a request.",
+      "contacts": "Saved contacts",
+      "contactsSaved_one": "{{count}} number from your contacts is remembered (encrypted) for suggestions.",
+      "contactsSaved_other": "{{count}} numbers from your contacts are remembered (encrypted) for suggestions.",
+      "contactsNone": "No contacts of yours are remembered.",
+      "contactsForget": "Clear contacts"
     },
     "notifications": {
       "title": "Notifications",
@@ -298,6 +312,10 @@
       },
       "evidence": {
         "required": "Add a photo of your scale showing this weight."
+      },
+      "phone": {
+        "invalid_phone": "Enter a valid phone number, e.g. +44 7700 900123 or 06 12345678.",
+        "taken": "This phone number already belongs to another account."
       }
     },
     "api": {
@@ -668,7 +686,8 @@
       "wentWell": "What went well",
       "improve": "What could be better",
       "comparison": "Compared with last week",
-      "body": "Energy and injuries"
+      "body": "Energy and injuries",
+      "advice": "Final advice"
     },
     "noGoalsSet": "You had no goals this week.",
     "nothingToSay": "Not enough data to say anything here.",
@@ -834,6 +853,117 @@
         "sleep": "Sleep: {{label}}",
         "body": "Body: {{label}}"
       }
+    },
+    "advice": {
+      "help": "What went well, what went less well, and what to focus on now. Based on the analysis above.",
+      "next": {
+        "week": "next week",
+        "month": "next month",
+        "year": "next year"
+      },
+      "verdict": {
+        "strong": "Strong",
+        "good": "Good",
+        "mixed": "Mixed",
+        "attention": "Needs attention",
+        "restart": "Start again"
+      },
+      "verdictText": {
+        "strong": "Almost everything went well.",
+        "good": "More good than bad, with a few points to improve.",
+        "mixed": "Good things, but also clear points to work on.",
+        "attention": "A few things came up that you shouldn’t ignore.",
+        "restart": "No training was logged, so pick it up again {{next}}."
+      },
+      "score": "Score",
+      "scoreHelp": "Weighs what went well against what can improve, plus your goals and attendance.",
+      "strengths": "Strong points",
+      "weaknesses": "Points of attention",
+      "noStrengths": "Nothing stood out yet.",
+      "noWeaknesses": "No points of attention. Well done.",
+      "plan": "Your plan for {{next}}",
+      "final": "Final advice",
+      "finalText": {
+        "strong": "You’re in a strong rhythm. Keep what works and build up a little {{next}}. Focus: {{focus}}.",
+        "good": "Good work. Tackle this point first {{next}} and it gets even better: {{focus}}.",
+        "mixed": "There’s enough good to build on. Pick one thing {{next}} and stick with it: {{focus}}.",
+        "attention": "Take this seriously and rather do less but better {{next}}. Start here: {{focus}}.",
+        "restart": "Every training counts again. Plan two short trainings {{next}} and build up from there."
+      },
+      "actions": {
+        "restart": {
+          "title": "Start again",
+          "text": "Put a fixed training moment in your calendar for {{next}}, even a short one."
+        },
+        "smallStart": {
+          "title": "Start small",
+          "text": "Two trainings of 30–45 minutes are enough to find your rhythm again."
+        },
+        "setGoals": {
+          "title": "Set weekly goals",
+          "text": "With a goal for hours or training days you see exactly where you stand."
+        },
+        "injury": {
+          "title": "Recover from your injury first",
+          "text": "Train around the injury, skip painful exercises and have it checked if the pain continues."
+        },
+        "competition": {
+          "title": "Prepare for {{name}}",
+          "text": "{{days}} days to go. Train specifically, taper in the last days and get enough rest."
+        },
+        "sleep": {
+          "title": "Sleep better",
+          "text": "Aim for 7–9 hours and regular bedtimes. Poor sleep costs you strength and focus."
+        },
+        "recovery": {
+          "title": "More recovery",
+          "text": "Your body and energy were low. Plan a lighter session or an extra rest day, and watch food and fluids."
+        },
+        "weightCut": {
+          "title": "Keep an eye on your weight",
+          "text": "Your weight went up during your cut. Look at your food and weigh in at fixed moments."
+        },
+        "weightCutEnergy": {
+          "title": "Energy during your cut",
+          "text": "Low energy is normal when losing weight. Keep hard sessions short and eat enough protein."
+        },
+        "motivation": {
+          "title": "Find your motivation again",
+          "text": "Train with a friend, try something new or set a small, reachable goal."
+        },
+        "quality": {
+          "title": "Better trainings",
+          "text": "Trainings felt worse. Write down why, and adjust intensity or content to it."
+        },
+        "routine": {
+          "title": "Fixed routine",
+          "text": "You were late or overslept more often. Set an alarm, pack your bag beforehand and leave earlier."
+        },
+        "consistency": {
+          "title": "More regularity",
+          "text": "You trained less often than before. Plan your trainings in advance and stick to them."
+        },
+        "goals": {
+          "title": "Reach your goals",
+          "text": "Not every goal was reached. Make them reachable or plan your week around them better."
+        },
+        "techniques": {
+          "title": "Work on your techniques",
+          "text": "You fell behind on your techniques. Give them a fixed place in every training."
+        },
+        "reflect": {
+          "title": "Write down why",
+          "text": "Bad trainings had no reason given. A short note helps you see patterns."
+        },
+        "progress": {
+          "title": "Build up gradually",
+          "text": "Everything went well. Increase your volume or intensity by about 10% {{next}}."
+        },
+        "keepRoutine": {
+          "title": "Keep what works",
+          "text": "Keep training on the same days and times. Regularity is your biggest strength."
+        }
+      }
     }
   },
   "social": {
@@ -865,7 +995,7 @@
     "results": "Results",
     "noResults": "Nobody found.",
     "suggestions": "Suggestions",
-    "suggestionsHelp": "Based on mutual friends, your gym and your sports.",
+    "suggestionsHelp": "Based on your contacts, mutual friends, your gym and your sports.",
     "noSuggestions": "No suggestions right now.",
     "mutualFriends_one": "{{count}} mutual friend",
     "mutualFriends_other": "{{count}} mutual friends",
@@ -897,6 +1027,21 @@
       "lastReport": "Latest weekly report",
       "noStreakGoal": "{{name}} hasn't set a training-day goal, so there's no streak yet.",
       "weightShared": "{{name}} shares weight values with friends. Photos and notes stay private."
+    },
+    "inContacts": "In your contacts",
+    "contacts": {
+      "title": "People from your contacts",
+      "help": "See which people you know also use Grindlog.",
+      "pick": "Choose from contacts",
+      "orPaste": "Or paste phone numbers",
+      "paste": "Paste phone numbers",
+      "placeholder": "One number per line, e.g. +44 7700 900123",
+      "privacy": "Numbers are only kept encrypted to give you suggestions later. You can clear them in the settings.",
+      "search": "Find people I know",
+      "noMatches_one": "Nobody found yet in {{count}} number. When someone signs up, you will see them in the suggestions.",
+      "noMatches_other": "Nobody found yet in {{count}} numbers. When someone signs up, you will see them in the suggestions.",
+      "found_one": "{{count}} person you know uses Grindlog:",
+      "found_other": "{{count}} people you know use Grindlog:"
     }
   },
   "achievements": {

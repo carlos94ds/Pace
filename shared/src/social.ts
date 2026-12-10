@@ -29,6 +29,21 @@ export interface FriendRequests {
 
 export interface Suggestion extends UserCard {
   mutualFriends: number;
+  /** One of you has the other's phone number in their contacts. */
+  inContacts: boolean;
+}
+
+/** Result of matching the viewer's contacts against the phone numbers of Grindlog users. */
+export interface ContactsMatch {
+  /** Numbers that could be read and are now remembered for suggestions. */
+  saved: number;
+  /** Users with one of those numbers who may be found by it. */
+  matches: UserCard[];
+}
+
+export interface ContactsInfo {
+  /** Phone numbers from the viewer's contacts that are remembered (as hashes). */
+  saved: number;
 }
 
 export const REACTION_TYPES = ['respect', 'well_done', 'keep_going'] as const;

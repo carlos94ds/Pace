@@ -34,7 +34,10 @@
     "trainingLevel": "Trainingsniveau",
     "heightCm": "Lengte (cm)",
     "personalGoals": "Persoonlijke trainingsdoelen",
-    "timezone": "Tijdzone"
+    "timezone": "Tijdzone",
+    "phone": "Telefoonnummer",
+    "phoneOptional": "Telefoonnummer (optioneel)",
+    "phoneHint": "Mensen die jouw nummer in hun contacten hebben, krijgen je dan als suggestie. Niemand ziet je nummer."
   },
   "auth": {
     "backToLogin": "Terug naar inloggen",
@@ -159,7 +162,11 @@
       "passwordChanged": "Wachtwoord gewijzigd. Andere apparaten zijn uitgelogd.",
       "sessions": "Apparaten",
       "sessionsHelp": "Log uit op elk apparaat waarop je ingelogd bent, ook dit apparaat.",
-      "logoutAll": "Overal uitloggen"
+      "logoutAll": "Overal uitloggen",
+      "phone": "Telefoonnummer",
+      "phoneHelp": "Optioneel. Hiermee vinden mensen die je kennen je makkelijker. Je nummer wordt nooit aan anderen getoond.",
+      "savePhone": "Nummer opslaan",
+      "removePhone": "Nummer verwijderen"
     },
     "privacy": {
       "title": "Privacy",
@@ -194,7 +201,14 @@
           "label": "Gewicht",
           "help": "Je gewichtsgeschiedenis. We raden aan dit privé te houden."
         }
-      }
+      },
+      "findableByPhone": "Vindbaar via telefoonnummer",
+      "findableByPhoneHelp": "Mensen die jouw nummer in hun contacten hebben, krijgen je als suggestie en kunnen je een verzoek sturen.",
+      "contacts": "Opgeslagen contacten",
+      "contactsSaved_one": "{{count}} nummer uit je contacten wordt onthouden (versleuteld) voor suggesties.",
+      "contactsSaved_other": "{{count}} nummers uit je contacten worden onthouden (versleuteld) voor suggesties.",
+      "contactsNone": "Er worden geen contacten van je onthouden.",
+      "contactsForget": "Contacten wissen"
     },
     "notifications": {
       "title": "Meldingen",
@@ -298,6 +312,10 @@
       },
       "evidence": {
         "required": "Voeg een foto toe van je weegschaal met dit gewicht."
+      },
+      "phone": {
+        "invalid_phone": "Vul een geldig telefoonnummer in, bijv. 06 12345678 of +32 470 12 34 56.",
+        "taken": "Dit telefoonnummer hoort al bij een ander account."
       }
     },
     "api": {
@@ -668,7 +686,8 @@
       "wentWell": "Wat ging goed",
       "improve": "Wat kan beter",
       "comparison": "Vergeleken met vorige week",
-      "body": "Energie en blessures"
+      "body": "Energie en blessures",
+      "advice": "Eindadvies"
     },
     "noGoalsSet": "Je had deze week geen doelen.",
     "nothingToSay": "Te weinig gegevens om hier iets over te zeggen.",
@@ -834,6 +853,117 @@
         "sleep": "Slaap: {{label}}",
         "body": "Lichaam: {{label}}"
       }
+    },
+    "advice": {
+      "help": "Wat ging goed, wat minder, en waar je nu op focust. Gebaseerd op de analyse hierboven.",
+      "next": {
+        "week": "volgende week",
+        "month": "volgende maand",
+        "year": "volgend jaar"
+      },
+      "verdict": {
+        "strong": "Sterk",
+        "good": "Goed",
+        "mixed": "Wisselend",
+        "attention": "Aandacht nodig",
+        "restart": "Opnieuw starten"
+      },
+      "verdictText": {
+        "strong": "Bijna alles zat goed.",
+        "good": "Meer goed dan fout, met een paar verbeterpunten.",
+        "mixed": "Goede dingen, maar ook duidelijke werkpunten.",
+        "attention": "Er speelden een paar dingen die je niet moet negeren.",
+        "restart": "Er is niet getraind, dus pak het {{next}} weer op."
+      },
+      "score": "Score",
+      "scoreHelp": "Telt wat goed ging tegen wat beter kan, plus je doelen en aanwezigheid.",
+      "strengths": "Sterke punten",
+      "weaknesses": "Aandachtspunten",
+      "noStrengths": "Nog niets dat eruit sprong.",
+      "noWeaknesses": "Geen aandachtspunten. Netjes.",
+      "plan": "Jouw plan voor {{next}}",
+      "final": "Eindadvies",
+      "finalText": {
+        "strong": "Je zit in een sterk ritme. Houd vast wat werkt en voer {{next}} rustig iets meer op. Focus: {{focus}}.",
+        "good": "Goed bezig. Pak {{next}} eerst dit punt aan, dan wordt het nog beter: {{focus}}.",
+        "mixed": "Er zit genoeg goeds in om op te bouwen. Kies {{next}} één ding en houd dat vol: {{focus}}.",
+        "attention": "Neem dit serieus en doe {{next}} liever minder maar beter. Begin hier: {{focus}}.",
+        "restart": "Elke training telt weer. Plan {{next}} twee korte trainingen en bouw vanaf daar op."
+      },
+      "actions": {
+        "restart": {
+          "title": "Weer beginnen",
+          "text": "Zet {{next}} een vaste trainingsmoment in je agenda, ook als het kort is."
+        },
+        "smallStart": {
+          "title": "Klein beginnen",
+          "text": "Twee trainingen van 30–45 minuten is genoeg om het ritme terug te vinden."
+        },
+        "setGoals": {
+          "title": "Stel weekdoelen in",
+          "text": "Met een doel voor uren of trainingsdagen zie je precies hoe je ervoor staat."
+        },
+        "injury": {
+          "title": "Herstel van je blessure eerst",
+          "text": "Train rond de blessure, sla pijnlijke oefeningen over en laat het bij aanhoudende pijn nakijken."
+        },
+        "competition": {
+          "title": "Bereid je voor op {{name}}",
+          "text": "Nog {{days}} dagen. Train specifiek, bouw de laatste dagen af en neem genoeg rust."
+        },
+        "sleep": {
+          "title": "Slaap beter",
+          "text": "Mik op 7–9 uur en vaste bedtijden. Slecht slapen kost je kracht en focus in de training."
+        },
+        "recovery": {
+          "title": "Meer herstel",
+          "text": "Je lichaam en energie waren laag. Plan een lichtere training of extra rustdag en let op eten en drinken."
+        },
+        "weightCut": {
+          "title": "Houd je gewicht in de gaten",
+          "text": "Je gewicht ging omhoog tijdens je cut. Kijk naar je eten en weeg op vaste momenten."
+        },
+        "weightCutEnergy": {
+          "title": "Energie tijdens je cut",
+          "text": "Lage energie is normaal bij afvallen. Houd zware trainingen kort en eet genoeg eiwitten."
+        },
+        "motivation": {
+          "title": "Zoek je motivatie terug",
+          "text": "Train eens samen met een vriend, probeer iets nieuws of stel een klein haalbaar doel."
+        },
+        "quality": {
+          "title": "Betere trainingen",
+          "text": "Trainingen voelden minder goed. Schrijf op waarom, en pas intensiteit of inhoud daarop aan."
+        },
+        "routine": {
+          "title": "Vaste routine",
+          "text": "Je was vaker te laat of versliep je. Zet een wekker, leg je spullen klaar en vertrek eerder."
+        },
+        "consistency": {
+          "title": "Meer regelmaat",
+          "text": "Je trainde minder vaak dan ervoor. Plan je trainingen vooraf vast in en houd je eraan."
+        },
+        "goals": {
+          "title": "Haal je doelen",
+          "text": "Niet alle doelen zijn gehaald. Maak ze haalbaar of plan je week er beter omheen."
+        },
+        "techniques": {
+          "title": "Werk aan je technieken",
+          "text": "Je liep achter op je technieken. Geef ze een vaste plek in elke training."
+        },
+        "reflect": {
+          "title": "Schrijf op waarom",
+          "text": "Bij slechte trainingen ontbrak een reden. Een korte notitie helpt je patronen te zien."
+        },
+        "progress": {
+          "title": "Voer het rustig op",
+          "text": "Alles liep goed. Verhoog {{next}} je volume of intensiteit met ongeveer 10%."
+        },
+        "keepRoutine": {
+          "title": "Houd vast wat werkt",
+          "text": "Blijf op dezelfde dagen en tijden trainen. Regelmaat is je grootste kracht."
+        }
+      }
     }
   },
   "social": {
@@ -865,7 +995,7 @@
     "results": "Resultaten",
     "noResults": "Niemand gevonden.",
     "suggestions": "Suggesties",
-    "suggestionsHelp": "Op basis van gezamenlijke vrienden, je gym en je sporten.",
+    "suggestionsHelp": "Op basis van je contacten, gezamenlijke vrienden, je gym en je sporten.",
     "noSuggestions": "Op dit moment geen suggesties.",
     "mutualFriends_one": "{{count}} gezamenlijke vriend",
     "mutualFriends_other": "{{count}} gezamenlijke vrienden",
@@ -897,6 +1027,21 @@
       "lastReport": "Laatste weekrapport",
       "noStreakGoal": "{{name}} heeft geen doel voor trainingsdagen ingesteld, dus er is nog geen streak.",
       "weightShared": "{{name}} deelt gewichtswaarden met vrienden. Foto's en notities blijven privé."
+    },
+    "inContacts": "In je contacten",
+    "contacts": {
+      "title": "Mensen uit je contacten",
+      "help": "Kijk welke bekenden Grindlog ook gebruiken.",
+      "pick": "Kies uit contacten",
+      "orPaste": "Of plak telefoonnummers",
+      "paste": "Plak telefoonnummers",
+      "placeholder": "Eén nummer per regel, bijv. 06 12345678",
+      "privacy": "Nummers worden alleen versleuteld bewaard om je later suggesties te geven. Wissen kan in de instellingen.",
+      "search": "Zoek bekenden",
+      "noMatches_one": "Nog niemand gevonden in {{count}} nummer. Zodra iemand zich aanmeldt, zie je die bij de suggesties.",
+      "noMatches_other": "Nog niemand gevonden in {{count}} nummers. Zodra iemand zich aanmeldt, zie je die bij de suggesties.",
+      "found_one": "{{count}} bekende gebruikt Grindlog:",
+      "found_other": "{{count}} bekenden gebruiken Grindlog:"
     }
   },
   "achievements": {

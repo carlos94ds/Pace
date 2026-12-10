@@ -1,9 +1,13 @@
 import {
   addDays,
+  contactsUploadSchema,
   friendRequestSchema,
+  normalizePhone,
   startOfWeek,
   todayIn,
   toUtcDate,
+  type ContactsInfo,
+  type ContactsMatch,
   type FriendRequests,
   type Suggestion,
   type UserCard,
@@ -15,7 +19,15 @@ import { Prisma } from '../../generated/prisma/client';
 import { HttpError } from '../../middleware/errors';
 import { currentUserId, requireAuth } from '../../middleware/session';
 import { parseBody } from '../../middleware/validate';
-import { canSeeBasics, friendIds, getRelation, pairKey } from '../../policies/relationship';
+import { phoneHash } from '../../lib/crypto';
+import {
+  canSeeBasics,
+  contactIdsOf,
+  friendIds,
+  getRelation,
+  pairKey,
+} from '../../policies/relationship';
+import { toCards } from '../users/users.routes';
 import { publicUserSelect, toPublicUser } from './mappers';
 
 /** Open requests one user may have sent, against spam. */
@@ -134,9 +146,10 @@ export function friendsRouter(ctx: AppContext): Router {
   });
 
   /**
-   * People you may know: discoverable users who aren't connected to you yet, ranked by
-   * mutual friends, the same gym and shared sports. Only mutual friends are shown as a
-   * reason, so a stranger's gym or sports are never revealed.
+   * People you may know: users who aren't connected to you yet, ranked by phone contacts,
+   * mutual friends, the same gym and shared sports. Discoverable users, plus contacts who may
+   * be found by phone number. Only contacts and mutual friends are shown as a reason, so a
+   * stranger's gym or sports are never revealed.
    */
   router.get('/friends/suggestions', async (req, res) => {
     const viewerId = currentUserId(req);
@@ -164,6 +177,20 @@ export function friendsRouter(ctx: AppContext): Router {
       s.mutual += mutual;
       score.set(id, s);
     };
+    // Someone you have in your phone (or who has you) is the strongest hint, but only for
+    // people who allow being found by phone number.
+    const linked = [...(await contactIdsOf(prisma, viewerId))];
+    const contacts = new Set(
+      linked.length
+        ? (
+            await prisma.privacySettings.findMany({
+              where: { userId: { in: linked }, findableByPhone: true },
+              select: { userId: true },
+            })
+          ).map((p) => p.userId)
+        : [],
+    );
+    for (const id of contacts) bump(id, 5);
     if (mine.length) {
       const ofFriends = await prisma.friendship.findMany({
         where: {
@@ -202,7 +229,10 @@ export function friendsRouter(ctx: AppContext): Router {
     const profiles = await prisma.userProfile.findMany({
       where: {
         userId: { in: ranked.map(([id]) => id) },
-        user: { privacy: { discoverable: true } },
+        OR: [
+          { user: { privacy: { discoverable: true } } },
+          { userId: { in: ranked.map(([id]) => id).filter((id) => contacts.has(id)) } },
+        ],
       },
       select: publicUserSelect,
     });
@@ -215,8 +245,59 @@ export function friendsRouter(ctx: AppContext): Router {
         relation: 'none',
         requestId: null,
         mutualFriends: s.mutual,
+        inContacts: contacts.has(id),
       }));
     res.json(suggestions);
+  });
+
+  /** How many contacts are remembered for suggestions. */
+  router.get('/friends/contacts', async (req, res) => {
+    const saved = await prisma.phoneContact.count({ where: { userId: currentUserId(req) } });
+    res.json({ saved } satisfies ContactsInfo);
+  });
+
+  /**
+   * Matches phone numbers from the viewer's address book with Grindlog accounts. The numbers
+   * are kept as hashes so new accounts show up as suggestions later; never as readable numbers.
+   */
+  router.post('/friends/contacts', async (req, res) => {
+    const viewerId = currentUserId(req);
+    const { phones } = parseBody(contactsUploadSchema, req);
+    const hashes = [
+      ...new Set(
+        phones.flatMap((p) => {
+          const phone = normalizePhone(p);
+          return phone ? [phoneHash(phone)] : [];
+        }),
+      ),
+    ];
+    if (hashes.length) {
+      await prisma.phoneContact.createMany({
+        data: hashes.map((hash) => ({ userId: viewerId, hash })),
+        skipDuplicates: true,
+      });
+    }
+    const found = hashes.length
+      ? await prisma.userProfile.findMany({
+          where: {
+            userId: { not: viewerId },
+            user: { phoneHash: { in: hashes }, privacy: { findableByPhone: true } },
+          },
+          select: publicUserSelect,
+          orderBy: { firstName: 'asc' },
+        })
+      : [];
+    const result: ContactsMatch = {
+      saved: hashes.length,
+      matches: await toCards(ctx, viewerId, found),
+    };
+    res.json(result);
+  });
+
+  /** Forgets all remembered contacts. */
+  router.delete('/friends/contacts', async (req, res) => {
+    await prisma.phoneContact.deleteMany({ where: { userId: currentUserId(req) } });
+    res.status(204).end();
   });
 
   router.post('/friends/requests', async (req, res) => {

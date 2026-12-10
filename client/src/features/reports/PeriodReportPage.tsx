@@ -1,4 +1,4 @@
-import { REPORT_PERIODS, type PeriodReport, type PeriodSummary } from '@pace/shared';
+import { buildAdvice, REPORT_PERIODS, type PeriodReport, type PeriodSummary } from '@pace/shared';
 import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
@@ -7,6 +7,7 @@ import { BarChart } from '../../components/charts/BarChart';
 import { usePeriodReport } from '../dashboard/queries';
 import { sportName } from '../profile/sports';
 import { formatDay, formatDuration, toHours } from '../training/format';
+import { AdviceCard } from './AdviceCard';
 import { AttendanceCard, ContextCard, NotableCard, TechniquesCard } from './PlanReportCards';
 import { BodyCard, Change, Lines, Sessions } from './ReportPage';
 
@@ -78,6 +79,17 @@ export function PeriodReportPage() {
       <BodyCard energy={[]} injuries={r.injuries} />
 
       <Comparison report={r} />
+
+      <AdviceCard
+        period={r.period}
+        extra={extra}
+        advice={buildAdvice({
+          period: r.period,
+          sessions: r.stats.sessions,
+          conclusion: r.conclusion,
+          attendancePct: r.stats.attendance.pct,
+        })}
+      />
     </article>
   );
 }

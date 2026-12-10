@@ -4,11 +4,14 @@ import {
   NOTIFICATION_KEYS,
   PASSWORD_MIN,
   PRIVACY_KEYS,
+  updatePhoneSchema,
+  type ContactsInfo,
   type Me,
   type UpdatePreferencesInput,
   type UpdatePrivacyInput,
   type Visibility,
 } from '@pace/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -53,6 +56,7 @@ export function AccountSection() {
     <Card title={t('settings.account.title')} description={t('settings.account.description')}>
       <div className="grid gap-8">
         <EmailForm key={me.email} currentEmail={me.email} />
+        <PhoneForm key={me.phone ?? ''} currentPhone={me.phone} />
         <PasswordForm />
         <div className="flex flex-col items-start gap-2 border-t border-border pt-6">
           <h3 className="text-sm font-medium">{t('settings.account.sessions')}</h3>
@@ -124,6 +128,79 @@ function EmailForm({ currentEmail }: { currentEmail: string }) {
         >
           {t('settings.account.changeEmail')}
         </Button>
+        {done && <span className="text-sm text-success">{t('common.saved')}</span>}
+      </div>
+      {save.error && !Object.keys(apiFieldErrors(save.error)).length && (
+        <SaveError error={save.error} />
+      )}
+    </form>
+  );
+}
+
+function PhoneForm({ currentPhone }: { currentPhone: string | null }) {
+  const { t } = useTranslation();
+  const [phone, setPhone] = useState(currentPhone ?? '');
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [done, setDone] = useState(false);
+  const save = useMeMutation((body: { phone: string | null }) =>
+    api<Me>('/me/phone', { method: 'PUT', body }),
+  );
+
+  function submit(value: string) {
+    const { data, errors } = validate(updatePhoneSchema, { phone: value });
+    setErrors(errors ?? {});
+    setDone(false);
+    if (!data) return;
+    save.mutate(data, {
+      onSuccess: () => setDone(true),
+      onError: (err) => setErrors(apiFieldErrors(err)),
+    });
+  }
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit(phone);
+      }}
+      noValidate
+      className="grid gap-4 border-t border-border pt-6"
+    >
+      <div>
+        <h3 className="text-sm font-medium">{t('settings.account.phone')}</h3>
+        <p className="mt-0.5 text-sm text-muted">{t('settings.account.phoneHelp')}</p>
+      </div>
+      <div className="sm:max-w-xs">
+        <TextField
+          label={t('fields.phone')}
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          error={fieldMessage(t, 'phone', errors.phone)}
+        />
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          type="submit"
+          variant="secondary"
+          disabled={save.isPending || phone.trim() === (currentPhone ?? '')}
+        >
+          {t('settings.account.savePhone')}
+        </Button>
+        {currentPhone && (
+          <Button
+            variant="ghost"
+            disabled={save.isPending}
+            onClick={() => {
+              setPhone('');
+              submit('');
+            }}
+          >
+            {t('settings.account.removePhone')}
+          </Button>
+        )}
         {done && <span className="text-sm text-success">{t('common.saved')}</span>}
       </div>
       {save.error && !Object.keys(apiFieldErrors(save.error)).length && (
@@ -217,6 +294,14 @@ export function PrivacySection() {
         disabled={save.isPending}
         onChange={(discoverable) => save.mutate({ discoverable })}
       />
+      <Toggle
+        label={t('settings.privacy.findableByPhone')}
+        description={t('settings.privacy.findableByPhoneHelp')}
+        checked={me.privacy.findableByPhone}
+        disabled={save.isPending}
+        onChange={(findableByPhone) => save.mutate({ findableByPhone })}
+      />
+      <SavedContacts />
       <div className="divide-y divide-border border-t border-border">
         {PRIVACY_KEYS.map((key) => (
           <div
@@ -239,6 +324,39 @@ export function PrivacySection() {
       <p className="mt-2 text-sm text-muted">{t('settings.privacy.neverShared')}</p>
       <SaveError error={save.error} />
     </Card>
+  );
+}
+
+/** How many address-book numbers are remembered for suggestions, with a way to forget them. */
+function SavedContacts() {
+  const { t } = useTranslation();
+  const client = useQueryClient();
+  const info = useQuery({
+    queryKey: ['social', 'contacts'],
+    queryFn: () => api<ContactsInfo>('/friends/contacts'),
+  });
+  const forget = useMutation({
+    mutationFn: () => api('/friends/contacts', { method: 'DELETE' }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['social'] }),
+  });
+  const saved = info.data?.saved ?? 0;
+  return (
+    <div className="flex flex-col gap-3 border-t border-border py-4 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <p className="text-sm font-medium">{t('settings.privacy.contacts')}</p>
+        <p className="mt-0.5 text-sm text-muted">
+          {saved > 0
+            ? t('settings.privacy.contactsSaved', { count: saved })
+            : t('settings.privacy.contactsNone')}
+        </p>
+      </div>
+      {saved > 0 && (
+        <Button variant="secondary" disabled={forget.isPending} onClick={() => forget.mutate()}>
+          {t('settings.privacy.contactsForget')}
+        </Button>
+      )}
+      <SaveError error={forget.error} />
+    </div>
   );
 }
 
