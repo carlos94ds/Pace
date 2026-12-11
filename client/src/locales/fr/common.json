@@ -12,8 +12,8 @@
     "settings": "Paramètres",
     "logout": "Se déconnecter",
     "calendar": "Calendrier",
-    "history": "Historique",
-    "dashboard": "Tableau de bord",
+    "history": "Tous les entraînements",
+    "dashboard": "Vue d'ensemble",
     "reports": "Rapports",
     "friends": "Amis",
     "weight": "Poids",
@@ -154,7 +154,7 @@
     },
     "account": {
       "title": "Compte",
-      "description": "Tes identifiants de connexion.",
+      "description": "Tes identifiants, ton numéro de téléphone et tes appareils.",
       "email": "Adresse e-mail",
       "password": "Mot de passe",
       "changeEmail": "Changer l'e-mail",
@@ -418,7 +418,7 @@
       "empty": "Pas encore d'entraînement sur cette période."
     },
     "history": {
-      "title": "Historique",
+      "title": "Tous les entraînements",
       "subtitle": "Tous tes entraînements enregistrés, du plus récent au plus ancien.",
       "filters": "Filtres",
       "allSports": "Tous les sports",

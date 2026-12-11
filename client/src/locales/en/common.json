@@ -12,8 +12,8 @@
     "settings": "Settings",
     "logout": "Log out",
     "calendar": "Calendar",
-    "history": "History",
-    "dashboard": "Dashboard",
+    "history": "All sessions",
+    "dashboard": "Overview",
     "reports": "Reports",
     "friends": "Friends",
     "weight": "Weight",
@@ -154,7 +154,7 @@
     },
     "account": {
       "title": "Account",
-      "description": "Your login details.",
+      "description": "Your login details, phone number and devices.",
       "email": "Email address",
       "password": "Password",
       "changeEmail": "Change email",
@@ -418,7 +418,7 @@
       "empty": "No trainings in this period yet."
     },
     "history": {
-      "title": "History",
+      "title": "All sessions",
       "subtitle": "Every training you have logged, newest first.",
       "filters": "Filters",
       "allSports": "All sports",

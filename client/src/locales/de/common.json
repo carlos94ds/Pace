@@ -12,8 +12,8 @@
     "settings": "Einstellungen",
     "logout": "Abmelden",
     "calendar": "Kalender",
-    "history": "Verlauf",
-    "dashboard": "Dashboard",
+    "history": "Alle Trainings",
+    "dashboard": "Übersicht",
     "reports": "Berichte",
     "friends": "Freunde",
     "weight": "Gewicht",
@@ -154,7 +154,7 @@
     },
     "account": {
       "title": "Konto",
-      "description": "Deine Anmeldedaten.",
+      "description": "Deine Anmeldedaten, Telefonnummer und Geräte.",
       "email": "E-Mail-Adresse",
       "password": "Passwort",
       "changeEmail": "E-Mail ändern",
@@ -418,7 +418,7 @@
       "empty": "Noch keine Trainings in diesem Zeitraum."
     },
     "history": {
-      "title": "Verlauf",
+      "title": "Alle Trainings",
       "subtitle": "Alle eingetragenen Trainings, neueste zuerst.",
       "filters": "Filter",
       "allSports": "Alle Sportarten",

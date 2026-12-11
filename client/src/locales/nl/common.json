@@ -12,8 +12,8 @@
     "settings": "Instellingen",
     "logout": "Uitloggen",
     "calendar": "Kalender",
-    "history": "Geschiedenis",
-    "dashboard": "Dashboard",
+    "history": "Alle trainingen",
+    "dashboard": "Overzicht",
     "reports": "Rapporten",
     "friends": "Vrienden",
     "weight": "Gewicht",
@@ -154,7 +154,7 @@
     },
     "account": {
       "title": "Account",
-      "description": "Je inloggegevens.",
+      "description": "Je inloggegevens, telefoonnummer en apparaten.",
       "email": "E-mailadres",
       "password": "Wachtwoord",
       "changeEmail": "E-mail wijzigen",
@@ -418,7 +418,7 @@
       "empty": "Nog geen trainingen in deze periode."
     },
     "history": {
-      "title": "Geschiedenis",
+      "title": "Alle trainingen",
       "subtitle": "Al je geregistreerde trainingen, nieuwste eerst.",
       "filters": "Filters",
       "allSports": "Alle sporten",
@@ -1045,7 +1045,7 @@
     }
   },
   "achievements": {
-    "title": "Prestaties",
+    "title": "Mijlpalen",
     "description": "Mijlpalen op basis van je eigen trainingen.",
     "week": "week {{week}}",
     "earnedOn": "Behaald op {{date}}",

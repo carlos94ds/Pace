@@ -26,7 +26,7 @@ test('dashboard, goals and weekly report', async ({ page }, testInfo) => {
   await page.getByRole('button', { name: 'Finish later' }).click();
   await expect(page).toHaveURL(/\/$/);
 
-  await page.getByRole('link', { name: 'Dashboard' }).first().click();
+  await page.getByRole('link', { name: 'Overview' }).first().click();
   await expect(page.getByRole('heading', { name: 'Welcome back, Carlos' })).toBeVisible();
   const kpi = (label: string) =>
     page.locator('dl > div').filter({ has: page.getByText(label, { exact: true }) });

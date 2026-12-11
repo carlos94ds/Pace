@@ -30,15 +30,16 @@ interface NavItem {
   unreadBadge?: boolean;
 }
 
-// Only pages that actually exist are listed; each phase adds its own entries.
+// Grouped by use: your own training first (overview, calendar, plan, all sessions), then looking
+// back (reports, weight), then other people, and finally your own account.
 const NAV: NavItem[] = [
   { to: '/', labelKey: 'nav.dashboard', icon: LayoutDashboard },
   { to: '/calendar', labelKey: 'nav.calendar', icon: CalendarDays },
   { to: '/plan', labelKey: 'nav.plan', icon: ClipboardList },
   { to: '/history', labelKey: 'nav.history', icon: History, desktopOnly: true },
   { to: '/reports', labelKey: 'nav.reports', icon: FileText },
-  { to: '/friends', labelKey: 'nav.friends', icon: Users },
   { to: '/weight', labelKey: 'nav.weight', icon: Scale, desktopOnly: true },
+  { to: '/friends', labelKey: 'nav.friends', icon: Users },
   {
     to: '/notifications',
     labelKey: 'nav.notifications',

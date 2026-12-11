@@ -172,7 +172,7 @@ test('training calendar', async ({ page }, testInfo) => {
   await shot('calendar-week');
 
   // History with a filter, then delete the Sambo training.
-  await page.getByRole('link', { name: 'History' }).first().click();
+  await page.getByRole('link', { name: 'All sessions' }).first().click();
   await expect(page.getByRole('button', { name: /MMA|Sambo/ })).toHaveCount(2);
   await page.getByLabel('Sport').selectOption({ label: 'Sambo' });
   await expect(page).toHaveURL(/sportId=/);

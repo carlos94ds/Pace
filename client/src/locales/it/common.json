@@ -12,8 +12,8 @@
     "settings": "Impostazioni",
     "logout": "Esci",
     "calendar": "Calendario",
-    "history": "Cronologia",
-    "dashboard": "Dashboard",
+    "history": "Tutti gli allenamenti",
+    "dashboard": "Panoramica",
     "reports": "Report",
     "friends": "Amici",
     "weight": "Peso",
@@ -154,7 +154,7 @@
     },
     "account": {
       "title": "Account",
-      "description": "I tuoi dati di accesso.",
+      "description": "I tuoi dati di accesso, numero di telefono e dispositivi.",
       "email": "Indirizzo email",
       "password": "Password",
       "changeEmail": "Cambia email",
@@ -418,7 +418,7 @@
       "empty": "Ancora nessun allenamento in questo periodo."
     },
     "history": {
-      "title": "Cronologia",
+      "title": "Tutti gli allenamenti",
       "subtitle": "Tutti gli allenamenti registrati, dal più recente.",
       "filters": "Filtri",
       "allSports": "Tutti gli sport",

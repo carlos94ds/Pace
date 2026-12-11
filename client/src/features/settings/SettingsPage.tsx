@@ -23,9 +23,9 @@ import {
 
 const SECTIONS = [
   'account',
-  'sports',
   'privacy',
   'notifications',
+  'sports',
   'appearance',
   'language',
   'about',
@@ -58,14 +58,14 @@ export function SettingsPage() {
         <div id="account">
           <AccountSection />
         </div>
-        <div id="sports">
-          <CustomSportsSection />
-        </div>
         <div id="privacy">
           <PrivacySection />
         </div>
         <div id="notifications">
           <NotificationsSection />
+        </div>
+        <div id="sports">
+          <CustomSportsSection />
         </div>
         <div id="appearance">
           <AppearanceSection />
