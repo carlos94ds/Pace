@@ -55,6 +55,11 @@ test('dashboard, goals and weekly report', async ({ page }, testInfo) => {
   await expect(kpi('Trainings')).toContainText('1');
   await expect(kpi('Punctuality')).toContainText('100%');
   await expect(kpi('Current streak')).toContainText('Set a training-day goal');
+  // The streaks on the home page count the training straight away.
+  const streaks = page.getByRole('region', { name: 'Your streaks' });
+  await expect(streaks.getByText('Days in a row').locator('..')).toContainText('1 day');
+  await expect(streaks.getByText('On time in a row').locator('..')).toContainText('1 training');
+  await expect(streaks.getByText('Hours in this streak').locator('..')).toContainText('1.5');
 
   // A goal of one training day per week is reached right away and starts a streak.
   await page.getByRole('button', { name: 'Add goal' }).click();
@@ -124,10 +129,11 @@ test('dashboard, goals and weekly report', async ({ page }, testInfo) => {
   await expect(
     page.getByText('You trained 1.5 hours, 25% less than last week (2 h).'),
   ).toBeVisible();
-  await expect(page.getByText('Punctuality improved from 50% to 100%.')).toBeVisible();
+  // The analysis says it, and the advice under the report repeats it as a strong point.
+  await expect(page.getByText('Punctuality improved from 50% to 100%.').first()).toBeVisible();
   await expect(page.getByRole('cell', { name: '1.5' })).toBeVisible();
-  await expect(page.getByText('You reached all your goals (1).')).toBeVisible();
-  await expect(page.getByText('Train at least 1 day per week')).toBeVisible();
+  await expect(page.getByText('You reached all your goals (1).').first()).toBeVisible();
+  await expect(page.getByText('Train at least 1 day per week').first()).toBeVisible();
   await shot('report');
 
   await page.getByRole('link', { name: 'All reports' }).click();

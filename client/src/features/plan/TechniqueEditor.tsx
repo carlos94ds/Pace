@@ -2,6 +2,7 @@ import { TECHNIQUE_NAME_MAX, type Sport, type Technique, type TechniqueInput } f
 import { ListChecks, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Disclosure } from '../../components/Disclosure';
 import { sportName } from '../profile/sports';
 import { usePlanSports } from './sports';
 
@@ -44,10 +45,13 @@ export function TechniqueEditor({
   value,
   onChange,
   sports,
+  collapsible = false,
 }: {
   value: TechniqueDraft[];
   onChange: (value: TechniqueDraft[]) => void;
   sports: Sport[];
+  /** Each sport's list folds open on a tap (plan page); the setup shows them all open. */
+  collapsible?: boolean;
 }) {
   const { t } = useTranslation();
   const all = usePlanSports().all;
@@ -68,19 +72,21 @@ export function TechniqueEditor({
     <div className="flex flex-col gap-4">
       {shown.map((sport) => {
         const items = value.filter((d) => d.sportId === sport.id);
-        return (
-          <section key={sport.id} className="rounded-xl border border-border p-4">
-            <h3 className="mb-3 flex items-center gap-2 font-medium">
-              <span
-                className="size-2.5 rounded-full"
-                style={{ backgroundColor: sport.color }}
-                aria-hidden="true"
-              />
-              {sportName(t, sport)}
-              <span className="text-xs font-normal text-muted">
-                {t('plan.techniques.count', { count: items.length })}
-              </span>
-            </h3>
+        const heading = (
+          <span className="flex items-center gap-2">
+            <span
+              className="size-2.5 rounded-full"
+              style={{ backgroundColor: sport.color }}
+              aria-hidden="true"
+            />
+            {sportName(t, sport)}
+            <span className="text-xs font-normal text-muted">
+              {t('plan.techniques.count', { count: items.length })}
+            </span>
+          </span>
+        );
+        const list = (
+          <>
             {items.length > 0 && (
               <ul className="mb-3 flex flex-col gap-2">
                 {items.map((item) => (
@@ -110,6 +116,23 @@ export function TechniqueEditor({
                 onChange([...value, { key: `new-${nextKey++}`, sportId: sport.id, name }])
               }
             />
+          </>
+        );
+        if (collapsible)
+          return (
+            <Disclosure
+              key={sport.id}
+              title={heading}
+              defaultOpen={added.includes(sport.id)}
+              className="rounded-xl border border-border"
+            >
+              {list}
+            </Disclosure>
+          );
+        return (
+          <section key={sport.id} className="rounded-xl border border-border p-4">
+            <h3 className="mb-3 font-medium">{heading}</h3>
+            {list}
           </section>
         );
       })}

@@ -117,6 +117,10 @@ test('check-in question when the app opens', async ({ page }) => {
   // The overview counts every technique over all trainings.
   await page.goto('/plan#techniques');
   const overview = page.locator('#techniques');
+  await overview
+    .getByRole('button', { name: /^Striking/ })
+    .first()
+    .click();
   await expect(overview.getByText('No-look body shot').first()).toBeVisible();
   await expect(overview.getByText('2× in total').first()).toBeVisible();
   // Forgot one: tap + in the overview, and it stays after a reload.
@@ -125,6 +129,11 @@ test('check-in question when the app opens', async ({ page }) => {
   await counted;
   await expect(overview.getByText('3× in total').first()).toBeVisible();
   await page.reload();
+  await page
+    .locator('#techniques')
+    .getByRole('button', { name: /^Striking/ })
+    .first()
+    .click();
   await expect(page.locator('#techniques').getByText('3× in total').first()).toBeVisible();
 
   // The calendar tells the same story: the training as a session, the other one missed.

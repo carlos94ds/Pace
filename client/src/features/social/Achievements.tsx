@@ -2,7 +2,7 @@ import type { AchievementCode, EarnedAchievement } from '@pace/shared';
 import { Award, Clock, Flame, Target, type LucideIcon } from 'lucide-react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { Card } from '../../components/Card';
+import { CollapsibleCard } from '../../components/Disclosure';
 import { formatDay } from '../training/format';
 import { useMyAchievements } from './queries';
 import { Reactions } from './Reactions';
@@ -46,12 +46,22 @@ export function achievementTitle(t: TFunction, a: Pick<EarnedAchievement, 'code'
 }
 
 /** The user's own achievements: everything that can be earned, and what has been. */
-export function MyAchievementsCard() {
+export function MyAchievementsCard({ defaultOpen = false }: { defaultOpen?: boolean }) {
   const { t, i18n } = useTranslation();
   const data = useMyAchievements();
+  const earned = data.data?.catalogue.filter((c) => c.earned > 0).length;
 
   return (
-    <Card title={t('achievements.title')} description={t('achievements.description')}>
+    <CollapsibleCard
+      title={t('achievements.title')}
+      description={
+        data.data
+          ? t('achievements.earnedCount', { earned, total: data.data.catalogue.length })
+          : t('achievements.description')
+      }
+      defaultOpen={defaultOpen}
+    >
+      <p className="mb-4 text-sm text-muted">{t('achievements.description')}</p>
       <ul className="grid gap-3 sm:grid-cols-2">
         {data.data?.catalogue.map((c) => {
           const earned = c.earned > 0;
@@ -102,6 +112,6 @@ export function MyAchievementsCard() {
           );
         })}
       </ul>
-    </Card>
+    </CollapsibleCard>
   );
 }

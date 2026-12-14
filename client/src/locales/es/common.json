@@ -98,7 +98,9 @@
       "addNew": "Añadir «{{name}}» como gimnasio nuevo",
       "remove": "Quitar {{name}}",
       "max": "Puedes añadir hasta {{count}} gimnasios."
-    }
+    },
+    "aboutSummary": "Nombre, usuario y bio",
+    "trainingSummary": "Nivel, deportes, gimnasios, objetivos y zona horaria"
   },
   "trainingLevels": {
     "beginner": "Principiante",
@@ -623,6 +625,21 @@
       "streakNeedsGoal": "Fija un objetivo de días de entrenamiento para crear una racha.",
       "streakGoal_one": "Objetivo: {{count}} día por semana",
       "streakGoal_other": "Objetivo: {{count}} días por semana"
+    },
+    "streak": {
+      "title": "Tus rachas",
+      "since": "En marcha desde el {{date}}",
+      "start": "Entrena hoy para empezar una racha.",
+      "days": "Días seguidos",
+      "onTime": "Puntual seguidos",
+      "sessions": "Entrenamientos en esta racha",
+      "hours": "Horas en esta racha",
+      "record": "Récord: {{value}}",
+      "dayCount_one": "{{count}} día",
+      "dayCount_other": "{{count}} días",
+      "sessionCount_one": "{{count}} entrenamiento",
+      "sessionCount_other": "{{count}} entrenamientos",
+      "hint": "Los días de descanso de tu horario no rompen tu racha. Un entrenamiento planificado que te saltas, sí."
     }
   },
   "goals": {
@@ -1083,7 +1100,8 @@
         "title": "Objetivos semanales conseguidos",
         "description": "Conseguiste todos tus objetivos de la semana."
       }
-    }
+    },
+    "earnedCount": "{{earned}} de {{total}} conseguidos"
   },
   "weight": {
     "title": "Peso",

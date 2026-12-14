@@ -2,12 +2,13 @@ import { TRAINING_LEVELS, updateProfileSchema, type Me, type TrainingLevel } fro
 import { useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight, Scale } from 'lucide-react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { PageHeader } from '../../app/PageHeader';
 import { MyAchievementsCard } from '../social/Achievements';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
+import { CollapsibleCard } from '../../components/Disclosure';
 import { SelectField, TextArea, TextField } from '../../components/Field';
 import { api } from '../../lib/api';
 import {
@@ -44,6 +45,7 @@ export function ProfilePage() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [result, setResult] = useState<{ ok: boolean; message: string }>();
   const timezones = useMemo(() => Intl.supportedValuesOf('timeZone'), []);
+  const { hash } = useLocation();
 
   const save = useMeMutation((body: Record<string, unknown>) =>
     api<Me>('/me/profile', { method: 'PATCH', body }),
@@ -81,7 +83,11 @@ export function ProfilePage() {
           <AvatarEditor />
         </Card>
 
-        <Card title={t('profile.about')}>
+        <CollapsibleCard
+          title={t('profile.about')}
+          description={t('profile.aboutSummary')}
+          forceOpen={Boolean(errors.firstName || errors.username || errors.bio)}
+        >
           <div className="grid gap-4 sm:grid-cols-2">
             <TextField
               label={t('fields.firstName')}
@@ -108,9 +114,13 @@ export function ProfilePage() {
               />
             </div>
           </div>
-        </Card>
+        </CollapsibleCard>
 
-        <Card title={t('profile.training')}>
+        <CollapsibleCard
+          title={t('profile.training')}
+          description={t('profile.trainingSummary')}
+          forceOpen={Boolean(errors.heightCm || errors.personalGoals || errors.sportIds)}
+        >
           <div className="grid gap-5">
             <div className="grid gap-4 sm:grid-cols-2">
               <SelectField
@@ -163,7 +173,7 @@ export function ProfilePage() {
               ))}
             </SelectField>
           </div>
-        </Card>
+        </CollapsibleCard>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <Button type="submit" disabled={save.isPending} className="h-10 sm:w-auto">
@@ -186,7 +196,7 @@ export function ProfilePage() {
       </Link>
 
       <div id="achievements" className="mt-6 max-w-3xl scroll-mt-20">
-        <MyAchievementsCard />
+        <MyAchievementsCard defaultOpen={hash === '#achievements'} />
       </div>
     </>
   );

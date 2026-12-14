@@ -26,6 +26,7 @@ import { SportDistribution } from '../training/SportDistribution';
 import { TodayCard } from '../plan/TodayCard';
 import { WeightReminder } from '../weight/WeightReminder';
 import { GoalsCard } from './GoalsCard';
+import { StreakCard } from './StreakCard';
 import { useDashboard, useReports } from './queries';
 
 const PERIODS = ['week', 'month', 'year', 'custom'] as const;
@@ -97,6 +98,7 @@ export function DashboardPage() {
       />
 
       <TodayCard />
+      <StreakCard />
       <WeightReminder />
 
       {latest && !latest.viewedAt && (

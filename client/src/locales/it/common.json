@@ -98,7 +98,9 @@
       "addNew": "Aggiungi \"{{name}}\" come nuova palestra",
       "remove": "Rimuovi {{name}}",
       "max": "Puoi aggiungere fino a {{count}} palestre."
-    }
+    },
+    "aboutSummary": "Nome, nome utente e bio",
+    "trainingSummary": "Livello, sport, palestre, obiettivi e fuso orario"
   },
   "trainingLevels": {
     "beginner": "Principiante",
@@ -623,6 +625,21 @@
       "streakNeedsGoal": "Imposta un obiettivo di giorni di allenamento per costruire una serie.",
       "streakGoal_one": "Obiettivo: {{count}} giorno a settimana",
       "streakGoal_other": "Obiettivo: {{count}} giorni a settimana"
+    },
+    "streak": {
+      "title": "Le tue serie",
+      "since": "In corso dal {{date}}",
+      "start": "Allenati oggi per iniziare una serie.",
+      "days": "Giorni di fila",
+      "onTime": "Puntuale di fila",
+      "sessions": "Allenamenti in questa serie",
+      "hours": "Ore in questa serie",
+      "record": "Record: {{value}}",
+      "dayCount_one": "{{count}} giorno",
+      "dayCount_other": "{{count}} giorni",
+      "sessionCount_one": "{{count}} allenamento",
+      "sessionCount_other": "{{count}} allenamenti",
+      "hint": "I giorni di riposo del tuo programma non interrompono la serie. Un allenamento previsto che salti, sì."
     }
   },
   "goals": {
@@ -1083,7 +1100,8 @@
         "title": "Obiettivi settimanali raggiunti",
         "description": "Hai raggiunto tutti gli obiettivi della settimana."
       }
-    }
+    },
+    "earnedCount": "{{earned}} su {{total}} ottenuti"
   },
   "weight": {
     "title": "Peso",

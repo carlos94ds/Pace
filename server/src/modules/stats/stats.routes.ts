@@ -3,7 +3,9 @@ import {
   daysInRange,
   dashboardQuerySchema,
   startOfWeek,
+  fromUtcDate,
   todayIn,
+  type ActivityStreaks,
   type Dashboard,
 } from '@pace/shared';
 import { Router } from 'express';
@@ -11,8 +13,10 @@ import type { AppContext } from '../../context';
 import { HttpError } from '../../middleware/errors';
 import { currentUserId, requireAuth } from '../../middleware/session';
 import { parseQuery } from '../../middleware/validate';
+import { toApi } from '../../lib/enums';
 import { loadDaysPerWeek, loadGoals, loadSessions, loadTimezone, mergeSports } from './load';
 import {
+  activityStreaks,
   bucketFor,
   consistency,
   evaluateGoals,
@@ -70,6 +74,29 @@ export function statsRouter(ctx: AppContext): Router {
       },
     };
     res.json(dashboard);
+  });
+
+  router.get('/stats/streaks', async (req, res) => {
+    const userId = currentUserId(req);
+    const timezone = await loadTimezone(prisma, userId);
+    const [sessions, slots] = await Promise.all([
+      prisma.trainingSession.findMany({
+        where: { userId },
+        select: { date: true, durationMinutes: true, punctuality: true },
+        orderBy: [{ date: 'asc' }, { createdAt: 'asc' }],
+      }),
+      prisma.scheduleSlot.findMany({ where: { userId }, select: { weekday: true } }),
+    ]);
+    const result: ActivityStreaks = activityStreaks(
+      sessions.map((s) => ({
+        date: fromUtcDate(s.date),
+        durationMinutes: s.durationMinutes,
+        punctuality: toApi(s.punctuality),
+      })),
+      new Set(slots.map((s) => s.weekday)),
+      todayIn(timezone),
+    );
+    res.json(result);
   });
 
   return router;

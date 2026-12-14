@@ -98,7 +98,9 @@
       "addNew": "Add \"{{name}}\" as a new gym",
       "remove": "Remove {{name}}",
       "max": "You can add up to {{count}} gyms."
-    }
+    },
+    "aboutSummary": "Name, username and bio",
+    "trainingSummary": "Level, sports, gyms, goals and time zone"
   },
   "trainingLevels": {
     "beginner": "Beginner",
@@ -623,6 +625,21 @@
       "streakNeedsGoal": "Set a training-day goal to build a streak.",
       "streakGoal_one": "Goal: {{count}} day per week",
       "streakGoal_other": "Goal: {{count}} days per week"
+    },
+    "streak": {
+      "title": "Your streaks",
+      "since": "Going since {{date}}",
+      "start": "Train today to start a streak.",
+      "days": "Days in a row",
+      "onTime": "On time in a row",
+      "sessions": "Trainings in this streak",
+      "hours": "Hours in this streak",
+      "record": "Record: {{value}}",
+      "dayCount_one": "{{count}} day",
+      "dayCount_other": "{{count}} days",
+      "sessionCount_one": "{{count}} training",
+      "sessionCount_other": "{{count}} trainings",
+      "hint": "Rest days in your schedule don't break your streak. A planned training you skip does."
     }
   },
   "goals": {
@@ -1083,7 +1100,8 @@
         "title": "Weekly goals reached",
         "description": "Reached all your weekly goals."
       }
-    }
+    },
+    "earnedCount": "{{earned}} of {{total}} earned"
   },
   "weight": {
     "title": "Weight",

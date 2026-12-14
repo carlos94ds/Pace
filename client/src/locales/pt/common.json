@@ -98,7 +98,9 @@
       "addNew": "Adicionar \"{{name}}\" como novo ginásio",
       "remove": "Remover {{name}}",
       "max": "Podes adicionar até {{count}} ginásios."
-    }
+    },
+    "aboutSummary": "Nome, utilizador e bio",
+    "trainingSummary": "Nível, desportos, ginásios, objetivos e fuso horário"
   },
   "trainingLevels": {
     "beginner": "Iniciante",
@@ -623,6 +625,21 @@
       "streakNeedsGoal": "Define um objetivo de dias de treino para criar uma sequência.",
       "streakGoal_one": "Objetivo: {{count}} dia por semana",
       "streakGoal_other": "Objetivo: {{count}} dias por semana"
+    },
+    "streak": {
+      "title": "As tuas sequências",
+      "since": "Em curso desde {{date}}",
+      "start": "Treina hoje para começar uma sequência.",
+      "days": "Dias seguidos",
+      "onTime": "Pontual seguidos",
+      "sessions": "Treinos nesta sequência",
+      "hours": "Horas nesta sequência",
+      "record": "Recorde: {{value}}",
+      "dayCount_one": "{{count}} dia",
+      "dayCount_other": "{{count}} dias",
+      "sessionCount_one": "{{count}} treino",
+      "sessionCount_other": "{{count}} treinos",
+      "hint": "Os dias de descanso do teu horário não quebram a sequência. Um treino planeado que saltas, sim."
     }
   },
   "goals": {
@@ -1083,7 +1100,8 @@
         "title": "Objetivos semanais atingidos",
         "description": "Atingiste todos os objetivos da semana."
       }
-    }
+    },
+    "earnedCount": "{{earned}} de {{total}} conquistados"
   },
   "weight": {
     "title": "Peso",

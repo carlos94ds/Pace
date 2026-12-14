@@ -63,6 +63,18 @@ test('guided setup and plan page', async ({ page }, testInfo) => {
   // The plan page shows everything from the setup.
   await page.goto('/plan');
   await expect(page.getByRole('heading', { name: 'My plan', level: 1 })).toBeVisible();
+  // Every day and every list starts folded in; a tap opens it.
+  const day = page
+    .locator('#schedule')
+    .getByRole('button', { name: new RegExp(`^${weekdayName(new Date())}`, 'i') });
+  await expect(day).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByRole('button', { name: 'Another training on this day' })).toBeHidden();
+  await day.click();
+  await expect(day).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('button', { name: 'Another training on this day' })).toBeVisible();
+  const lists = page.locator('#techniques').getByRole('button', { name: /^Kickboxing/ });
+  await expect(lists).toHaveCount(2);
+  await lists.last().click();
   await expect(
     page.locator('#techniques').getByLabel('Technique', { exact: true }).first(),
   ).toHaveValue('Spinning kick to the body');

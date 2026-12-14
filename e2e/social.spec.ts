@@ -99,7 +99,7 @@ test('friends, feed and reactions', async ({ browser }, testInfo) => {
 
   // Ben sees both trainings and the achievement in his feed, but not the private reflection.
   await ben.page.goto('/friends');
-  await expect(ben.page.getByText('Ana').first()).toBeVisible();
+  await expect(ben.page.getByRole('main').getByText('Ana').first()).toBeVisible();
   await expect(ben.page.getByText('“Shared: great rounds”')).toBeVisible();
   await expect(ben.page.getByText('First training', { exact: true })).toBeVisible();
   await expect(ben.page.getByText('argued with my coach')).toHaveCount(0);

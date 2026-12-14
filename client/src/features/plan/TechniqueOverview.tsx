@@ -2,6 +2,7 @@ import { todayIn, type Sport, type Technique } from '@pace/shared';
 import { Minus, Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Disclosure } from '../../components/Disclosure';
 import { apiFieldErrors, formMessage } from '../../lib/forms';
 import { useCurrentUser } from '../auth/session';
 import { sportName } from '../profile/sports';
@@ -46,7 +47,7 @@ export function TechniqueOverview({ techniques }: { techniques: Technique[] }) {
     .filter((g) => g.items.length > 0);
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3">
       <label className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
         <span className="font-medium">{t('plan.techniques.countFor')}</span>
         <input
@@ -64,24 +65,27 @@ export function TechniqueOverview({ techniques }: { techniques: Technique[] }) {
         const max = Math.max(1, ...items.map((x) => x.total));
         const sum = items.reduce((n, x) => n + x.total, 0);
         return (
-          <section key={sport.id} className="flex flex-col gap-3">
-            <h3 className="flex items-center gap-2 text-sm font-medium">
-              <span
-                className="size-2.5 rounded-full"
-                style={{ backgroundColor: sport.color }}
-                aria-hidden="true"
-              />
-              {sportName(t, sport)}
-              <span className="text-xs font-normal text-muted">
-                {t('plan.techniques.sportTotal', { count: sum })}
+          <Disclosure
+            key={sport.id}
+            className="rounded-xl border border-border"
+            title={
+              <span className="flex items-center gap-2">
+                <span
+                  className="size-2.5 rounded-full"
+                  style={{ backgroundColor: sport.color }}
+                  aria-hidden="true"
+                />
+                {sportName(t, sport)}
               </span>
-            </h3>
+            }
+            summary={`${t('plan.techniques.count', { count: items.length })} · ${t('plan.techniques.sportTotal', { count: sum })}`}
+          >
             <ul className="flex flex-col gap-3">
               {items.map((x) => (
                 <CounterRow key={x.id} technique={x} sport={sport} max={max} date={date} />
               ))}
             </ul>
-          </section>
+          </Disclosure>
         );
       })}
       <p className="text-xs text-muted">{t('plan.techniques.overviewReports')}</p>

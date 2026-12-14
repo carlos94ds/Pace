@@ -60,3 +60,22 @@ export interface Dashboard {
   /** This week's progress towards the active goals, whatever period is selected. */
   goals: { weekStart: string; results: GoalResult[] };
 }
+
+/**
+ * Streaks shown on the home page. A day streak counts days with a training in a row; a day
+ * without training only breaks it when a training was planned that day (or when there is no
+ * schedule at all). Today never breaks it: there is still time to train.
+ */
+export interface ActivityStreaks {
+  days: {
+    current: number;
+    longest: number;
+    /** Trainings and minutes since the current day streak began. */
+    sessions: number;
+    minutes: number;
+    /** First day of the current streak; null without one. */
+    since: string | null;
+  };
+  /** Trainings in a row where the user was on time. */
+  onTime: { current: number; longest: number };
+}

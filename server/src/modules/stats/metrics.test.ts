@@ -1,6 +1,7 @@
 import type { Sport } from '@pace/shared';
 import { describe, expect, it } from 'vitest';
 import {
+  activityStreaks,
   bucketFor,
   consistency,
   evaluateGoals,
@@ -266,5 +267,84 @@ describe('series', () => {
     const months = series([s('2026-03-15')], '2026-01-01', '2026-12-31', 'month');
     expect(months.map((p) => p.start)).toHaveLength(12);
     expect(months[2]).toMatchObject({ start: '2026-03-01', sessions: 1 });
+  });
+});
+
+describe('activity streaks (home page)', () => {
+  const day = (
+    date: string,
+    punctuality: 'on_time' | 'late' = 'on_time',
+    durationMinutes = 60,
+  ) => ({
+    date,
+    punctuality,
+    durationMinutes,
+  });
+  // 2026-12-07 is a Monday.
+  const none = new Set<number>();
+
+  it('counts training days in a row, and today does not break it yet', () => {
+    const result = activityStreaks(
+      [day('2026-12-07'), day('2026-12-08'), day('2026-12-08', 'on_time', 30), day('2026-12-09')],
+      none,
+      '2026-12-10',
+    );
+    expect(result.days).toEqual({
+      current: 3,
+      longest: 3,
+      sessions: 4,
+      minutes: 210,
+      since: '2026-12-07',
+    });
+  });
+
+  it('breaks on a day without training when there is no schedule', () => {
+    const result = activityStreaks(
+      [day('2026-12-01'), day('2026-12-02'), day('2026-12-03'), day('2026-12-05')],
+      none,
+      '2026-12-05',
+    );
+    expect(result.days).toMatchObject({ current: 1, longest: 3, since: '2026-12-05' });
+  });
+
+  it('keeps going over rest days in the schedule, but not over a missed planned day', () => {
+    // Planned Monday, Wednesday, Friday; trained on all three, Tuesday and Thursday are rest.
+    const planned = new Set([1, 3, 5]);
+    const week = [day('2026-12-07'), day('2026-12-09'), day('2026-12-11')];
+    expect(activityStreaks(week, planned, '2026-12-13').days).toMatchObject({
+      current: 3,
+      sessions: 3,
+      since: '2026-12-07',
+    });
+    // Monday 14th is planned and missed: from Tuesday the streak is gone.
+    expect(activityStreaks(week, planned, '2026-12-15').days).toMatchObject({
+      current: 0,
+      longest: 3,
+      sessions: 0,
+      minutes: 0,
+      since: null,
+    });
+  });
+
+  it('counts trainings on time in a row', () => {
+    const result = activityStreaks(
+      [
+        day('2026-12-01'),
+        day('2026-12-02'),
+        day('2026-12-03', 'late'),
+        day('2026-12-04'),
+        day('2026-12-05'),
+      ],
+      none,
+      '2026-12-05',
+    );
+    expect(result.onTime).toEqual({ current: 2, longest: 2 });
+  });
+
+  it('is zero without trainings', () => {
+    expect(activityStreaks([], none, '2026-12-05')).toEqual({
+      days: { current: 0, longest: 0, sessions: 0, minutes: 0, since: null },
+      onTime: { current: 0, longest: 0 },
+    });
   });
 });

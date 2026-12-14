@@ -1,7 +1,10 @@
 import { addDays, toMinutes, WEEKDAYS, type ScheduleInput, type ScheduleSlot } from '@pace/shared';
 import { Moon, Plus, Trash2 } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Disclosure } from '../../components/Disclosure';
 import { useTranslation } from 'react-i18next';
 import { formatDay } from '../training/format';
+import { sportName } from '../profile/sports';
 import { SportOptions, type PlanSports } from './sports';
 
 /** A slot being edited; `key` keeps React rows stable before the slot has an id. */
@@ -62,13 +65,21 @@ interface ScheduleEditorProps {
   /** Sports to choose from; the user's own sports first. */
   sports: PlanSports;
   showErrors?: boolean;
+  /** Each day folds open on a tap (plan page); the setup shows every day open. */
+  collapsible?: boolean;
 }
 
 /**
  * The user's training week: per day either a rest day or one or more trainings, each with a
  * sport and a start and end time.
  */
-export function ScheduleEditor({ value, onChange, sports, showErrors }: ScheduleEditorProps) {
+export function ScheduleEditor({
+  value,
+  onChange,
+  sports,
+  showErrors,
+  collapsible = false,
+}: ScheduleEditorProps) {
   const { t, i18n } = useTranslation();
   const errors = showErrors ? scheduleErrors(value) : {};
 
@@ -98,6 +109,33 @@ export function ScheduleEditor({ value, onChange, sports, showErrors }: Schedule
     onChange(value.map((d) => (d.key === key ? { ...d, ...patch } : d)));
   const remove = (key: string) => onChange(value.filter((d) => d.key !== key));
   const setRest = (weekday: number) => onChange(value.filter((d) => d.weekday !== weekday));
+  const sportOf = (id: string) => sports.all.find((s) => s.id === id);
+  const daySummary = (day: SlotDraft[], rest: boolean): ReactNode =>
+    rest ? (
+      <span className="inline-flex items-center gap-1.5">
+        <Moon className="size-3.5" aria-hidden="true" />
+        {t('plan.schedule.restDay')}
+      </span>
+    ) : (
+      <span className="flex flex-wrap gap-x-3 gap-y-0.5">
+        {day.map((slot) => {
+          const sport = sportOf(slot.sportId);
+          return (
+            <span key={slot.key} className="inline-flex items-center gap-1.5">
+              <span
+                className="size-2 rounded-full"
+                style={{ backgroundColor: sport?.color }}
+                aria-hidden="true"
+              />
+              <span className="tabular">
+                {slot.start}–{slot.end}
+              </span>
+              {sport && sportName(t, sport)}
+            </span>
+          );
+        })}
+      </span>
+    );
 
   return (
     <ul className="flex flex-col divide-y divide-border rounded-xl border border-border">
@@ -107,10 +145,10 @@ export function ScheduleEditor({ value, onChange, sports, showErrors }: Schedule
           .sort((a, b) => a.start.localeCompare(b.start));
         const rest = day.length === 0;
         const name = weekdayName(weekday, i18n.language);
-        return (
-          <li key={weekday} className="flex flex-col gap-3 px-4 py-3">
+        const content = (
+          <>
             <div className="flex items-center justify-between gap-3">
-              <span className="font-medium capitalize">{name}</span>
+              {!collapsible && <span className="font-medium capitalize">{name}</span>}
               <div
                 className="inline-flex rounded-lg bg-surface-2 p-0.5 text-xs font-medium"
                 role="group"
@@ -206,6 +244,25 @@ export function ScheduleEditor({ value, onChange, sports, showErrors }: Schedule
                 </button>
               </>
             )}
+          </>
+        );
+        if (!collapsible)
+          return (
+            <li key={weekday} className="flex flex-col gap-3 px-4 py-3">
+              {content}
+            </li>
+          );
+        return (
+          <li key={weekday}>
+            <Disclosure
+              title={<span className="capitalize">{name}</span>}
+              summary={daySummary(day, rest)}
+              forceOpen={day.some((d) => errors[d.key])}
+              headerClassName="rounded-none px-4 py-3"
+              bodyClassName="flex flex-col gap-3 px-4 pb-4"
+            >
+              {content}
+            </Disclosure>
           </li>
         );
       })}

@@ -98,7 +98,9 @@
       "addNew": "\"{{name}}\" toevoegen als nieuwe gym",
       "remove": "{{name}} verwijderen",
       "max": "Je kunt maximaal {{count}} gyms toevoegen."
-    }
+    },
+    "aboutSummary": "Naam, gebruikersnaam en bio",
+    "trainingSummary": "Niveau, sporten, gyms, doelen en tijdzone"
   },
   "trainingLevels": {
     "beginner": "Beginner",
@@ -623,6 +625,21 @@
       "streakNeedsGoal": "Stel een doel voor trainingsdagen in om een streak op te bouwen.",
       "streakGoal_one": "Doel: {{count}} dag per week",
       "streakGoal_other": "Doel: {{count}} dagen per week"
+    },
+    "streak": {
+      "title": "Je streaks",
+      "since": "Bezig sinds {{date}}",
+      "start": "Train vandaag om een streak te beginnen.",
+      "days": "Dagen op rij",
+      "onTime": "Op tijd op rij",
+      "sessions": "Trainingen in deze streak",
+      "hours": "Uren in deze streak",
+      "record": "Record: {{value}}",
+      "dayCount_one": "{{count}} dag",
+      "dayCount_other": "{{count}} dagen",
+      "sessionCount_one": "{{count}} training",
+      "sessionCount_other": "{{count}} trainingen",
+      "hint": "Rustdagen uit je rooster breken je streak niet. Een geplande training die je overslaat wel."
     }
   },
   "goals": {
@@ -1083,7 +1100,8 @@
         "title": "Weekdoelen gehaald",
         "description": "Al je weekdoelen gehaald."
       }
-    }
+    },
+    "earnedCount": "{{earned}} van {{total}} behaald"
   },
   "weight": {
     "title": "Gewicht",

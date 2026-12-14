@@ -98,7 +98,9 @@
       "addNew": "Ajouter « {{name}} » comme nouvelle salle",
       "remove": "Retirer {{name}}",
       "max": "Tu peux ajouter jusqu'à {{count}} salles."
-    }
+    },
+    "aboutSummary": "Prénom, nom d'utilisateur et bio",
+    "trainingSummary": "Niveau, sports, salles, objectifs et fuseau horaire"
   },
   "trainingLevels": {
     "beginner": "Débutant",
@@ -623,6 +625,21 @@
       "streakNeedsGoal": "Fixe un objectif de jours d'entraînement pour construire une série.",
       "streakGoal_one": "Objectif : {{count}} jour par semaine",
       "streakGoal_other": "Objectif : {{count}} jours par semaine"
+    },
+    "streak": {
+      "title": "Tes séries",
+      "since": "En cours depuis le {{date}}",
+      "start": "Entraîne-toi aujourd'hui pour lancer une série.",
+      "days": "Jours d'affilée",
+      "onTime": "À l'heure d'affilée",
+      "sessions": "Entraînements dans cette série",
+      "hours": "Heures dans cette série",
+      "record": "Record : {{value}}",
+      "dayCount_one": "{{count}} jour",
+      "dayCount_other": "{{count}} jours",
+      "sessionCount_one": "{{count}} entraînement",
+      "sessionCount_other": "{{count}} entraînements",
+      "hint": "Les jours de repos de ton planning ne cassent pas ta série. Un entraînement prévu que tu sautes, si."
     }
   },
   "goals": {
@@ -1083,7 +1100,8 @@
         "title": "Objectifs de la semaine atteints",
         "description": "Tous tes objectifs hebdomadaires atteints."
       }
-    }
+    },
+    "earnedCount": "{{earned}} sur {{total}} obtenus"
   },
   "weight": {
     "title": "Poids",

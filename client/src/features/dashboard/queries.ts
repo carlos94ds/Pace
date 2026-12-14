@@ -1,4 +1,5 @@
 import type {
+  ActivityStreaks,
   Dashboard,
   Goal,
   GoalInput,
@@ -17,6 +18,13 @@ export const useDashboard = (from: string, to: string) =>
     queryKey: ['training', 'dashboard', from, to],
     queryFn: () => api<Dashboard>(`/stats/dashboard?from=${from}&to=${to}`),
     placeholderData: (previous) => previous,
+  });
+
+// Also under 'training': a new or changed session updates the streaks.
+export const useStreaks = () =>
+  useQuery({
+    queryKey: ['training', 'streaks'],
+    queryFn: () => api<ActivityStreaks>('/stats/streaks'),
   });
 
 export const useGoals = () =>

@@ -15,6 +15,7 @@ import {
   type IsoDate,
   type PeriodTotals,
   type Sport,
+  type ActivityStreaks,
   type Streaks,
 } from '@pace/shared';
 
@@ -249,4 +250,54 @@ export function series(sessions: SessionFact[], from: IsoDate, to: IsoDate, buck
     point.sessions++;
   }
   return [...points.values()];
+}
+
+/** Monday = 1 … Sunday = 7, like the schedule's weekdays. */
+const weekdayOf = (date: IsoDate) => ((new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7) + 1;
+
+/**
+ * Day and on-time streaks for the home page. `sessions` are in order (date, then time of
+ * saving). `plannedWeekdays` are the weekdays with a training in the schedule: a day without
+ * training only breaks a streak when it was planned. Without a schedule, every day counts.
+ */
+export function activityStreaks(
+  sessions: Pick<SessionFact, 'date' | 'durationMinutes' | 'punctuality'>[],
+  plannedWeekdays: Set<number>,
+  today: IsoDate,
+): ActivityStreaks {
+  const onTime = { current: 0, longest: 0 };
+  for (const s of sessions) {
+    onTime.current = s.punctuality === 'on_time' ? onTime.current + 1 : 0;
+    onTime.longest = Math.max(onTime.longest, onTime.current);
+  }
+
+  const days = { current: 0, longest: 0, sessions: 0, minutes: 0, since: null as IsoDate | null };
+  const past = sessions.filter((s) => s.date <= today);
+  if (!past.length) return { days, onTime };
+
+  const trained = new Set(past.map((s) => s.date));
+  const breaks = (date: IsoDate) =>
+    !trained.has(date) &&
+    date !== today &&
+    (plannedWeekdays.size === 0 || plannedWeekdays.has(weekdayOf(date)));
+
+  let run = 0;
+  let start: IsoDate | null = null;
+  for (let date = past[0]!.date; date <= today; date = addDays(date, 1)) {
+    if (trained.has(date)) {
+      if (run === 0) start = date;
+      days.longest = Math.max(days.longest, ++run);
+    } else if (breaks(date)) {
+      run = 0;
+      start = null;
+    }
+  }
+  days.current = run;
+  days.since = run ? start : null;
+  if (start && run) {
+    const inStreak = past.filter((s) => s.date >= start);
+    days.sessions = inStreak.length;
+    days.minutes = inStreak.reduce((n, s) => n + s.durationMinutes, 0);
+  }
+  return { days, onTime };
 }

@@ -1,4 +1,11 @@
-import { toUtcDate, type Dashboard, type Goal } from '@pace/shared';
+import {
+  addDays,
+  todayIn,
+  toUtcDate,
+  type ActivityStreaks,
+  type Dashboard,
+  type Goal,
+} from '@pace/shared';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { prisma } from '../../lib/prisma';
@@ -207,5 +214,46 @@ describe('reports', () => {
     await other.get('/api/v1/reports/2026-10-26').expect(404);
     await agent.get('/api/v1/reports/not-a-date').expect(404);
     await agent.get('/api/v1/reports/2026-10-19').expect(404);
+  });
+});
+
+describe('streaks endpoint', () => {
+  it('counts days in a row up to today, on-time trainings, and is private', async () => {
+    const { agent, me } = await registeredAgent(app);
+    const empty = (await agent.get('/api/v1/stats/streaks').expect(200)).body as ActivityStreaks;
+    expect(empty.days.current).toBe(0);
+
+    const today = todayIn('Europe/Amsterdam');
+    await prisma.userProfile.update({
+      where: { userId: me.id },
+      data: { timezone: 'Europe/Amsterdam' },
+    });
+    const add = (date: string, late = false) =>
+      prisma.trainingSession.create({
+        data: {
+          userId: me.id,
+          sportId: sport.mma!,
+          date: toUtcDate(date),
+          durationMinutes: 45,
+          punctuality: late ? 'LATE' : 'ON_TIME',
+          rating: 3,
+        },
+      });
+    await add(addDays(today, -3), true);
+    await add(addDays(today, -2));
+    await add(addDays(today, -1));
+    await add(today);
+
+    const s = (await agent.get('/api/v1/stats/streaks').expect(200)).body as ActivityStreaks;
+    expect(s.days).toEqual({
+      current: 4,
+      longest: 4,
+      sessions: 4,
+      minutes: 180,
+      since: addDays(today, -3),
+    });
+    expect(s.onTime).toEqual({ current: 3, longest: 3 });
+
+    await request(app).get('/api/v1/stats/streaks').expect(401);
   });
 });

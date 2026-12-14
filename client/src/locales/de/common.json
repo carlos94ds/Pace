@@ -98,7 +98,9 @@
       "addNew": "„{{name}}“ als neues Gym hinzufügen",
       "remove": "{{name}} entfernen",
       "max": "Du kannst bis zu {{count}} Gyms hinzufügen."
-    }
+    },
+    "aboutSummary": "Name, Benutzername und Bio",
+    "trainingSummary": "Niveau, Sportarten, Gyms, Ziele und Zeitzone"
   },
   "trainingLevels": {
     "beginner": "Anfänger",
@@ -623,6 +625,21 @@
       "streakNeedsGoal": "Lege ein Ziel für Trainingstage fest, um eine Serie aufzubauen.",
       "streakGoal_one": "Ziel: {{count}} Tag pro Woche",
       "streakGoal_other": "Ziel: {{count}} Tage pro Woche"
+    },
+    "streak": {
+      "title": "Deine Serien",
+      "since": "Läuft seit {{date}}",
+      "start": "Trainiere heute, um eine Serie zu starten.",
+      "days": "Tage in Folge",
+      "onTime": "Pünktlich in Folge",
+      "sessions": "Trainings in dieser Serie",
+      "hours": "Stunden in dieser Serie",
+      "record": "Rekord: {{value}}",
+      "dayCount_one": "{{count}} Tag",
+      "dayCount_other": "{{count}} Tage",
+      "sessionCount_one": "{{count}} Training",
+      "sessionCount_other": "{{count}} Trainings",
+      "hint": "Ruhetage aus deinem Plan unterbrechen deine Serie nicht. Ein geplantes Training, das du auslässt, schon."
     }
   },
   "goals": {
@@ -1083,7 +1100,8 @@
         "title": "Wochenziele erreicht",
         "description": "Alle Wochenziele erreicht."
       }
-    }
+    },
+    "earnedCount": "{{earned}} von {{total}} erreicht"
   },
   "weight": {
     "title": "Gewicht",

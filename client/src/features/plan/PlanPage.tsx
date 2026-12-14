@@ -93,6 +93,7 @@ function ScheduleSection() {
           onChange={setDrafts}
           sports={sports}
           showErrors={showErrors}
+          collapsible
         />
         <SaveRow
           busy={save.isPending}
@@ -121,7 +122,12 @@ function TechniquesSection() {
         <TechniqueOverview techniques={plan.data!.techniques} />
       </Card>
       <Card title={t('plan.techniques.manageTitle')} description={t('plan.techniques.hint')}>
-        <TechniqueEditor value={drafts} onChange={setDrafts} sports={me.profile.sports} />
+        <TechniqueEditor
+          value={drafts}
+          onChange={setDrafts}
+          sports={me.profile.sports}
+          collapsible
+        />
         <SaveRow
           busy={save.isPending}
           saved={save.isSuccess}

@@ -32,6 +32,15 @@ test('account lifecycle', async ({ page }, testInfo) => {
   await page.getByRole('button', { name: 'Finish later' }).click();
   await expect(page).toHaveURL(/\/$/);
   await page.getByRole('link', { name: 'Profile' }).first().click();
+  // "About you" and "Training" start folded in; the photo is always open.
+  const openSection = async (name: RegExp) => {
+    const header = page.getByRole('button', { name });
+    await expect(header).toHaveAttribute('aria-expanded', 'false');
+    await header.click();
+  };
+  await expect(page.getByLabel('Short bio')).toBeHidden();
+  await openSection(/^About you/);
+  await openSection(/^Training/);
   await page.getByLabel('Short bio').fill('MMA and BJJ.');
   await page.getByRole('button', { name: 'MMA' }).click();
 
@@ -59,6 +68,7 @@ test('account lifecycle', async ({ page }, testInfo) => {
   await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByText('Saved')).toBeVisible();
   await page.reload();
+  await openSection(/^Training/);
   await expect(page.getByText(gyms[0], { exact: true })).toBeVisible();
   await expect(page.getByText(gyms[2], { exact: true })).toBeVisible();
   await expect(page.getByText(gyms[1], { exact: true })).toHaveCount(0);
