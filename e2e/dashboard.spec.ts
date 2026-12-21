@@ -37,13 +37,13 @@ test('dashboard, goals and weekly report', async ({ page }, testInfo) => {
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Training', { exact: true }).fill('BJJ');
   await dialog.getByRole('button', { name: 'Next' }).click();
+  await dialog.getByRole('button', { name: /Okay/ }).click(); // sleep
   await dialog.getByRole('button', { name: 'On time' }).click();
   await dialog.getByRole('button', { name: /Good/ }).first().click();
   await dialog.getByRole('button', { name: 'Next' }).click(); // the reason is optional
   await dialog.getByRole('button', { name: /High/ }).click();
   await dialog.getByRole('button', { name: 'Next' }).click();
-  await dialog.getByRole('button', { name: /Okay/ }).click(); // sleep
-  await dialog.getByRole('button', { name: 'No', exact: true }).click();
+  await dialog.getByRole('button', { name: 'No', exact: true }).click(); // injury
   await dialog.getByRole('button', { name: /Okay/ }).click(); // body
   await dialog.getByRole('button', { name: 'Change: Time' }).click();
   await dialog.getByRole('button', { name: '1:30 h', exact: true }).click();

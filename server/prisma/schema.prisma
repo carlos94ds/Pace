@@ -414,14 +414,17 @@ model SessionTechnique {
 
 /// A planned training the user didn't go to, with the reason.
 model MissedTraining {
-  id        String       @id @default(uuid()) @db.Char(36)
-  userId    String       @db.Char(36)
-  slotId    String?      @db.Char(36)
-  sportId   String       @db.Char(36)
-  date      DateTime     @db.Date
-  reason    MissedReason
-  note      String?      @db.VarChar(500) // private
-  createdAt DateTime     @default(now())
+  id         String       @id @default(uuid()) @db.Char(36)
+  userId     String       @db.Char(36)
+  slotId     String?      @db.Char(36)
+  sportId    String       @db.Char(36)
+  date       DateTime     @db.Date
+  reason     MissedReason
+  note       String?      @db.VarChar(500) // private
+  /// How the body felt at the end of the day, asked when this was the day's last planned training.
+  body       Int?         @db.TinyInt // CHECK 1..5
+  bodyReason String?      @db.VarChar(500) // private
+  createdAt  DateTime     @default(now())
 
   user  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   slot  ScheduleSlot? @relation(fields: [slotId], references: [id], onDelete: SetNull)

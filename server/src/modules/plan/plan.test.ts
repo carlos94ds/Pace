@@ -127,11 +127,21 @@ describe('training plan', () => {
       expect.objectContaining({ name: 'Spinning kick to the body', reps: 12, target: 10 }),
     ]);
 
-    // No: the evening training was missed, with a reason.
+    // No: the evening training was missed, with a reason. It was the day's last training, so
+    // how the body feels is asked there and lands on the morning's session too.
     await agent
       .post('/api/v1/plan/missed')
-      .send({ date: yesterday, slotId: due[1]!.slotId, reason: 'overslept', note: null })
+      .send({
+        date: yesterday,
+        slotId: due[1]!.slotId,
+        reason: 'overslept',
+        note: null,
+        body: 2,
+        bodyReason: 'Sore shins',
+      })
       .expect(204);
+    const withBody = (await agent.get(`/api/v1/sessions/${session.id}`)).body as TrainingSession;
+    expect(withBody).toMatchObject({ body: 2, bodyReason: 'Sore shins' });
 
     today = (await agent.get('/api/v1/plan/today').expect(200)).body as Today;
     expect(today.due.filter((d) => d.date === yesterday)).toEqual([]);

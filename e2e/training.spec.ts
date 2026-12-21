@@ -1,7 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 
-/** Walks through the check-in questions of an extra training, in the order of the day. */
+/**
+ * Walks through the check-in questions of a second training on the same day: sleep and the
+ * body were answered with the first one, so they aren't asked again.
+ */
 async function checkIn(
   page: Page,
   a: {
@@ -14,9 +17,10 @@ async function checkIn(
   },
 ) {
   const dialog = page.getByRole('dialog');
-  await expect(dialog.getByText('Question 1 of 7')).toBeVisible();
+  await expect(dialog.getByText('Question 1 of 5')).toBeVisible();
   await dialog.getByLabel('Training', { exact: true }).fill(a.training);
   await dialog.getByRole('button', { name: 'Next' }).click();
+  await expect(dialog.getByText('Were you on time?')).toBeVisible();
   await dialog.getByRole('button', { name: a.late ? 'Late' : 'On time' }).click();
   if (a.late) {
     await dialog.getByLabel('Why were you late?').fill('Traffic');
@@ -28,7 +32,6 @@ async function checkIn(
   await dialog.getByRole('button', { name: new RegExp(a.energy) }).click();
   await dialog.getByLabel('Why was your energy low?').fill('Short night');
   await dialog.getByRole('button', { name: 'Next' }).click();
-  await dialog.getByRole('button', { name: /Okay/ }).click(); // sleep
   if (a.sameInjury) {
     // The last training had an injury: Grindlog asks if it's still the same one, and then
     // doesn't ask where it hurts or why again.
@@ -43,8 +46,6 @@ async function checkIn(
   } else {
     await dialog.getByRole('button', { name: 'No', exact: true }).click();
   }
-  await expect(dialog.getByText('How does your body feel?')).toBeVisible();
-  await dialog.getByRole('button', { name: /Okay/ }).click();
   await expect(dialog.getByRole('heading', { name: 'Check your answers' })).toBeVisible();
 }
 
@@ -91,16 +92,17 @@ test('training calendar', async ({ page }, testInfo) => {
   await expect(dialog.getByText('Type at least 2 letters.')).toBeVisible();
   await dialog.getByLabel('Training', { exact: true }).fill('MMA');
   await dialog.getByRole('button', { name: 'Next' }).click();
+  // The day's first training starts with sleep, with a reason when it's bad.
+  await expect(dialog.getByText('How did you sleep?')).toBeVisible();
+  await dialog.getByRole('button', { name: /Very bad/ }).click();
+  await dialog.getByLabel('Why did you sleep badly?').fill('Noisy street');
+  await dialog.getByRole('button', { name: 'Next' }).click();
   await dialog.getByRole('button', { name: 'On time' }).click();
   await dialog.getByRole('button', { name: /Good/ }).first().click();
   await dialog.getByLabel('What made it go well?').fill('Great sparring partner');
   await dialog.getByRole('button', { name: 'Next' }).click();
   await dialog.getByRole('button', { name: /High/ }).first().click();
   await dialog.getByRole('button', { name: 'Next' }).click(); // the reason is optional
-  await expect(dialog.getByText('How did you sleep?')).toBeVisible();
-  await dialog.getByRole('button', { name: /Very bad/ }).click();
-  await dialog.getByLabel('Why did you sleep badly?').fill('Noisy street');
-  await dialog.getByRole('button', { name: 'Next' }).click();
   await dialog.getByRole('button', { name: 'Yes', exact: true }).click();
   // With an injury Grindlog asks whether the user could keep training.
   await dialog.getByLabel(/Where does it hurt/).fill('Left knee');
@@ -109,7 +111,7 @@ test('training calendar', async ({ page }, testInfo) => {
   await expect(dialog.getByText('Choose whether you could keep training.')).toBeVisible();
   await dialog.getByRole('button', { name: 'No, I had to stop' }).click();
   await dialog.getByRole('button', { name: 'Next' }).click();
-  // Last: how the body feels, with a reason when it's bad.
+  // Nothing else is planned today, so last: how the body feels.
   await dialog.getByRole('button', { name: /Not good/ }).click();
   await dialog.getByLabel('What do you feel in your body?').fill('Sore knee');
   await dialog.getByRole('button', { name: 'Next' }).click();

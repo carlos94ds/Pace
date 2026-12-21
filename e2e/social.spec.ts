@@ -79,12 +79,14 @@ test('friends, feed and reactions', async ({ browser }, testInfo) => {
     const dialog = ana.page.getByRole('dialog');
     await dialog.getByLabel('Training', { exact: true }).fill('Boxing');
     await dialog.getByRole('button', { name: 'Next' }).click();
+    // Without a schedule sleep and the body are asked once a day: the second training skips them.
+    if (share) await dialog.getByRole('button', { name: /Okay/ }).click(); // sleep
+    await expect(dialog.getByText('Were you on time?')).toBeVisible();
     await dialog.getByRole('button', { name: 'On time' }).click();
     await dialog.getByRole('button', { name: /Okay/ }).click();
     await dialog.getByRole('button', { name: /Normal/ }).click();
-    await dialog.getByRole('button', { name: /Okay/ }).click(); // sleep
-    await dialog.getByRole('button', { name: 'No', exact: true }).click();
-    await dialog.getByRole('button', { name: /Okay/ }).click(); // body
+    await dialog.getByRole('button', { name: 'No', exact: true }).click(); // injury
+    if (share) await dialog.getByRole('button', { name: /Okay/ }).click(); // body
     // The duration isn't asked; it is changed in the summary.
     await dialog.getByRole('button', { name: 'Change: Time' }).click();
     await dialog.getByLabel('Hours').fill('0');

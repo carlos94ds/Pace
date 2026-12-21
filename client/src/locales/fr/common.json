@@ -1269,6 +1269,7 @@
       "note": "Tu veux ajouter quelque chose ? (facultatif)",
       "noteOther": "Quelle était la raison ? (facultatif)",
       "noteHint": "Toi seul vois ceci. Ça revient dans ton rapport.",
+      "bodyHint": "C'était ton dernier entraînement de la journée : comment se sent ton corps en fin de journée ?",
       "placeholders": {
         "sick": "Ex. grippe, fièvre",
         "overslept": "Ex. couché tard",

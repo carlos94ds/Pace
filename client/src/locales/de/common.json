@@ -1269,6 +1269,7 @@
       "note": "Möchtest du etwas dazu sagen? (optional)",
       "noteOther": "Was war der Grund? (optional)",
       "noteHint": "Nur du siehst das. Es erscheint in deinem Bericht.",
+      "bodyHint": "Das war dein letztes Training heute, also: Wie fühlt sich dein Körper am Ende des Tages an?",
       "placeholders": {
         "sick": "Z. B. Grippe, Fieber",
         "overslept": "Z. B. spät ins Bett gegangen",

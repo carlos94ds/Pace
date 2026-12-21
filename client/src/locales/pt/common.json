@@ -1269,6 +1269,7 @@
       "note": "Queres acrescentar algo? (opcional)",
       "noteOther": "Qual foi o motivo? (opcional)",
       "noteHint": "Só tu vês isto. Aparece no teu relatório.",
+      "bodyHint": "Era o teu último treino de hoje: como se sente o teu corpo no fim do dia?",
       "placeholders": {
         "sick": "Ex. gripe, febre",
         "overslept": "Ex. deitei-me tarde",

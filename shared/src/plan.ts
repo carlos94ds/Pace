@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import type { IsoDate } from './dates';
+import { toUtcDate, type IsoDate } from './dates';
 import type { Sport } from './profile';
-import { isoDateSchema } from './training';
+import { isoDateSchema, REASON_MAX, scoreSchema } from './training';
 import { WEIGHT_MAX, WEIGHT_MIN } from './weights';
 
 /** Monday = 1 … Sunday = 7, like `localNow().weekday`. */
@@ -126,6 +126,9 @@ export const missedInputSchema = z.object({
   slotId: z.uuid(),
   reason: missedReasonSchema,
   note: optionalText(MISSED_NOTE_MAX),
+  /** How the body feels, asked when this was the day's last planned training. */
+  body: scoreSchema.nullable().default(null),
+  bodyReason: optionalText(REASON_MAX),
 });
 export type MissedInput = z.infer<typeof missedInputSchema>;
 
@@ -174,6 +177,24 @@ export interface Plan {
   /** Today and later, soonest first. */
   competitions: Competition[];
   weightCut: WeightCut | null;
+}
+
+/**
+ * Whether a planned training is the last one of its day: no other slot on that weekday starts
+ * later. Sleep is asked at the day's first training, the body after the last one (done or
+ * missed), so a day with three trainings doesn't ask the same thing three times.
+ */
+export function isLastOfDay(
+  schedule: Pick<ScheduleSlot, 'id' | 'weekday' | 'start'>[],
+  planned: { slotId: string; date: IsoDate; start: string },
+): boolean {
+  const weekday = ((toUtcDate(planned.date).getUTCDay() + 6) % 7) + 1;
+  return !schedule.some(
+    (s) =>
+      s.id !== planned.slotId &&
+      s.weekday === weekday &&
+      toMinutes(s.start) > toMinutes(planned.start),
+  );
 }
 
 export type PlannedStatus = 'upcoming' | 'due' | 'done' | 'missed';

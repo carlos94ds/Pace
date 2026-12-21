@@ -501,12 +501,33 @@ export function planRouter(ctx: AppContext): Router {
     });
     if (!slot) throw new HttpError(400, 'validation_error', { slotId: 'not_found' });
     const date = toUtcDate(input.date);
-    const data = { reason: toDb<'SICK'>(input.reason), note: input.note, sportId: slot.sportId };
+    const data = {
+      reason: toDb<'SICK'>(input.reason),
+      note: input.note,
+      sportId: slot.sportId,
+      body: input.body,
+      bodyReason: input.body === null ? null : input.bodyReason,
+    };
     await prisma.missedTraining.upsert({
       where: { userId_date_slotId: { userId, date, slotId: input.slotId } },
       update: data,
       create: { ...data, userId, date, slotId: input.slotId },
     });
+    // The body is asked after the day's last training. When that one was missed, the answer also
+    // goes on the day's last session without one, so the dashboard and reports count it.
+    if (input.body !== null) {
+      const last = await prisma.trainingSession.findFirst({
+        where: { userId, date },
+        orderBy: { createdAt: 'desc' },
+        select: { id: true, body: true },
+      });
+      if (last && last.body === null) {
+        await prisma.trainingSession.update({
+          where: { id: last.id },
+          data: { body: input.body, bodyReason: data.bodyReason },
+        });
+      }
+    }
     res.status(204).end();
   });
 

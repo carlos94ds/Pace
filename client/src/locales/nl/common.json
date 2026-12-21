@@ -1269,6 +1269,7 @@
       "note": "Wil je er iets over kwijt? (mag je overslaan)",
       "noteOther": "Wat was de reden? (mag je overslaan)",
       "noteHint": "Alleen jij ziet dit. Het komt terug in je rapport.",
+      "bodyHint": "Dit was je laatste training van vandaag, dus: hoe voelt je lichaam zich aan het eind van de dag?",
       "placeholders": {
         "sick": "Bijv. griep, koorts",
         "overslept": "Bijv. laat naar bed gegaan",

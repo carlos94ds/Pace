@@ -1,6 +1,10 @@
 import {
   MISSED_NOTE_MAX,
   MISSED_REASONS,
+  REASON_MAX,
+  SCORES,
+  asksReason,
+  isLastOfDay,
   type MissedReason,
   type PlannedTraining,
 } from '@pace/shared';
@@ -20,7 +24,7 @@ import { Dialog } from '../../components/Dialog';
 import { TextArea } from '../../components/Field';
 import { formMessage } from '../../lib/forms';
 import { sportName } from '../profile/sports';
-import { useReportMissed } from './queries';
+import { usePlan, useReportMissed } from './queries';
 
 const ICONS: Record<MissedReason, LucideIcon> = {
   sick: Thermometer,
@@ -48,18 +52,92 @@ export function MissedDialog({
   );
 }
 
-/** The reasons, also used inside the check-in when "did you train?" is answered with no. */
+/**
+ * The reasons, also used inside the check-in when "did you train?" is answered with no. When this
+ * was the day's last planned training, how the body feels is asked after the reason: it would
+ * otherwise never be asked that day.
+ */
 export function MissedForm({ planned, onDone }: { planned: PlannedTraining; onDone: () => void }) {
   const { t } = useTranslation();
   const report = useReportMissed();
+  const plan = usePlan();
   const [reason, setReason] = useState<MissedReason | null>(null);
   const [note, setNote] = useState('');
+  const [askingBody, setAskingBody] = useState(false);
+  const [body, setBody] = useState<number | null>(null);
+  const [bodyReason, setBodyReason] = useState('');
+  const last = isLastOfDay(plan.data?.schedule ?? [], planned);
 
   function save() {
     if (!reason) return;
+    if (last && !askingBody) {
+      setAskingBody(true);
+      return;
+    }
     report.mutate(
-      { slotId: planned.slotId, date: planned.date, reason, note: note.trim() || null },
+      {
+        slotId: planned.slotId,
+        date: planned.date,
+        reason,
+        note: note.trim() || null,
+        body: last ? body : null,
+        bodyReason: last && asksReason(body) ? bodyReason.trim() || null : null,
+      },
       { onSuccess: onDone },
+    );
+  }
+
+  if (askingBody) {
+    return (
+      <div className="flex flex-col gap-4">
+        <fieldset>
+          <legend className="mb-1 text-base font-semibold">
+            {t('training.checkin.body.question')}
+          </legend>
+          <p className="mb-3 text-sm text-muted">{t('plan.missed.bodyHint')}</p>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
+            {SCORES.map((score) => {
+              const selected = body === score;
+              return (
+                <button
+                  key={score}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setBody(score)}
+                  className={`flex min-h-14 items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-accent sm:flex-col sm:justify-center sm:gap-1 sm:text-center ${
+                    selected
+                      ? 'border-accent bg-accent-soft text-accent'
+                      : 'border-border bg-surface hover:bg-surface-2'
+                  }`}
+                >
+                  <span className="tabular text-lg font-semibold">{score}</span>
+                  <span>{t(`training.checkin.body.labels.${score}`)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+        {body !== null && asksReason(body) && (
+          <TextArea
+            label={t(`training.checkin.body.reason.${body > 3 ? 'good' : 'bad'}`)}
+            placeholder={t(`training.checkin.body.reason.${body > 3 ? 'good' : 'bad'}Placeholder`)}
+            value={bodyReason}
+            maxLength={REASON_MAX}
+            rows={2}
+            onChange={(e) => setBodyReason(e.target.value)}
+            hint={t('training.checkin.reasonHint')}
+          />
+        )}
+        {report.error && <Alert>{formMessage(t, report.error)}</Alert>}
+        <div className="flex gap-2 border-t border-border pt-4">
+          <Button onClick={save} disabled={body === null || report.isPending}>
+            {t('plan.missed.save')}
+          </Button>
+          <Button variant="ghost" onClick={() => setAskingBody(false)}>
+            {t('training.checkin.back')}
+          </Button>
+        </div>
+      </div>
     );
   }
 
@@ -111,7 +189,7 @@ export function MissedForm({ planned, onDone }: { planned: PlannedTraining; onDo
       {report.error && <Alert>{formMessage(t, report.error)}</Alert>}
       <div className="flex gap-2 border-t border-border pt-4">
         <Button onClick={save} disabled={!reason || report.isPending}>
-          {t('plan.missed.save')}
+          {last ? t('training.checkin.next') : t('plan.missed.save')}
         </Button>
         <Button variant="ghost" onClick={onDone}>
           {t('common.cancel')}

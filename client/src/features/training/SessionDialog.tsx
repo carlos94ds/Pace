@@ -9,6 +9,7 @@ import {
   TRAINING_NAME_MAX,
   TRAINING_NAME_MIN,
   asksReason,
+  isLastOfDay,
   sessionInputSchema,
   todayIn,
   toMinutes,
@@ -55,14 +56,15 @@ import {
 } from './queries';
 
 /**
- * Feedback on a training, one question per screen, in this order: on time (and why late), how
- * it went, energy, sleep, injuries, how the body feels. Every answer that stands out asks why, so the
- * reports can show the reasons. The duration comes from the schedule (or the sport's usual
- * length) and can be changed in the summary.
+ * Feedback on a training, one question per screen, in this order: sleep (only at the day's first
+ * training), on time (and why late), how it went, energy, injuries, how the body feels (only after
+ * the day's last training). Every answer that stands out asks why, so the reports can show the
+ * reasons. The duration comes from the schedule (or the sport's usual length) and can be changed
+ * in the summary.
  */
-const STEPS = ['training', 'punctuality', 'rating', 'energy', 'sleep', 'injury', 'body'] as const;
+const STEPS = ['training', 'sleep', 'punctuality', 'rating', 'energy', 'injury', 'body'] as const;
 /** A planned training already knows the sport and the time. */
-const PLANNED_STEPS = ['punctuality', 'rating', 'energy', 'sleep', 'injury', 'body'] as const;
+const PLANNED_STEPS = ['sleep', 'punctuality', 'rating', 'energy', 'injury', 'body'] as const;
 type Question = (typeof STEPS)[number];
 /**
  * which: "did you train today?" for the day's planned trainings, before the questions;
@@ -196,7 +198,7 @@ function CheckIn({
             all.findIndex((q) => q.slotId === p.slotId && q.date === p.date) === i,
         );
 
-  const [step, setStep] = useState<Step>(
+  const [rawStep, setStep] = useState<Step>(
     session ? 'summary' : plannedProp ? PLANNED_STEPS[0] : open.length ? 'which' : STEPS[0],
   );
   // Set when a single answer is changed from the summary: go straight back afterwards.
@@ -204,7 +206,7 @@ function CheckIn({
   const [saved, setSaved] = useState<{ session: TrainingSession; input: SessionInput } | null>(
     null,
   );
-  const [values, setValues] = useState<Values>(() => ({
+  const [own, setValues] = useState<Values>(() => ({
     date: startDate,
     rating: session?.rating ?? null,
     ratingReason: session?.ratingReason ?? '',
@@ -232,8 +234,23 @@ function CheckIn({
     shareDetails: session?.shareDetails ?? false,
     techniques: Object.fromEntries((session?.techniques ?? []).map((x) => [x.techniqueId, x.reps])),
   }));
+  // Sleep is asked at the day's first training: a later one that day takes that answer and
+  // skips the question. The summary still shows it to change.
+  const sameDay = session
+    ? undefined
+    : recentItems.find((x) => x.date === own.date && x.sleep !== null);
+  const withSleep = (v: Values): Values =>
+    sameDay && v.sleep === null
+      ? { ...v, sleep: sameDay.sleep, sleepReason: sameDay.sleepReason ?? '' }
+      : v;
+  const values = withSleep(own);
+  const askSleep = !sameDay;
+  // An earlier answer can arrive after the dialog opened: then the sleep question is skipped,
+  // unless the user chose to change it from the summary.
+  const step: Step = rawStep === 'sleep' && !askSleep && !fromSummary ? 'punctuality' : rawStep;
   const set = <K extends keyof Values>(key: K, value: Values[K]) => {
-    setValues((v) => ({ ...v, [key]: value }));
+    // A new reason keeps the copied sleep score it belongs to.
+    setValues((v) => ({ ...(key === 'sleepReason' ? withSleep(v) : v), [key]: value }));
     setError(null);
   };
 
@@ -273,7 +290,20 @@ function CheckIn({
       .filter((x) => !listed.some((l) => l.id === x.techniqueId))
       .map((x) => ({ id: x.techniqueId, sportId: x.sportId, name: x.name, before: 0 })),
   ];
-  const steps: readonly Question[] = planned ? PLANNED_STEPS : STEPS;
+  // The body is asked after the day's last training. A planned one is last when nothing else is
+  // planned later that day; an unplanned one when no planned training that day is still open
+  // and the body wasn't answered yet that day.
+  const openThatDay = [...(todayPlan.data?.due ?? []), ...(todayPlan.data?.today ?? [])].some(
+    (p) => p.date === values.date && (p.status === 'due' || p.status === 'upcoming'),
+  );
+  const askBody = session
+    ? session.body !== null
+    : planned
+      ? isLastOfDay(plan.data?.schedule ?? [], planned)
+      : !openThatDay && !recentItems.some((x) => x.date === values.date && x.body !== null);
+  const steps: readonly Question[] = (planned ? PLANNED_STEPS : STEPS).filter(
+    (s) => (s !== 'sleep' || askSleep) && (s !== 'body' || askBody),
+  );
 
   function next(answered: Step = step) {
     const index = steps.indexOf(answered as Question);
@@ -312,7 +342,7 @@ function CheckIn({
     if (values.injured && values.injuryContinued === null) return 'injury';
     // Older sessions were logged before this was asked; they may stay without it.
     if (values.sleep === null && !session) return 'sleep';
-    if (values.body === null && !session) return 'body';
+    if (values.body === null && askBody && !session) return 'body';
     if (totalMinutes < 1 || totalMinutes > MAX_SESSION_MINUTES) return 'duration';
     return null;
   }
@@ -741,12 +771,14 @@ function CheckIn({
               }
               onEdit={() => edit('injury')}
             />
-            <SummaryRow
-              label={t('training.checkin.body.short')}
-              value={values.body ? t(`training.checkin.body.labels.${values.body}`) : null}
-              detail={asksReason(values.body) ? values.bodyReason.trim() : ''}
-              onEdit={() => edit('body')}
-            />
+            {(askBody || values.body !== null) && (
+              <SummaryRow
+                label={t('training.checkin.body.short')}
+                value={values.body ? t(`training.checkin.body.labels.${values.body}`) : null}
+                detail={asksReason(values.body) ? values.bodyReason.trim() : ''}
+                onEdit={() => edit('body')}
+              />
+            )}
             {session && (
               <SummaryRow
                 label={t('training.checkin.techniques.short')}

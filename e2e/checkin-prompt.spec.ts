@@ -70,18 +70,19 @@ test('check-in question when the app opens', async ({ page }) => {
   // Yes: straight into the check-in, without asking for the sport or the time.
   await prompt.getByRole('button', { name: 'Yes', exact: true }).click();
   const checkIn = page.getByRole('dialog', { name: 'Add training' });
+  // The day's first training starts with sleep. The body isn't asked: another training follows.
+  await expect(checkIn.getByText('Question 1 of 5')).toBeVisible();
+  await expect(checkIn.getByText('How did you sleep?')).toBeVisible();
+  await checkIn.getByRole('button', { name: /Okay/ }).click(); // sleep
   await expect(checkIn.getByText('Were you on time?')).toBeVisible();
-  // The order of the day: on time, how it went, energy, injuries, how the body feels.
   await checkIn.getByRole('button', { name: 'Late' }).click();
   await checkIn.getByLabel('Why were you late?').fill('Traffic');
   await checkIn.getByRole('button', { name: 'Next' }).click();
   await expect(checkIn.getByText('How was your training?')).toBeVisible();
   await checkIn.getByRole('button', { name: /Okay/ }).click();
   await checkIn.getByRole('button', { name: /Normal/ }).click();
-  await checkIn.getByRole('button', { name: /Okay/ }).click(); // sleep
-  await checkIn.getByRole('button', { name: 'No', exact: true }).click();
-  await expect(checkIn.getByText('How does your body feel?')).toBeVisible();
-  await checkIn.getByRole('button', { name: /Okay/ }).click();
+  await checkIn.getByRole('button', { name: 'No', exact: true }).click(); // injury
+  await expect(checkIn.getByText('How does your body feel?')).toBeHidden();
   await expect(checkIn.getByText('Traffic')).toBeVisible();
   await expect(checkIn.getByRole('heading', { name: 'Check your answers' })).toBeVisible();
   // The duration comes from the schedule: 20 minutes.
@@ -102,12 +103,17 @@ test('check-in question when the app opens', async ({ page }) => {
   await checkIn.getByRole('button', { name: 'Save' }).click();
   await expect(checkIn).toBeHidden();
 
-  // No: the second training asks why, then nothing is left to ask.
+  // No: the second training asks why. It was the day's last one, so how the body feels is
+  // still asked; then nothing is left to ask.
   await expect(prompt.getByText('Did you train then?')).toBeVisible();
   await prompt.getByRole('button', { name: 'No', exact: true }).click();
   const missed = page.getByRole('dialog', { name: "Didn't train" });
   await expect(missed.getByRole('button', { name: 'No motivation' })).toBeVisible();
   await missed.getByRole('button', { name: 'Overslept' }).click();
+  await missed.getByRole('button', { name: 'Next' }).click();
+  await expect(missed.getByText('How does your body feel?')).toBeVisible();
+  await missed.getByRole('button', { name: /Not good/ }).click();
+  await missed.getByLabel('What do you feel in your body?').fill('Tired legs');
   await missed.getByRole('button', { name: 'Save' }).click();
   await expect(missed).toBeHidden();
   await expect(prompt).toBeHidden();

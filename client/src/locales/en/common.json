@@ -1269,6 +1269,7 @@
       "note": "Anything you want to add? (optional)",
       "noteOther": "What was the reason? (optional)",
       "noteHint": "Only you can see this. It comes back in your report.",
+      "bodyHint": "It was your last training today, so: how does your body feel at the end of the day?",
       "placeholders": {
         "sick": "E.g. flu, fever",
         "overslept": "E.g. went to bed late",
