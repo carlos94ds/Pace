@@ -64,7 +64,12 @@ const kg = (v: { toString(): string }) => Number(v.toString());
 
 type Db = Pick<
   PrismaClient,
-  'missedTraining' | 'sessionTechnique' | 'techniqueEntry' | 'weightCut' | 'weightMeasurement' | 'competition'
+  | 'missedTraining'
+  | 'sessionTechnique'
+  | 'techniqueEntry'
+  | 'weightCut'
+  | 'weightMeasurement'
+  | 'competition'
 >;
 
 /** Everything from `from` to `to`, plus competitions up to the horizon after it. */
