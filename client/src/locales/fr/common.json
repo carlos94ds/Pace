@@ -574,7 +574,8 @@
           "bad": "Pourquoi as-tu mal dormi ?",
           "goodPlaceholder": "Ex. couché tôt, soirée calme",
           "badPlaceholder": "Ex. couché tard, stress, réveils fréquents"
-        }
+        },
+        "hoursHint": "Combien d'heures as-tu dormi ? (facultatif) Puis touche ta réponse."
       },
       "body": {
         "question": "Comment se sent ton corps ?",
@@ -704,7 +705,8 @@
       "improve": "Ce qui peut s'améliorer",
       "comparison": "Par rapport à la semaine dernière",
       "body": "Énergie et blessures",
-      "advice": "Conseil final"
+      "advice": "Conseil final",
+      "insights": "Tendances (8 dernières semaines)"
     },
     "noGoalsSet": "Tu n'avais pas d'objectifs cette semaine.",
     "nothingToSay": "Pas assez de données pour en dire quelque chose.",
@@ -799,7 +801,11 @@
       "techniquesReached_one": "Tu as atteint l'objectif pour {{count}} technique.",
       "techniquesReached_other": "Tu as atteint l'objectif pour {{count}} techniques.",
       "techniquesBehind_one": "Tu n'as pas atteint l'objectif pour {{count}} technique.",
-      "techniquesBehind_other": "Tu n'as pas atteint l'objectif pour {{count}} techniques."
+      "techniquesBehind_other": "Tu n'as pas atteint l'objectif pour {{count}} techniques.",
+      "insightSleepRating": "Après une mauvaise nuit, ton entraînement obtient en moyenne {{bad}}, après une bonne nuit {{good}}.",
+      "insightShortNightEnergy": "Avec moins de 6,5 heures de sommeil, ton énergie est en moyenne de {{short}}, avec 7,5 heures ou plus de {{long}}.",
+      "insightDoubleDays": "Les jours à plusieurs entraînements, ton corps est à {{double}} en fin de journée, les jours à un entraînement à {{single}}.",
+      "insightLateDay": "Tu es le plus souvent en retard le {{day}} : {{count}} de tes {{total}} retards."
     },
     "energySessions": "Ton énergie",
     "injurySessions": "Blessures",
@@ -981,7 +987,8 @@
           "text": "Continue à t’entraîner les mêmes jours et aux mêmes heures. La régularité est ta plus grande force."
         }
       }
-    }
+    },
+    "insightsEmpty": "Pas encore assez de données. Les tendances apparaissent après quelques semaines de check-ins."
   },
   "social": {
     "title": "Amis",
@@ -1322,6 +1329,63 @@
       "more_one": "Encore {{count}} entraînement ensuite",
       "more_other": "Encore {{count}} entraînements ensuite",
       "skip": "Passer"
+    }
+  },
+  "recovery": {
+    "title": "Récupération",
+    "changeSleep": "Modifier le sommeil",
+    "sleepForm": "Sommeil de la nuit dernière",
+    "sleepHint": "Une fois par jour, jours de repos compris. Ça compte dans ton score de récupération.",
+    "saveSleep": "Enregistrer",
+    "score": "Score de récupération",
+    "zones": {
+      "good": "Bien récupéré",
+      "fair": "Moyen",
+      "low": "Faible"
+    },
+    "noScore": "Pas encore de score. Dis comment tu as dormi ou ajoute un entraînement.",
+    "basedOn": "Le score vient de ton sommeil, de tes heures de sommeil, de ton ressenti corporel et de ton énergie.",
+    "last14": "14 derniers jours",
+    "noData": "pas de réponses",
+    "advice": {
+      "rest": "Trois jours faibles d'affilée. Prends un jour de repos ou entraîne-toi très légèrement.",
+      "easy": "Ta récupération est faible. Entraîne-toi plus léger ou plus court aujourd'hui.",
+      "loadHigh": "Tu t'es entraîné {{pct}}% de plus que d'habitude cette semaine. C'est là que surviennent les blessures de surcharge : prévois un jour plus léger.",
+      "loadRising": "Ton entraînement augmente vite ({{pct}}% au-dessus de la normale). Surveille ton ressenti.",
+      "good": "Bien récupéré. Un bon jour pour s'entraîner dur."
+    },
+    "lastNight": "Nuit dernière",
+    "sleepAverage": "Sommeil moyen (7 jours)",
+    "hours": {
+      "label": "Heures dormies",
+      "value": "{{value}} h",
+      "less": "Moins de sommeil",
+      "more": "Plus de sommeil",
+      "unknown": "Je ne sais pas"
+    },
+    "load": {
+      "title": "Charge d'entraînement",
+      "week": "7 derniers jours",
+      "usual": "Semaine habituelle : {{value}}",
+      "status": {
+        "building": "Apprend encore ta semaine habituelle",
+        "low": "Plus léger que d'habitude",
+        "steady": "Stable",
+        "rising": "Augmente vite",
+        "high": "Beaucoup plus que d'habitude"
+      }
+    },
+    "taper": {
+      "title": "Affûtage pour {{name}}",
+      "today": "Aujourd'hui",
+      "daysLeft_one": "Encore {{count}} jour",
+      "daysLeft_other": "Encore {{count}} jours",
+      "taper": "Entraîne-toi à environ 60% de ta semaine habituelle. Séances courtes et vives, et dors 8 heures ou plus.",
+      "final": "Repos, ou une courte séance légère pour rester vif. Dors et mange bien.",
+      "day": "Jour de compétition. Bonne chance !",
+      "target": "7 derniers jours : {{week}} sur {{target}} maximum",
+      "over": "Tu t'entraînes plus que l'affûtage ne le demande. Lève le pied les prochains jours.",
+      "lowRecovery": "Ta récupération est faible : prends un jour de repos en plus."
     }
   }
 }

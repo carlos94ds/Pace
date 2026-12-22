@@ -574,7 +574,8 @@
           "bad": "Perché hai dormito male?",
           "goodPlaceholder": "Es. a letto presto, serata tranquilla",
           "badPlaceholder": "Es. a letto tardi, stress, risvegli frequenti"
-        }
+        },
+        "hoursHint": "Quante ore hai dormito? (facoltativo) Poi tocca la tua risposta."
       },
       "body": {
         "question": "Come si sente il tuo corpo?",
@@ -704,7 +705,8 @@
       "improve": "Cosa si può migliorare",
       "comparison": "Rispetto alla settimana scorsa",
       "body": "Energia e infortuni",
-      "advice": "Consiglio finale"
+      "advice": "Consiglio finale",
+      "insights": "Schemi (ultime 8 settimane)"
     },
     "noGoalsSet": "Questa settimana non avevi obiettivi.",
     "nothingToSay": "Dati insufficienti per dire qualcosa qui.",
@@ -799,7 +801,11 @@
       "techniquesReached_one": "Hai raggiunto l'obiettivo per {{count}} tecnica.",
       "techniquesReached_other": "Hai raggiunto l'obiettivo per {{count}} tecniche.",
       "techniquesBehind_one": "Non hai raggiunto l'obiettivo per {{count}} tecnica.",
-      "techniquesBehind_other": "Non hai raggiunto l'obiettivo per {{count}} tecniche."
+      "techniquesBehind_other": "Non hai raggiunto l'obiettivo per {{count}} tecniche.",
+      "insightSleepRating": "Dopo una brutta notte il tuo allenamento ha in media {{bad}}, dopo una buona notte {{good}}.",
+      "insightShortNightEnergy": "Con meno di 6,5 ore di sonno la tua energia è in media {{short}}, con 7,5 ore o più {{long}}.",
+      "insightDoubleDays": "Nei giorni con più di un allenamento il corpo è a {{double}} a fine giornata, nei giorni con uno a {{single}}.",
+      "insightLateDay": "Arrivi in ritardo più spesso di {{day}}: {{count}} dei tuoi {{total}} ritardi."
     },
     "energySessions": "La tua energia",
     "injurySessions": "Infortuni",
@@ -981,7 +987,8 @@
           "text": "Continua ad allenarti negli stessi giorni e orari. La regolarità è la tua forza più grande."
         }
       }
-    }
+    },
+    "insightsEmpty": "Non ci sono ancora abbastanza dati. Gli schemi compaiono dopo qualche settimana di check-in."
   },
   "social": {
     "title": "Amici",
@@ -1322,6 +1329,63 @@
       "more_one": "Dopo ancora {{count}} allenamento",
       "more_other": "Dopo ancora {{count}} allenamenti",
       "skip": "Salta"
+    }
+  },
+  "recovery": {
+    "title": "Recupero",
+    "changeSleep": "Modifica sonno",
+    "sleepForm": "Sonno della notte scorsa",
+    "sleepHint": "Una volta al giorno, anche nei giorni di riposo. Conta per il tuo punteggio di recupero.",
+    "saveSleep": "Salva",
+    "score": "Punteggio di recupero",
+    "zones": {
+      "good": "Ben recuperato",
+      "fair": "Nella media",
+      "low": "Basso"
+    },
+    "noScore": "Ancora nessun punteggio. Di' come hai dormito o aggiungi un allenamento.",
+    "basedOn": "Il punteggio viene dal sonno, dalle ore dormite, da come si sentiva il corpo e dalla tua energia.",
+    "last14": "Ultimi 14 giorni",
+    "noData": "nessuna risposta",
+    "advice": {
+      "rest": "Tre giorni bassi di fila. Prenditi un giorno di riposo o allenati molto leggero.",
+      "easy": "Il tuo recupero è basso. Oggi allenati più leggero o più breve.",
+      "loadHigh": "Questa settimana ti sei allenato il {{pct}}% in più del solito. È lì che nascono gli infortuni da sovraccarico: pianifica un giorno più leggero.",
+      "loadRising": "Il tuo allenamento sale in fretta ({{pct}}% sopra il solito). Fai attenzione a come si sente il corpo.",
+      "good": "Ben recuperato. Una buona giornata per allenarsi duro."
+    },
+    "lastNight": "Notte scorsa",
+    "sleepAverage": "Sonno medio (7 giorni)",
+    "hours": {
+      "label": "Ore dormite",
+      "value": "{{value}} h",
+      "less": "Meno sonno",
+      "more": "Più sonno",
+      "unknown": "Non so"
+    },
+    "load": {
+      "title": "Carico di allenamento",
+      "week": "Ultimi 7 giorni",
+      "usual": "Settimana normale: {{value}}",
+      "status": {
+        "building": "Sta ancora imparando la tua settimana normale",
+        "low": "Più leggero del solito",
+        "steady": "Stabile",
+        "rising": "Sale in fretta",
+        "high": "Molto più del solito"
+      }
+    },
+    "taper": {
+      "title": "Scarico per {{name}}",
+      "today": "Oggi",
+      "daysLeft_one": "Manca {{count}} giorno",
+      "daysLeft_other": "Mancano {{count}} giorni",
+      "taper": "Allenati a circa il 60% della tua settimana normale. Sedute brevi e intense, e dormi 8 ore o più.",
+      "final": "Riposo, o una seduta breve e leggera per restare reattivo. Dormi e mangia bene.",
+      "day": "Giorno di gara. In bocca al lupo!",
+      "target": "Ultimi 7 giorni: {{week}} su un massimo di {{target}}",
+      "over": "Ti alleni più di quanto chiede lo scarico. Rallenta nei prossimi giorni.",
+      "lowRecovery": "Il tuo recupero è basso: prenditi un giorno di riposo in più."
     }
   }
 }

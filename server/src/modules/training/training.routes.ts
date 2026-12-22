@@ -14,6 +14,7 @@ import { z } from 'zod';
 import type { AppContext } from '../../context';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import { toDb } from '../../lib/enums';
+import { saveDayLog } from '../days/days.service';
 import { tryAwardAchievements } from '../achievements/award';
 import { HttpError } from '../../middleware/errors';
 import { currentUserId, requireAuth } from '../../middleware/session';
@@ -63,8 +64,9 @@ async function checkSessionInput(prisma: PrismaClient, userId: string, input: Se
   if (Object.keys(fields).length) throw new HttpError(400, 'validation_error', fields);
 }
 
-const toData = ({ techniques: _, ...input }: SessionInput) => ({
+const toData = ({ techniques: _, sleepHours, ...input }: SessionInput) => ({
   ...input,
+  sleepMinutes: sleepHours === null ? null : Math.round(sleepHours * 60),
   // Only an injury can be trained through.
   injuryContinued: input.injured ? input.injuryContinued : null,
   lateReason: input.punctuality === 'late' ? input.lateReason : null,
@@ -76,6 +78,16 @@ const toData = ({ techniques: _, ...input }: SessionInput) => ({
 const techniqueRows = (sessionId: string, input: SessionInput) => [
   ...new Map(input.techniques.map((t) => [t.techniqueId, { sessionId, ...t }])).values(),
 ];
+
+/** The night told in a check-in is the day's sleep too, so the morning question isn't asked. */
+const syncDayLog = (tx: Prisma.TransactionClient, userId: string, input: SessionInput) =>
+  input.sleep === null
+    ? Promise.resolve()
+    : saveDayLog(tx, userId, input.date, {
+        sleep: input.sleep,
+        sleepReason: input.sleepReason,
+        sleepHours: input.sleepHours,
+      });
 
 export function trainingRouter(ctx: AppContext): Router {
   const router = Router();
@@ -150,6 +162,7 @@ export function trainingRouter(ctx: AppContext): Router {
         select: { id: true },
       });
       await tx.sessionTechnique.createMany({ data: techniqueRows(id, input) });
+      await syncDayLog(tx, userId, input);
       // A planned training is either done or missed: answering "yes" replaces a "no".
       if (input.slotId) {
         await tx.missedTraining.deleteMany({
@@ -179,6 +192,7 @@ export function trainingRouter(ctx: AppContext): Router {
       if (count) {
         await tx.sessionTechnique.deleteMany({ where: { sessionId: id } });
         await tx.sessionTechnique.createMany({ data: techniqueRows(id, input) });
+        await syncDayLog(tx, userId, input);
       }
       return count;
     });

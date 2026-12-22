@@ -6,6 +6,8 @@ Grindlog helps athletes train with more discipline and consistency. It combines 
 
 ## Status
 
+**December 2026 – Recovery.** A recovery card on the home page: once a day (also on rest days) it asks how you slept, with the hours slept; a check-in that day doesn't ask again. It shows a recovery score from 0 to 100 (sleep, hours, how the body felt, energy) with the last 14 days, advice after low days, the training load of the last 7 days against your usual week with a warning when it jumps, and tapering advice from ten days before a competition. Sleep is asked at the day's first training and the body after the last one (also when that one was missed). Weekly reports show patterns over the last eight weeks, such as how sleep affects your trainings and the weekday you're late most.
+
 **December 2026 – Contacts and report advice.** Optional phone number at registration and in the settings, "findable by phone number" privacy switch, friend suggestions from your phone contacts (picked with the Contact Picker or pasted; stored only as hashes, can be cleared in the settings), and a final advice under every weekly, monthly and yearly report: verdict, score, strong points, points of attention and a concrete plan for the next period.
 
 **Phase 7 – Testing and deployment: done.** All seven phases are complete. CI runs every test on every push from an empty database; the browser tests also pass against the live site; nightly database backups are verified by restoring them. See the production checklist in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#production-checklist).

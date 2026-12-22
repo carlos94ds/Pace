@@ -107,6 +107,11 @@ export interface WeeklyReport {
     missed?: MissedItem[];
     techniques?: TechniqueTotal[];
     context?: ReportContext;
+    /**
+     * Patterns over the last eight weeks, e.g. "after a bad night your training scores lower".
+     * Added December 2026; missing in older reports.
+     */
+    insights?: ReportLine[];
   };
   conclusion: { summary: ReportLine[]; wentWell: ReportLine[]; improve: ReportLine[] };
   streak: number | null;

@@ -574,7 +574,8 @@
           "bad": "¿Por qué dormiste mal?",
           "goodPlaceholder": "Ej. acostarse pronto, noche tranquila",
           "badPlaceholder": "Ej. acostarse tarde, estrés, despertarse mucho"
-        }
+        },
+        "hoursHint": "¿Cuántas horas dormiste? (opcional) Luego toca tu respuesta."
       },
       "body": {
         "question": "¿Cómo se siente tu cuerpo?",
@@ -704,7 +705,8 @@
       "improve": "Qué se puede mejorar",
       "comparison": "Comparado con la semana pasada",
       "body": "Energía y lesiones",
-      "advice": "Consejo final"
+      "advice": "Consejo final",
+      "insights": "Patrones (últimas 8 semanas)"
     },
     "noGoalsSet": "No tenías objetivos esta semana.",
     "nothingToSay": "No hay datos suficientes para decir algo aquí.",
@@ -799,7 +801,11 @@
       "techniquesReached_one": "Alcanzaste el objetivo de {{count}} técnica.",
       "techniquesReached_other": "Alcanzaste el objetivo de {{count}} técnicas.",
       "techniquesBehind_one": "No alcanzaste el objetivo de {{count}} técnica.",
-      "techniquesBehind_other": "No alcanzaste el objetivo de {{count}} técnicas."
+      "techniquesBehind_other": "No alcanzaste el objetivo de {{count}} técnicas.",
+      "insightSleepRating": "Tras una mala noche tu entrenamiento puntúa de media {{bad}}, tras una buena noche {{good}}.",
+      "insightShortNightEnergy": "Con menos de 6,5 horas de sueño tu energía es de media {{short}}, con 7,5 horas o más {{long}}.",
+      "insightDoubleDays": "Los días con más de un entrenamiento tu cuerpo está en {{double}} al final del día, los días con uno en {{single}}.",
+      "insightLateDay": "Llegas tarde sobre todo los {{day}}: {{count}} de tus {{total}} retrasos."
     },
     "energySessions": "Tu energía",
     "injurySessions": "Lesiones",
@@ -981,7 +987,8 @@
           "text": "Sigue entrenando los mismos días y horas. La regularidad es tu mayor fuerza."
         }
       }
-    }
+    },
+    "insightsEmpty": "Aún no hay datos suficientes. Los patrones aparecen tras unas semanas de check-ins."
   },
   "social": {
     "title": "Amigos",
@@ -1322,6 +1329,63 @@
       "more_one": "Después queda {{count}} entrenamiento",
       "more_other": "Después quedan {{count}} entrenamientos",
       "skip": "Saltar"
+    }
+  },
+  "recovery": {
+    "title": "Recuperación",
+    "changeSleep": "Cambiar sueño",
+    "sleepForm": "Sueño de anoche",
+    "sleepHint": "Una vez al día, también en días de descanso. Cuenta para tu puntuación de recuperación.",
+    "saveSleep": "Guardar",
+    "score": "Puntuación de recuperación",
+    "zones": {
+      "good": "Bien recuperado",
+      "fair": "Normal",
+      "low": "Baja"
+    },
+    "noScore": "Aún no hay puntuación. Di cómo dormiste o añade un entrenamiento.",
+    "basedOn": "La puntuación sale de tu sueño, las horas dormidas, cómo se sentía tu cuerpo y tu energía.",
+    "last14": "Últimos 14 días",
+    "noData": "sin respuestas",
+    "advice": {
+      "rest": "Tres días bajos seguidos. Toma un día de descanso o entrena muy suave.",
+      "easy": "Tu recuperación es baja. Entrena más suave o más corto hoy.",
+      "loadHigh": "Esta semana entrenaste un {{pct}}% más de lo normal. Ahí aparecen las lesiones por sobrecarga: planea un día más suave.",
+      "loadRising": "Tu entrenamiento sube rápido ({{pct}}% por encima de lo normal). Atento a cómo se siente tu cuerpo.",
+      "good": "Bien recuperado. Un buen día para entrenar fuerte."
+    },
+    "lastNight": "Anoche",
+    "sleepAverage": "Sueño medio (7 días)",
+    "hours": {
+      "label": "Horas dormidas",
+      "value": "{{value}} h",
+      "less": "Menos sueño",
+      "more": "Más sueño",
+      "unknown": "No lo sé"
+    },
+    "load": {
+      "title": "Carga de entrenamiento",
+      "week": "Últimos 7 días",
+      "usual": "Semana normal: {{value}}",
+      "status": {
+        "building": "Aún aprendiendo tu semana normal",
+        "low": "Más suave de lo normal",
+        "steady": "Estable",
+        "rising": "Sube rápido",
+        "high": "Mucho más de lo normal"
+      }
+    },
+    "taper": {
+      "title": "Puesta a punto para {{name}}",
+      "today": "Hoy",
+      "daysLeft_one": "Queda {{count}} día",
+      "daysLeft_other": "Quedan {{count}} días",
+      "taper": "Entrena cerca del 60% de tu semana normal. Sesiones cortas e intensas, y duerme 8 horas o más.",
+      "final": "Descanso, o una sesión corta y suave para mantenerte fino. Duerme y come bien.",
+      "day": "Día de competición. ¡Suerte!",
+      "target": "Últimos 7 días: {{week}} de un máximo de {{target}}",
+      "over": "Entrenas más de lo que pide la puesta a punto. Baja el ritmo los próximos días.",
+      "lowRecovery": "Tu recuperación es baja: toma un día de descanso extra."
     }
   }
 }

@@ -574,7 +574,8 @@
           "bad": "Waardoor heb je slecht geslapen?",
           "goodPlaceholder": "Bijvoorbeeld: op tijd naar bed, veel rust",
           "badPlaceholder": "Bijvoorbeeld: laat naar bed, stress, vaak wakker"
-        }
+        },
+        "hoursHint": "Hoeveel uur heb je geslapen? (mag je overslaan) Tik daarna je antwoord."
       },
       "body": {
         "question": "Hoe voelt je lichaam?",
@@ -704,7 +705,8 @@
       "improve": "Wat kan beter",
       "comparison": "Vergeleken met vorige week",
       "body": "Energie en blessures",
-      "advice": "Eindadvies"
+      "advice": "Eindadvies",
+      "insights": "Verbanden (laatste 8 weken)"
     },
     "noGoalsSet": "Je had deze week geen doelen.",
     "nothingToSay": "Te weinig gegevens om hier iets over te zeggen.",
@@ -799,7 +801,11 @@
       "techniquesReached_one": "Je haalde het doel van {{count}} techniek.",
       "techniquesReached_other": "Je haalde het doel van {{count}} technieken.",
       "techniquesBehind_one": "Bij {{count}} techniek haalde je het doel niet.",
-      "techniquesBehind_other": "Bij {{count}} technieken haalde je het doel niet."
+      "techniquesBehind_other": "Bij {{count}} technieken haalde je het doel niet.",
+      "insightSleepRating": "Na een slechte nacht scoort je training gemiddeld {{bad}}, na een goede nacht {{good}}.",
+      "insightShortNightEnergy": "Met minder dan 6,5 uur slaap is je energie gemiddeld {{short}}, met 7,5 uur of meer {{long}}.",
+      "insightDoubleDays": "Op dagen met meer dan één training voelt je lichaam aan het eind van de dag {{double}}, op dagen met één training {{single}}.",
+      "insightLateDay": "Je bent het vaakst te laat op {{day}}: {{count}} van je {{total}} keer te laat."
     },
     "energySessions": "Je energie",
     "injurySessions": "Blessures",
@@ -981,7 +987,8 @@
           "text": "Blijf op dezelfde dagen en tijden trainen. Regelmaat is je grootste kracht."
         }
       }
-    }
+    },
+    "insightsEmpty": "Nog niet genoeg gegevens. Verbanden verschijnen na een paar weken check-ins."
   },
   "social": {
     "title": "Vrienden",
@@ -1322,6 +1329,63 @@
       "more_one": "Daarna nog {{count}} training",
       "more_other": "Daarna nog {{count}} trainingen",
       "skip": "Overslaan"
+    }
+  },
+  "recovery": {
+    "title": "Herstel",
+    "changeSleep": "Slaap aanpassen",
+    "sleepForm": "Slaap van afgelopen nacht",
+    "sleepHint": "Eén keer per dag, ook op rustdagen. Het telt mee in je herstelscore.",
+    "saveSleep": "Opslaan",
+    "score": "Herstelscore",
+    "zones": {
+      "good": "Goed hersteld",
+      "fair": "Gemiddeld",
+      "low": "Laag"
+    },
+    "noScore": "Nog geen score. Vul in hoe je sliep of voeg een training toe.",
+    "basedOn": "De score komt uit je slaap, je slaapuren, hoe je lichaam voelde en je energie.",
+    "last14": "Laatste 14 dagen",
+    "noData": "geen antwoorden",
+    "advice": {
+      "rest": "Drie lage dagen achter elkaar. Neem een rustdag of train heel licht.",
+      "easy": "Je herstel is laag. Train vandaag lichter of korter.",
+      "loadHigh": "Je trainde deze week {{pct}}% meer dan normaal. Dan ontstaan blessures door overbelasting: plan een lichtere dag.",
+      "loadRising": "Je training gaat snel omhoog ({{pct}}% boven normaal). Let goed op hoe je lichaam voelt.",
+      "good": "Goed hersteld. Een goede dag om hard te trainen."
+    },
+    "lastNight": "Afgelopen nacht",
+    "sleepAverage": "Gemiddelde slaap (7 dagen)",
+    "hours": {
+      "label": "Uren geslapen",
+      "value": "{{value}} u",
+      "less": "Minder slaap",
+      "more": "Meer slaap",
+      "unknown": "Weet ik niet"
+    },
+    "load": {
+      "title": "Trainingsbelasting",
+      "week": "Laatste 7 dagen",
+      "usual": "Normale week: {{value}}",
+      "status": {
+        "building": "Leert je normale week nog kennen",
+        "low": "Lichter dan normaal",
+        "steady": "Stabiel",
+        "rising": "Gaat snel omhoog",
+        "high": "Veel meer dan normaal"
+      }
+    },
+    "taper": {
+      "title": "Afbouwen voor {{name}}",
+      "today": "Vandaag",
+      "daysLeft_one": "Nog {{count}} dag",
+      "daysLeft_other": "Nog {{count}} dagen",
+      "taper": "Train ongeveer 60% van je normale week. Houd trainingen kort en scherp, en slaap 8 uur of meer.",
+      "final": "Rust, of een korte lichte training om scherp te blijven. Slaap en eet goed.",
+      "day": "Wedstrijddag. Succes!",
+      "target": "Laatste 7 dagen: {{week}} van maximaal {{target}}",
+      "over": "Je traint meer dan de afbouw vraagt. Doe het de komende dagen rustiger aan.",
+      "lowRecovery": "Je herstel is laag: neem een extra rustdag."
     }
   }
 }

@@ -24,6 +24,7 @@ export const sessionSelect = {
   bodyReason: true,
   sleep: true,
   sleepReason: true,
+  sleepMinutes: true,
   injuryContinued: true,
   reflection: true,
   shareDetails: true,
@@ -43,9 +44,10 @@ export const sessionSelect = {
 type Row = Prisma.TrainingSessionGetPayload<{ select: typeof sessionSelect }>;
 
 /** The owner's full view of a session. Friends get a separate, smaller mapper (phase 5). */
-export function toOwnerSession(row: Row): TrainingSession {
+export function toOwnerSession({ sleepMinutes, ...row }: Row): TrainingSession {
   return {
     ...row,
+    sleepHours: sleepMinutes === null ? null : sleepMinutes / 60,
     techniques: row.techniques
       .sort((a, b) => a.technique.position - b.technique.position)
       .map(({ reps, technique }) => ({

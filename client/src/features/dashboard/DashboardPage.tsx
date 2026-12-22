@@ -24,6 +24,7 @@ import { formatDay, formatDuration, toHours } from '../training/format';
 import { SessionDialog } from '../training/SessionDialog';
 import { SportDistribution } from '../training/SportDistribution';
 import { TodayCard } from '../plan/TodayCard';
+import { RecoveryCard } from '../recovery/RecoveryCard';
 import { WeightReminder } from '../weight/WeightReminder';
 import { GoalsCard } from './GoalsCard';
 import { StreakCard } from './StreakCard';
@@ -98,6 +99,7 @@ export function DashboardPage() {
       />
 
       <TodayCard />
+      <RecoveryCard />
       <StreakCard />
       <WeightReminder />
 

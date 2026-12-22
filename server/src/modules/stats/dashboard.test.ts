@@ -209,6 +209,8 @@ describe('reports', () => {
     });
     expect(report.viewedAt).not.toBeNull();
     expect(report.conclusion.summary).toEqual([{ key: 'noTraining' }]);
+    // Patterns need weeks of check-ins: an empty week has none, but the list is there.
+    expect(report.highlights.insights).toEqual([]);
 
     expect((await other.get('/api/v1/reports')).body).toEqual([]);
     await other.get('/api/v1/reports/2026-10-26').expect(404);

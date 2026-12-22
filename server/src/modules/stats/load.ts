@@ -38,6 +38,7 @@ export async function loadSessions(prisma: Db, userId: string, from: IsoDate, to
       bodyReason: true,
       sleep: true,
       sleepReason: true,
+      sleepMinutes: true,
       injuryContinued: true,
       slotId: true,
       reflection: true,

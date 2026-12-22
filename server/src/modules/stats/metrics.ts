@@ -41,6 +41,7 @@ export interface SessionFact {
   bodyReason?: string | null;
   sleep?: number | null;
   sleepReason?: string | null;
+  sleepMinutes?: number | null;
   /** The planned training this session answers. */
   slotId?: string | null;
   reflection: string | null;

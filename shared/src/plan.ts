@@ -185,7 +185,7 @@ export interface Plan {
  * missed), so a day with three trainings doesn't ask the same thing three times.
  */
 export function isLastOfDay(
-  schedule: Pick<ScheduleSlot, 'id' | 'weekday' | 'start'>[],
+  schedule: { id: string; weekday: number; start: string }[],
   planned: { slotId: string; date: IsoDate; start: string },
 ): boolean {
   const weekday = ((toUtcDate(planned.date).getUTCDay() + 6) % 7) + 1;

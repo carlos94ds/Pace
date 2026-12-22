@@ -1,4 +1,5 @@
 import {
+  addDays,
   buildAdvice,
   type ReportLine,
   type ReportSession,
@@ -116,6 +117,8 @@ export function ReportPage() {
 
       <BodyCard energy={r.highlights.energy ?? []} injuries={r.highlights.injuries ?? []} />
 
+      {r.highlights.insights && <InsightsCard lines={r.highlights.insights} />}
+
       <AttendanceCard attendance={r.highlights.attendance} missed={r.highlights.missed} />
       <div className="grid gap-6 lg:grid-cols-2">
         <TechniquesCard techniques={r.highlights.techniques} />
@@ -135,6 +138,35 @@ export function ReportPage() {
         })}
       />
     </article>
+  );
+}
+
+/**
+ * Patterns over the last eight weeks. Weekdays come as a number and are named here, in the
+ * user's language; scores are shown with one decimal.
+ */
+function InsightsCard({ lines }: { lines: ReportLine[] }) {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
+  // 2026-11-30 is a Monday: weekday n is that date plus n - 1 days.
+  const dayName = (weekday: number) =>
+    formatDay(addDays('2026-11-30', weekday - 1), lang, { weekday: 'long' });
+  const named = lines.map((line) => ({
+    ...line,
+    params: Object.fromEntries(
+      Object.entries(line.params ?? {}).map(([k, v]) =>
+        k === 'weekday'
+          ? ['day', dayName(Number(v))]
+          : typeof v === 'number' && k !== 'count' && k !== 'total'
+            ? [k, v.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })]
+            : [k, v],
+      ),
+    ),
+  }));
+  return (
+    <Card title={t('reports.sections.insights')}>
+      <Lines lines={named} empty={t('reports.insightsEmpty')} />
+    </Card>
   );
 }
 

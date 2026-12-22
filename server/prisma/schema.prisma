@@ -148,6 +148,7 @@ model User {
   weightCuts        WeightCut[]
   periodReports     PeriodReport[]
   phoneContacts     PhoneContact[]
+  dayLogs           DayLog[]
 }
 
 // "Current weight" is not stored here: it is the latest WeightMeasurement.
@@ -320,6 +321,7 @@ model TrainingSession {
   energyReason    String?     @db.VarChar(500) // why energy was high or low; private
   sleep           Int?        @db.TinyInt // how the user slept the night before, CHECK 1..5; null when not asked
   sleepReason     String?     @db.VarChar(500) // why they slept well or badly; private
+  sleepMinutes    Int?        @db.SmallInt // hours slept that night, in minutes; CHECK 0..1440
   lateReason      String?     @db.VarChar(500) // why the user was late; private
   body            Int?        @db.TinyInt // how the body feels after training, CHECK 1..5; null on older sessions
   bodyReason      String?     @db.VarChar(500) // what the user feels in their body; private
@@ -433,6 +435,22 @@ model MissedTraining {
   @@unique([userId, date, slotId])
   @@index([slotId])
   @@index([sportId])
+}
+
+/// One per user per day: how the night went, also on rest days. Asked in the morning or at the
+/// day's first training, so the dashboard has sleep data on days without training too.
+model DayLog {
+  userId       String   @db.Char(36)
+  date         DateTime @db.Date
+  sleep        Int?     @db.TinyInt // CHECK 1..5
+  sleepReason  String?  @db.VarChar(500) // private
+  sleepMinutes Int?     @db.SmallInt // hours slept, in minutes; CHECK 0..1440
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, date])
 }
 
 model Competition {

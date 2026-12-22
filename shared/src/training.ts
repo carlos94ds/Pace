@@ -26,6 +26,14 @@ export type Punctuality = z.infer<typeof punctualitySchema>;
 export const scoreSchema = z.number().int().min(1).max(5);
 export const SCORES = [1, 2, 3, 4, 5] as const;
 
+/** Hours slept can be told in quarters of an hour, up to a very long night. */
+export const SLEEP_HOURS_MAX = 16;
+export const sleepHoursSchema = z
+  .number()
+  .min(0)
+  .max(SLEEP_HOURS_MAX)
+  .refine((h) => Number.isInteger(h * 4), { message: 'invalid' });
+
 /** An optional short text; empty means not given. */
 const reasonSchema = (max: number) =>
   z
@@ -49,6 +57,8 @@ export const sessionInputSchema = z.object({
   energy: scoreSchema,
   /** How the user slept; optional so older clients keep working. */
   sleep: scoreSchema.nullable().default(null),
+  /** Hours slept that night; optional. */
+  sleepHours: sleepHoursSchema.nullable().default(null),
   /** How the body feels after training; optional so older clients keep working. */
   body: scoreSchema.nullable().default(null),
   // No longer asked by the app; kept so older sessions keep their values when edited.
@@ -142,6 +152,8 @@ export interface TrainingSession {
   /** Null on sessions logged without the question. */
   sleep: number | null;
   sleepReason: string | null;
+  /** Hours slept that night; null when not told. */
+  sleepHours: number | null;
   injuryContinued: boolean | null;
   reflection: string | null;
   shareDetails: boolean;

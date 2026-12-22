@@ -20,6 +20,7 @@ import { reportsRouter } from './modules/reports/reports.routes';
 import { feedRouter } from './modules/social/feed.routes';
 import { friendsRouter } from './modules/social/friends.routes';
 import { statsRouter } from './modules/stats/stats.routes';
+import { daysRouter } from './modules/days/days.routes';
 import { trainingRouter } from './modules/training/training.routes';
 import { weightsRouter } from './modules/weights/weights.routes';
 import { usersRouter } from './modules/users/users.routes';
@@ -110,6 +111,7 @@ export function createApp(
   api.use(trainingRouter(ctx));
   api.use(planRouter(ctx));
   api.use(statsRouter(ctx));
+  api.use(daysRouter(ctx));
   api.use(goalsRouter(ctx));
   api.use(reportsRouter(ctx));
   api.use(friendsRouter(ctx));

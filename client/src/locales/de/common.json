@@ -574,7 +574,8 @@
           "bad": "Warum hast du schlecht geschlafen?",
           "goodPlaceholder": "Z. B. früh im Bett, ruhiger Abend",
           "badPlaceholder": "Z. B. spät im Bett, Stress, oft wach"
-        }
+        },
+        "hoursHint": "Wie viele Stunden hast du geschlafen? (optional) Tippe dann deine Antwort."
       },
       "body": {
         "question": "Wie fühlt sich dein Körper an?",
@@ -704,7 +705,8 @@
       "improve": "Was besser geht",
       "comparison": "Im Vergleich zur Vorwoche",
       "body": "Energie und Verletzungen",
-      "advice": "Fazit und Rat"
+      "advice": "Fazit und Rat",
+      "insights": "Zusammenhänge (letzte 8 Wochen)"
     },
     "noGoalsSet": "Du hattest diese Woche keine Ziele.",
     "nothingToSay": "Zu wenige Daten, um hier etwas zu sagen.",
@@ -799,7 +801,11 @@
       "techniquesReached_one": "Du hast das Ziel bei {{count}} Technik erreicht.",
       "techniquesReached_other": "Du hast das Ziel bei {{count}} Techniken erreicht.",
       "techniquesBehind_one": "Bei {{count}} Technik hast du das Ziel nicht erreicht.",
-      "techniquesBehind_other": "Bei {{count}} Techniken hast du das Ziel nicht erreicht."
+      "techniquesBehind_other": "Bei {{count}} Techniken hast du das Ziel nicht erreicht.",
+      "insightSleepRating": "Nach einer schlechten Nacht bewertest du dein Training im Schnitt mit {{bad}}, nach einer guten Nacht mit {{good}}.",
+      "insightShortNightEnergy": "Mit weniger als 6,5 Stunden Schlaf liegt deine Energie im Schnitt bei {{short}}, mit 7,5 Stunden oder mehr bei {{long}}.",
+      "insightDoubleDays": "An Tagen mit mehr als einem Training fühlt sich dein Körper am Abend mit {{double}} an, an Tagen mit einem Training mit {{single}}.",
+      "insightLateDay": "Am häufigsten kommst du am {{day}} zu spät: {{count}} von {{total}} Verspätungen."
     },
     "energySessions": "Deine Energie",
     "injurySessions": "Verletzungen",
@@ -981,7 +987,8 @@
           "text": "Trainiere weiter an denselben Tagen und Zeiten. Regelmäßigkeit ist deine größte Stärke."
         }
       }
-    }
+    },
+    "insightsEmpty": "Noch nicht genug Daten. Zusammenhänge erscheinen nach einigen Wochen Check-ins."
   },
   "social": {
     "title": "Freunde",
@@ -1322,6 +1329,63 @@
       "more_one": "Danach noch {{count}} Training",
       "more_other": "Danach noch {{count}} Trainings",
       "skip": "Überspringen"
+    }
+  },
+  "recovery": {
+    "title": "Erholung",
+    "changeSleep": "Schlaf ändern",
+    "sleepForm": "Schlaf letzte Nacht",
+    "sleepHint": "Einmal am Tag, auch an Ruhetagen. Es fließt in deinen Erholungswert ein.",
+    "saveSleep": "Speichern",
+    "score": "Erholungswert",
+    "zones": {
+      "good": "Gut erholt",
+      "fair": "Mittel",
+      "low": "Niedrig"
+    },
+    "noScore": "Noch kein Wert. Sag, wie du geschlafen hast, oder trag ein Training ein.",
+    "basedOn": "Der Wert kommt aus deinem Schlaf, den Schlafstunden, deinem Körpergefühl und deiner Energie.",
+    "last14": "Letzte 14 Tage",
+    "noData": "keine Antworten",
+    "advice": {
+      "rest": "Drei niedrige Tage in Folge. Mach einen Ruhetag oder trainiere sehr leicht.",
+      "easy": "Deine Erholung ist niedrig. Trainiere heute leichter oder kürzer.",
+      "loadHigh": "Du hast diese Woche {{pct}}% mehr trainiert als sonst. Dann entstehen Überlastungsverletzungen: plane einen leichteren Tag.",
+      "loadRising": "Dein Training steigt schnell ({{pct}}% über normal). Achte darauf, wie sich dein Körper anfühlt.",
+      "good": "Gut erholt. Ein guter Tag für hartes Training."
+    },
+    "lastNight": "Letzte Nacht",
+    "sleepAverage": "Durchschnittlicher Schlaf (7 Tage)",
+    "hours": {
+      "label": "Stunden geschlafen",
+      "value": "{{value}} Std.",
+      "less": "Weniger Schlaf",
+      "more": "Mehr Schlaf",
+      "unknown": "Weiß nicht"
+    },
+    "load": {
+      "title": "Trainingsbelastung",
+      "week": "Letzte 7 Tage",
+      "usual": "Normale Woche: {{value}}",
+      "status": {
+        "building": "Lernt deine normale Woche noch kennen",
+        "low": "Leichter als sonst",
+        "steady": "Stabil",
+        "rising": "Steigt schnell",
+        "high": "Viel mehr als sonst"
+      }
+    },
+    "taper": {
+      "title": "Tapering für {{name}}",
+      "today": "Heute",
+      "daysLeft_one": "Noch {{count}} Tag",
+      "daysLeft_other": "Noch {{count}} Tage",
+      "taper": "Trainiere etwa 60% deiner normalen Woche. Halte die Einheiten kurz und scharf und schlafe 8 Stunden oder mehr.",
+      "final": "Ruhe oder eine kurze, leichte Einheit, um scharf zu bleiben. Schlaf und iss gut.",
+      "day": "Wettkampftag. Viel Erfolg!",
+      "target": "Letzte 7 Tage: {{week}} von höchstens {{target}}",
+      "over": "Du trainierst mehr, als das Tapering verlangt. Fahr in den nächsten Tagen zurück.",
+      "lowRecovery": "Deine Erholung ist niedrig: mach einen zusätzlichen Ruhetag."
     }
   }
 }

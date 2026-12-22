@@ -46,6 +46,8 @@ import { useNavigate } from 'react-router';
 import { MissedForm } from '../plan/MissedDialog';
 import { useAddTechnique, usePlan, useToday } from '../plan/queries';
 import { SportOptions, usePlanSports } from '../plan/sports';
+import { useDayLog } from '../recovery/queries';
+import { SleepHours, formatSleepHours } from '../recovery/SleepHours';
 import { formatDuration } from './format';
 import {
   useDeleteSession,
@@ -123,6 +125,7 @@ interface Values {
   lateReason: string;
   sleep: number | null;
   sleepReason: string;
+  sleepHours: number | null;
   body: number | null;
   bodyReason: string;
   energy: number | null;
@@ -163,7 +166,7 @@ function CheckIn({
   planned?: PlannedTraining;
   onDone: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const me = useCurrentUser();
   const today = todayIn(me.profile.timezone);
@@ -219,6 +222,7 @@ function CheckIn({
     lateReason: session?.lateReason ?? '',
     sleep: session?.sleep ?? null,
     sleepReason: session?.sleepReason ?? '',
+    sleepHours: session?.sleepHours ?? null,
     body: session?.body ?? null,
     bodyReason: session?.bodyReason ?? '',
     energy: session?.energy ?? null,
@@ -234,14 +238,23 @@ function CheckIn({
     shareDetails: session?.shareDetails ?? false,
     techniques: Object.fromEntries((session?.techniques ?? []).map((x) => [x.techniqueId, x.reps])),
   }));
-  // Sleep is asked at the day's first training: a later one that day takes that answer and
-  // skips the question. The summary still shows it to change.
+  // Sleep is asked once a day: in the morning on the home page or at the day's first training.
+  // A later check-in that day takes that answer and skips the question; the summary still shows
+  // it to change.
+  const dayLog = useDayLog(own.date);
   const sameDay = session
     ? undefined
-    : recentItems.find((x) => x.date === own.date && x.sleep !== null);
+    : dayLog.data?.sleep != null
+      ? dayLog.data
+      : recentItems.find((x) => x.date === own.date && x.sleep !== null);
   const withSleep = (v: Values): Values =>
     sameDay && v.sleep === null
-      ? { ...v, sleep: sameDay.sleep, sleepReason: sameDay.sleepReason ?? '' }
+      ? {
+          ...v,
+          sleep: sameDay.sleep,
+          sleepReason: sameDay.sleepReason ?? '',
+          sleepHours: sameDay.sleepHours,
+        }
       : v;
   const values = withSleep(own);
   const askSleep = !sameDay;
@@ -249,8 +262,11 @@ function CheckIn({
   // unless the user chose to change it from the summary.
   const step: Step = rawStep === 'sleep' && !askSleep && !fromSummary ? 'punctuality' : rawStep;
   const set = <K extends keyof Values>(key: K, value: Values[K]) => {
-    // A new reason keeps the copied sleep score it belongs to.
-    setValues((v) => ({ ...(key === 'sleepReason' ? withSleep(v) : v), [key]: value }));
+    // A new reason or number of hours keeps the copied sleep score it belongs to.
+    setValues((v) => ({
+      ...(key === 'sleepReason' || key === 'sleepHours' ? withSleep(v) : v),
+      [key]: value,
+    }));
     setError(null);
   };
 
@@ -400,6 +416,7 @@ function CheckIn({
       rating: values.rating,
       energy: values.energy,
       sleep: values.sleep,
+      sleepHours: values.sleep === null ? null : values.sleepHours,
       body: values.body,
       // Older sessions keep the scores that are no longer asked.
       motivation: session?.motivation ?? null,
@@ -596,8 +613,15 @@ function CheckIn({
             <Question
               key={name}
               title={t(`training.checkin.${name}.question`)}
-              hint={t('training.checkin.scoreHint')}
+              hint={t(
+                name === 'sleep'
+                  ? 'training.checkin.sleep.hoursHint'
+                  : 'training.checkin.scoreHint',
+              )}
             >
+              {name === 'sleep' && (
+                <SleepHours value={values.sleepHours} onChange={(h) => set('sleepHours', h)} />
+              )}
               <ScoreChoice
                 name={name}
                 value={values[name]}
@@ -740,7 +764,20 @@ function CheckIn({
             />
             <SummaryRow
               label={t('training.checkin.sleep.short')}
-              value={values.sleep ? t(`training.checkin.sleep.labels.${values.sleep}`) : null}
+              value={
+                values.sleep
+                  ? [
+                      t(`training.checkin.sleep.labels.${values.sleep}`),
+                      values.sleepHours === null
+                        ? ''
+                        : t('recovery.hours.value', {
+                            value: formatSleepHours(values.sleepHours, i18n.language),
+                          }),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')
+                  : null
+              }
               detail={asksReason(values.sleep) ? values.sleepReason.trim() : ''}
               onEdit={() => edit('sleep')}
             />

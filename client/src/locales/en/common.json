@@ -574,7 +574,8 @@
           "bad": "Why did you sleep badly?",
           "goodPlaceholder": "E.g. early to bed, a calm evening",
           "badPlaceholder": "E.g. late to bed, stress, woke up often"
-        }
+        },
+        "hoursHint": "How many hours did you sleep? (optional) Then tap your answer."
       },
       "body": {
         "question": "How does your body feel?",
@@ -704,7 +705,8 @@
       "improve": "What could be better",
       "comparison": "Compared with last week",
       "body": "Energy and injuries",
-      "advice": "Final advice"
+      "advice": "Final advice",
+      "insights": "Patterns (last 8 weeks)"
     },
     "noGoalsSet": "You had no goals this week.",
     "nothingToSay": "Not enough data to say anything here.",
@@ -799,7 +801,11 @@
       "techniquesReached_one": "You reached the goal for {{count}} technique.",
       "techniquesReached_other": "You reached the goal for {{count}} techniques.",
       "techniquesBehind_one": "You didn't reach the goal for {{count}} technique.",
-      "techniquesBehind_other": "You didn't reach the goal for {{count}} techniques."
+      "techniquesBehind_other": "You didn't reach the goal for {{count}} techniques.",
+      "insightSleepRating": "After a bad night your training scores {{bad}} on average, after a good night {{good}}.",
+      "insightShortNightEnergy": "With less than 6.5 hours of sleep your energy is {{short}} on average, with 7.5 hours or more {{long}}.",
+      "insightDoubleDays": "On days with more than one training your body feels {{double}} at the end of the day, on days with one training {{single}}.",
+      "insightLateDay": "You're late most often on {{day}}: {{count}} of your {{total}} late arrivals."
     },
     "energySessions": "Your energy",
     "injurySessions": "Injuries",
@@ -981,7 +987,8 @@
           "text": "Keep training on the same days and times. Regularity is your biggest strength."
         }
       }
-    }
+    },
+    "insightsEmpty": "Not enough data yet. Patterns show up after a few weeks of check-ins."
   },
   "social": {
     "title": "Friends",
@@ -1322,6 +1329,63 @@
       "more_one": "{{count}} more training after this",
       "more_other": "{{count}} more trainings after this",
       "skip": "Skip"
+    }
+  },
+  "recovery": {
+    "title": "Recovery",
+    "changeSleep": "Change sleep",
+    "sleepForm": "Sleep last night",
+    "sleepHint": "Asked once a day, rest days too. It feeds your recovery score.",
+    "saveSleep": "Save",
+    "score": "Recovery score",
+    "zones": {
+      "good": "Well recovered",
+      "fair": "Average",
+      "low": "Low"
+    },
+    "noScore": "No score yet. Tell how you slept or log a training.",
+    "basedOn": "The score comes from your sleep, hours slept, how your body felt and your energy.",
+    "last14": "Last 14 days",
+    "noData": "no answers",
+    "advice": {
+      "rest": "Three low days in a row. Take a rest day or keep it very light.",
+      "easy": "Your recovery is low. Train lighter or shorter today.",
+      "loadHigh": "You trained {{pct}}% more than usual this week. That's when overload injuries happen: plan a lighter day.",
+      "loadRising": "Your training is going up fast ({{pct}}% above usual). Keep an eye on how your body feels.",
+      "good": "Well recovered. A good day to train hard."
+    },
+    "lastNight": "Last night",
+    "sleepAverage": "Average sleep (7 days)",
+    "hours": {
+      "label": "Hours slept",
+      "value": "{{value}} h",
+      "less": "Less sleep",
+      "more": "More sleep",
+      "unknown": "Not sure"
+    },
+    "load": {
+      "title": "Training load",
+      "week": "Last 7 days",
+      "usual": "Usual week: {{value}}",
+      "status": {
+        "building": "Still learning your usual week",
+        "low": "Lighter than usual",
+        "steady": "Steady",
+        "rising": "Going up fast",
+        "high": "Much more than usual"
+      }
+    },
+    "taper": {
+      "title": "Tapering for {{name}}",
+      "today": "Today",
+      "daysLeft_one": "{{count}} day left",
+      "daysLeft_other": "{{count}} days left",
+      "taper": "Train about 60% of your usual week. Keep sessions short and sharp, and sleep 8 hours or more.",
+      "final": "Rest, or a short light session to stay sharp. Sleep and eat well.",
+      "day": "Competition day. Good luck!",
+      "target": "Last 7 days: {{week}} of at most {{target}}",
+      "over": "You're training more than the taper asks. Cut back the next days.",
+      "lowRecovery": "Your recovery is low: take an extra rest day."
     }
   }
 }

@@ -4,7 +4,9 @@ import { Prisma } from '../../generated/prisma/client';
 import { loadDaysPerWeek, loadGoals, loadSessions, mergeSports } from '../stats/load';
 import { streaks } from '../stats/metrics';
 import { withDeadlockRetry } from '../../lib/transactions';
+import { dayLogSelect, toDayLog } from '../days/days.service';
 import { buildReport } from './build';
+import { insights, INSIGHT_WEEKS } from './insights';
 import { loadPlanFacts } from './plan-facts';
 import { awardAchievements } from '../achievements/award';
 
@@ -30,7 +32,8 @@ export async function generateReport(
 ): Promise<boolean> {
   const { prisma } = ctx;
   const weekEnd = addDays(weekStart, 6);
-  const [period, goalData, daysPerWeek, prefs, plan] = await Promise.all([
+  const historyFrom = addDays(weekStart, -7 * (INSIGHT_WEEKS - 1));
+  const [period, goalData, daysPerWeek, prefs, plan, history, days] = await Promise.all([
     loadSessions(prisma, userId, addDays(weekStart, -7), weekEnd),
     loadGoals(prisma, userId, timezone),
     loadDaysPerWeek(prisma, userId),
@@ -39,6 +42,11 @@ export async function generateReport(
       select: { notifyWeeklyReport: true, notifyGoals: true },
     }),
     loadPlanFacts(prisma, userId, weekStart, weekEnd, (d) => todayIn(timezone, d)),
+    loadSessions(prisma, userId, historyFrom, weekEnd),
+    prisma.dayLog.findMany({
+      where: { userId, date: { gte: toUtcDate(historyFrom), lte: toUtcDate(weekEnd) } },
+      select: dayLogSelect,
+    }),
   ]);
   const content = buildReport({
     weekStart,
@@ -49,6 +57,7 @@ export async function generateReport(
     streak: streaks(daysPerWeek, goalData.goals, weekEnd).current,
     plan,
   });
+  content.highlights.insights = insights(history.sessions, days.map(toDayLog));
   const link = `/reports/${weekStart}`;
   const { goalsAchieved, goalsTotal } = content.stats;
 
