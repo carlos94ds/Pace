@@ -29,6 +29,7 @@ import {
   validate,
   type FieldErrors,
 } from '../../lib/forms';
+import { DownloadDataButton } from '../legal/DownloadDataButton';
 import { useCurrentUser, useLogout, useMeMutation } from '../auth/session';
 
 export function usePreferences() {
@@ -322,6 +323,11 @@ export function PrivacySection() {
         ))}
       </div>
       <p className="mt-2 text-sm text-muted">{t('settings.privacy.neverShared')}</p>
+      <div className="mt-4 grid justify-items-start gap-3 border-t border-border pt-4">
+        <p className="text-sm text-muted">{t('settings.privacy.exportHelp')}</p>
+        <DownloadDataButton />
+        <p className="text-sm text-muted">{t('consent.withdraw')}</p>
+      </div>
       <SaveError error={save.error} />
     </Card>
   );

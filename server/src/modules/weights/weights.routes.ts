@@ -13,6 +13,7 @@ import multer from 'multer';
 import { z } from 'zod';
 import type { AppContext } from '../../context';
 import { queueFileDeletions, tryProcessFileDeletions } from '../../lib/file-deletions';
+import { withDeadlockRetry } from '../../lib/transactions';
 import { HttpError } from '../../middleware/errors';
 import { currentUserId, requireAuth } from '../../middleware/session';
 import { parseBody } from '../../middleware/validate';
@@ -129,17 +130,19 @@ export function weightsRouter(ctx: AppContext): Router {
   router.delete('/weights/:id', async (req, res) => {
     const id = entryId(req);
     const userId = currentUserId(req);
-    const keys = await prisma.$transaction(async (tx) => {
-      const row = await tx.weightMeasurement.findFirst({
-        where: { id, userId },
-        select: { evidence: { select: { storageKey: true } } },
-      });
-      if (!row) throw new HttpError(404, 'not_found');
-      const keys = row.evidence ? [row.evidence.storageKey] : [];
-      await queueFileDeletions(tx, keys);
-      await tx.weightMeasurement.delete({ where: { id } });
-      return keys;
-    });
+    const keys = await withDeadlockRetry(() =>
+      prisma.$transaction(async (tx) => {
+        const row = await tx.weightMeasurement.findFirst({
+          where: { id, userId },
+          select: { evidence: { select: { storageKey: true } } },
+        });
+        if (!row) throw new HttpError(404, 'not_found');
+        const keys = row.evidence ? [row.evidence.storageKey] : [];
+        await queueFileDeletions(tx, keys);
+        await tx.weightMeasurement.delete({ where: { id } });
+        return keys;
+      }),
+    );
     await tryProcessFileDeletions(ctx, keys);
     res.status(204).end();
   });

@@ -51,6 +51,7 @@ describe('phone number', () => {
         timezone: 'Europe/Amsterdam',
         language: 'nl',
         phone: mobile,
+        consent: { ageAndPolicy: true, healthData: true },
       })
       .expect(409);
     expect(taken.body.error.fields).toEqual({ phone: 'taken' });
@@ -99,7 +100,7 @@ describe('contacts', () => {
 
     const stored = await prisma.phoneContact.findMany({ where: { userId: me.me.id } });
     expect(stored).toHaveLength(2);
-    expect(stored.every((c) => /^[0-9a-f]{64}$/.test(c.hash))).toBe(true);
+    expect(stored.every((c) => /^h1[0-9a-f]{62}$/.test(c.hash))).toBe(true);
     expect((await me.agent.get('/api/v1/friends/contacts')).body).toEqual({ saved: 2 });
 
     // The contact is suggested, and a request can be sent although they aren't discoverable.

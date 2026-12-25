@@ -1,4 +1,6 @@
 import type { Language } from '@pace/shared';
+import type { AppContext } from '../../context';
+import { toApi } from '../../lib/enums';
 
 interface ResetText {
   subject: string;
@@ -47,4 +49,100 @@ const RESET: Record<Language, ResetText> = {
 export function resetPasswordEmail(language: Language, name: string, link: string) {
   const t = RESET[language];
   return { subject: t.subject, text: t.body(name, link) };
+}
+
+type Notice = 'passwordChanged' | 'emailChanged';
+
+// Sent after a change, so the owner notices when someone else made it.
+const NOTICES: Record<Language, Record<Notice, [subject: string, text: string]>> = {
+  en: {
+    passwordChanged: [
+      'Your Grindlog password was changed',
+      "The password of your account was just changed.\n\nWasn't this you? Then choose a new password right away with “Forgot your password?” on the login page.",
+    ],
+    emailChanged: [
+      'Your Grindlog email address was changed',
+      "Your account now uses a different email address. This address no longer works for logging in.\n\nWasn't this you? Then reply to this email right away.",
+    ],
+  },
+  nl: {
+    passwordChanged: [
+      'Je Grindlog-wachtwoord is gewijzigd',
+      'Het wachtwoord van je account is zojuist gewijzigd.\n\nWas jij dit niet? Kies dan meteen een nieuw wachtwoord via “Wachtwoord vergeten?” op de inlogpagina.',
+    ],
+    emailChanged: [
+      'Je Grindlog-e-mailadres is gewijzigd',
+      'Je account gebruikt nu een ander e-mailadres. Met dit adres kun je niet meer inloggen.\n\nWas jij dit niet? Beantwoord dan meteen deze e-mail.',
+    ],
+  },
+  de: {
+    passwordChanged: [
+      'Dein Grindlog-Passwort wurde geändert',
+      'Das Passwort deines Kontos wurde gerade geändert.\n\nWarst du das nicht? Dann wähle sofort über „Passwort vergessen?“ auf der Anmeldeseite ein neues.',
+    ],
+    emailChanged: [
+      'Deine Grindlog-E-Mail-Adresse wurde geändert',
+      'Dein Konto verwendet jetzt eine andere E-Mail-Adresse. Mit dieser Adresse kannst du dich nicht mehr anmelden.\n\nWarst du das nicht? Dann antworte sofort auf diese E-Mail.',
+    ],
+  },
+  fr: {
+    passwordChanged: [
+      'Ton mot de passe Grindlog a été modifié',
+      "Le mot de passe de ton compte vient d'être modifié.\n\nCe n'était pas toi ? Choisis tout de suite un nouveau mot de passe via « Mot de passe oublié ? » sur la page de connexion.",
+    ],
+    emailChanged: [
+      'Ton adresse e-mail Grindlog a été modifiée',
+      "Ton compte utilise maintenant une autre adresse e-mail. Cette adresse ne permet plus de se connecter.\n\nCe n'était pas toi ? Réponds tout de suite à cet e-mail.",
+    ],
+  },
+  pt: {
+    passwordChanged: [
+      'A tua palavra-passe do Grindlog foi alterada',
+      'A palavra-passe da tua conta acabou de ser alterada.\n\nNão foste tu? Escolhe já uma nova em “Esqueceste-te da palavra-passe?” na página de início de sessão.',
+    ],
+    emailChanged: [
+      'O teu e-mail do Grindlog foi alterado',
+      'A tua conta usa agora outro endereço de e-mail. Este endereço já não serve para iniciar sessão.\n\nNão foste tu? Responde já a este e-mail.',
+    ],
+  },
+  it: {
+    passwordChanged: [
+      'La tua password di Grindlog è stata cambiata',
+      'La password del tuo account è appena stata cambiata.\n\nNon sei stato tu? Scegli subito una nuova password con “Password dimenticata?” nella pagina di accesso.',
+    ],
+    emailChanged: [
+      'Il tuo indirizzo email di Grindlog è stato cambiato',
+      'Il tuo account ora usa un altro indirizzo email. Con questo indirizzo non puoi più accedere.\n\nNon sei stato tu? Rispondi subito a questa email.',
+    ],
+  },
+  es: {
+    passwordChanged: [
+      'Se ha cambiado tu contraseña de Grindlog',
+      'La contraseña de tu cuenta se acaba de cambiar.\n\n¿No has sido tú? Elige ahora mismo una nueva con “¿Has olvidado tu contraseña?” en la página de inicio de sesión.',
+    ],
+    emailChanged: [
+      'Se ha cambiado tu correo de Grindlog',
+      'Tu cuenta usa ahora otra dirección de correo. Con esta dirección ya no puedes iniciar sesión.\n\n¿No has sido tú? Responde ahora mismo a este correo.',
+    ],
+  },
+};
+
+/** Never fails: the change itself is already saved and answered. */
+export async function sendSecurityNotice(
+  ctx: AppContext,
+  userId: string,
+  notice: Notice,
+  to?: string,
+) {
+  try {
+    const user = await ctx.prisma.user.findUnique({
+      where: { id: userId },
+      select: { email: true, preferences: { select: { language: true } } },
+    });
+    if (!user) return;
+    const [subject, text] = NOTICES[toApi<Language>(user.preferences?.language ?? 'EN')][notice];
+    await ctx.mailer.send({ to: to ?? user.email, subject, text: `${text}\n\nGrindlog` });
+  } catch (err) {
+    ctx.logger.error({ code: (err as { code?: string })?.code }, 'Security email failed');
+  }
 }

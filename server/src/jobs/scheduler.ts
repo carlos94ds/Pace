@@ -1,6 +1,6 @@
 import type { AppContext } from '../context';
 import { processFileDeletions } from '../lib/file-deletions';
-import { pruneExpiredTokens } from './housekeeping';
+import { pruneExpiredTokens, upgradePhoneHashes } from './housekeeping';
 import { pruneNotifications } from '../modules/notifications/notifications.routes';
 import { generateDueReports } from '../modules/reports/generate';
 import { generateDuePeriodReports } from '../modules/reports/generate-period';
@@ -23,6 +23,7 @@ export function startScheduler(ctx: AppContext): () => void {
   };
   // Each job is independent: a failing one doesn't stop the others.
   const run = async () => {
+    await job('Phone hashes upgraded', () => upgradePhoneHashes(ctx.prisma));
     await job('Weekly reports generated', () => generateDueReports(ctx));
     await job('Monthly and yearly reports generated', () => generateDuePeriodReports(ctx));
     await job('Retried file deletions', () => processFileDeletions(ctx));

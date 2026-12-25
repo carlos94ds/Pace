@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { AppContext } from '../../context';
 import { Prisma } from '../../generated/prisma/client';
 import { HttpError } from '../../middleware/errors';
+import type { AccountLimits } from '../../middleware/limits';
 import { currentUserId, requireAuth } from '../../middleware/session';
 import { parseBody } from '../../middleware/validate';
 
@@ -17,7 +18,7 @@ const isUniqueViolation = (err: unknown) =>
   err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002';
 
 /** Sports and gyms that users pick from. */
-export function catalogRouter(ctx: AppContext): Router {
+export function catalogRouter(ctx: AppContext, limits: AccountLimits): Router {
   const router = Router();
   const { prisma } = ctx;
   router.use(requireAuth);
@@ -94,7 +95,7 @@ export function catalogRouter(ctx: AppContext): Router {
     res.json(gyms);
   });
 
-  router.post('/gyms', async (req, res) => {
+  router.post('/gyms', limits.newGym, async (req, res) => {
     const input = parseBody(createGymSchema, req);
     // The shared list is deduplicated by name + city (case-insensitive in MySQL).
     const existing = await prisma.gym.findFirst({ where: input, select: gymSelect });

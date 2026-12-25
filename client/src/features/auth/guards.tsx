@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet, useLocation, useSearchParams } from 'react-router';
 import { setTextSize, setTheme } from '../../lib/preferences';
+import { ConsentPage } from '../legal/ConsentPage';
 import { CurrentUserContext, useCurrentUser, useMe } from './session';
 
 /** Only internal paths, so a crafted ?next= can't send users to another site. */
@@ -50,7 +51,7 @@ export function RequireAuth() {
   }
   return (
     <CurrentUserContext value={me}>
-      <Outlet />
+      {me.consentRequired ? <ConsentPage /> : <Outlet />}
     </CurrentUserContext>
   );
 }

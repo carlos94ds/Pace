@@ -218,7 +218,15 @@ export function feedRouter(ctx: AppContext): Router {
         type: toDb(type),
       },
     });
-    res.json((await reactionSummaries(prisma, viewerId, targetType, [targetId]))(targetId));
+    // Taking back a reaction always works, but the counts are only for who may see the item.
+    const visible = await reactionOwner(viewerId, targetType, targetId).then(
+      () => [targetId],
+      (err: unknown) => {
+        if (err instanceof HttpError) return [];
+        throw err;
+      },
+    );
+    res.json((await reactionSummaries(prisma, viewerId, targetType, visible))(targetId));
   });
 
   /** The viewer's own achievements: the full catalogue with what has been earned. */

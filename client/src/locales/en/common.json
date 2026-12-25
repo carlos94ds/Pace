@@ -210,7 +210,9 @@
       "contactsSaved_one": "{{count}} number from your contacts is remembered (encrypted) for suggestions.",
       "contactsSaved_other": "{{count}} numbers from your contacts are remembered (encrypted) for suggestions.",
       "contactsNone": "No contacts of yours are remembered.",
-      "contactsForget": "Clear contacts"
+      "contactsForget": "Clear contacts",
+      "export": "Download my data",
+      "exportHelp": "Download everything Grindlog stores about you as one file."
     },
     "notifications": {
       "title": "Notifications",
@@ -227,7 +229,7 @@
     },
     "delete": {
       "title": "Delete account",
-      "description": "Permanently deletes your account, training data, reports, weight history and all uploaded photos. This can't be undone.",
+      "description": "Permanently deletes your account, training data, reports, weight history and all uploaded photos. This can't be undone. Everything disappears from backups within about 30 days.",
       "button": "Delete my account",
       "confirmTitle": "Delete your account?",
       "confirmText": "Everything is deleted immediately and permanently. Enter your password to confirm.",
@@ -253,7 +255,8 @@
       "not_found": "Not found.",
       "required": "This field is required.",
       "custom": "This value isn't valid.",
-      "invalid_value": "Choose a valid option."
+      "invalid_value": "Choose a valid option.",
+      "too_common": "This password is too easy to guess. Choose another one."
     },
     "fields": {
       "email": {
@@ -336,7 +339,8 @@
       "sport_in_use": "This sport is still used by trainings.",
       "limit_reached": "You've reached the maximum number of own sports.",
       "not_found": "This item no longer exists.",
-      "already_friends": "You are already friends."
+      "already_friends": "You are already friends.",
+      "consent_required": "Agree to the privacy policy first."
     }
   },
   "notFound": {
@@ -1387,5 +1391,16 @@
       "over": "You're training more than the taper asks. Cut back the next days.",
       "lowRecovery": "Your recovery is low: take an extra rest day."
     }
+  },
+  "consent": {
+    "title": "Your consent, please",
+    "subtitle": "Grindlog now has a privacy policy. Read it and tell us whether you agree to continue.",
+    "ageAndPolicy": "I'm {{age}} or older and have read the <policy>privacy policy</policy>.",
+    "healthData": "I agree that the health data I enter myself (such as weight, sleep, injuries and how my body feels) is used to make the app work for me.",
+    "required": "You can't use Grindlog without ticking this box.",
+    "submit": "Agree and continue",
+    "decline": "Don't agree? Then you can download your data and delete your account.",
+    "policyLink": "Privacy policy",
+    "withdraw": "You can withdraw your consent at any time by deleting your account. All your data is then erased."
   }
 }

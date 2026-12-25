@@ -1,6 +1,6 @@
 import { LANGUAGES, type Language } from '@pace/shared';
 import { useTranslation } from 'react-i18next';
-import { Outlet } from 'react-router';
+import { Link, Outlet } from 'react-router';
 import { Logo } from '../../components/Logo';
 import { LANGUAGE_NAMES } from '../../i18n';
 
@@ -26,6 +26,9 @@ export function AuthLayout() {
           ))}
         </select>
       </label>
+      <Link to="/privacy" className="mt-3 text-sm text-muted hover:underline">
+        {t('consent.policyLink')}
+      </Link>
     </div>
   );
 }

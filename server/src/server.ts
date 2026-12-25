@@ -32,7 +32,11 @@ const ctx: AppContext = {
     logger,
     production,
   ),
-  config: { appUrl: env.APP_URL.replace(/\/$/, ''), production },
+  config: {
+    appUrl: env.APP_URL.replace(/\/$/, ''),
+    production,
+    legal: { controller: env.PRIVACY_CONTROLLER, contact: env.PRIVACY_CONTACT },
+  },
 };
 
 const app = createApp(ctx, {
@@ -41,6 +45,7 @@ const app = createApp(ctx, {
   // Strict in production; locally, parallel end-to-end runs all come from one IP.
   authRateLimit: ctx.config.production ? 20 : 1000,
   apiRateLimit: ctx.config.production ? 300 : 10_000,
+  accountLimitScale: ctx.config.production ? 1 : 100,
 });
 
 const stopScheduler = startScheduler(ctx);

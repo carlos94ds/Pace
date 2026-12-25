@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import {
+  PRIVACY_VERSION,
   changeEmailSchema,
   changePasswordSchema,
+  consentSchema,
   deleteAccountSchema,
   updatePhoneSchema,
   updatePreferencesSchema,
@@ -17,9 +19,17 @@ import { toDb } from '../../lib/enums';
 import { queueFileDeletions, tryProcessFileDeletions } from '../../lib/file-deletions';
 import { withDeadlockRetry } from '../../lib/transactions';
 import { HttpError } from '../../middleware/errors';
-import { clearSessionCookie, currentUserId, requireAuth } from '../../middleware/session';
+import type { AccountLimits } from '../../middleware/limits';
+import {
+  clearSessionCookie,
+  currentUserId,
+  requireAuth,
+  requireConsent,
+} from '../../middleware/session';
 import { parseBody } from '../../middleware/validate';
+import { sendSecurityNotice } from '../auth/emails';
 import { AVATAR_MAX_BYTES, processAvatar } from './avatar';
+import { exportUserData } from './export';
 import { loadMe } from './me.mapper';
 
 const upload = multer({
@@ -27,24 +37,47 @@ const upload = multer({
   limits: { fileSize: AVATAR_MAX_BYTES, files: 1, fields: 0 },
 });
 
-export function meRouter(ctx: AppContext): Router {
+export function meRouter(ctx: AppContext, limits: AccountLimits): Router {
   const router = Router();
   const { prisma } = ctx;
   router.use(requireAuth);
 
-  async function requirePassword(userId: string, password: string) {
+  async function requirePassword(userId: string, password: string, field = 'password') {
     const user = await prisma.user.findUniqueOrThrow({
       where: { id: userId },
       select: { passwordHash: true },
     });
     if (!(await verifyPassword(user.passwordHash, password))) {
-      throw new HttpError(403, 'wrong_password', { password: 'wrong_password' });
+      throw new HttpError(403, 'wrong_password', { [field]: 'wrong_password' });
     }
   }
 
   router.get('/', async (req, res) => {
     res.json(await loadMe(prisma, currentUserId(req)));
   });
+
+  /** Agreeing to the (changed) privacy policy, for accounts from before it. */
+  router.post('/consent', async (req, res) => {
+    const userId = currentUserId(req);
+    parseBody(consentSchema, req);
+    await prisma.user.update({
+      where: { id: userId },
+      data: { consentVersion: PRIVACY_VERSION, consentAt: new Date() },
+    });
+    res.json(await loadMe(prisma, userId));
+  });
+
+  /** Everything stored about the user, as a file. */
+  router.get('/export', limits.exportData, async (req, res) => {
+    const data = await exportUserData(prisma, currentUserId(req));
+    res.setHeader('Content-Disposition', 'attachment; filename="grindlog-data.json"');
+    res.json(data);
+  });
+
+  // Until the user agrees, only the routes above and deleting the account work.
+  router.use((req, res, next) =>
+    req.method === 'DELETE' && req.path === '/' ? next() : requireConsent(req, res, next),
+  );
 
   router.patch('/profile', async (req, res) => {
     const userId = currentUserId(req);
@@ -84,21 +117,23 @@ export function meRouter(ctx: AppContext): Router {
       ...(trainingLevel && { trainingLevel: toDb(trainingLevel) }),
     };
 
-    await prisma.$transaction(async (tx) => {
-      await tx.userProfile.update({ where: { userId }, data });
-      if (sportIds) {
-        await tx.userSport.deleteMany({ where: { userId } });
-        await tx.userSport.createMany({
-          data: [...new Set(sportIds)].map((sportId) => ({ userId, sportId })),
-        });
-      }
-      if (uniqueGymIds) {
-        await tx.userGym.deleteMany({ where: { userId } });
-        await tx.userGym.createMany({
-          data: uniqueGymIds.map((gymId, position) => ({ userId, gymId, position })),
-        });
-      }
-    });
+    await withDeadlockRetry(() =>
+      prisma.$transaction(async (tx) => {
+        await tx.userProfile.update({ where: { userId }, data });
+        if (sportIds) {
+          await tx.userSport.deleteMany({ where: { userId } });
+          await tx.userSport.createMany({
+            data: [...new Set(sportIds)].map((sportId) => ({ userId, sportId })),
+          });
+        }
+        if (uniqueGymIds) {
+          await tx.userGym.deleteMany({ where: { userId } });
+          await tx.userGym.createMany({
+            data: uniqueGymIds.map((gymId, position) => ({ userId, gymId, position })),
+          });
+        }
+      }),
+    );
     res.json(await loadMe(prisma, userId));
   });
 
@@ -143,14 +178,33 @@ export function meRouter(ctx: AppContext): Router {
     res.json(await loadMe(prisma, userId));
   });
 
-  router.put('/email', async (req, res) => {
+  router.put('/email', limits.confirmPassword, async (req, res) => {
     const userId = currentUserId(req);
     const { email, password } = parseBody(changeEmailSchema, req);
     await requirePassword(userId, password);
     const owner = await prisma.user.findUnique({ where: { email }, select: { id: true } });
     if (owner && owner.id !== userId) throw new HttpError(409, 'conflict', { email: 'taken' });
-    await prisma.user.update({ where: { id: userId }, data: { email, emailVerifiedAt: null } });
+    const before = await prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { email: true },
+    });
+    try {
+      await withDeadlockRetry(() =>
+        prisma.$transaction([
+          prisma.user.update({ where: { id: userId }, data: { email, emailVerifiedAt: null } }),
+          // Links already sent to the old address stop working.
+          prisma.passwordResetToken.deleteMany({ where: { userId, usedAt: null } }),
+        ]),
+      );
+    } catch (err) {
+      // Someone else took the address at the same moment.
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002')
+        throw new HttpError(409, 'conflict', { email: 'taken' });
+      throw err;
+    }
     res.json(await loadMe(prisma, userId));
+    // To the old address: the owner hears about it even if a thief made the change.
+    if (before.email !== email) await sendSecurityNotice(ctx, userId, 'emailChanged', before.email);
   });
 
   /** Sets, changes or (with null) removes the phone number. */
@@ -175,21 +229,24 @@ export function meRouter(ctx: AppContext): Router {
     res.json(await loadMe(prisma, userId));
   });
 
-  router.put('/password', async (req, res) => {
+  router.put('/password', limits.confirmPassword, async (req, res) => {
     const userId = currentUserId(req);
     const { currentPassword, newPassword } = parseBody(changePasswordSchema, req);
-    await requirePassword(userId, currentPassword).catch(() => {
-      throw new HttpError(403, 'wrong_password', { currentPassword: 'wrong_password' });
-    });
-    await prisma.$transaction([
-      prisma.user.update({
-        where: { id: userId },
-        data: { passwordHash: await hashPassword(newPassword) },
-      }),
-      // Other devices are logged out; this one stays logged in.
-      prisma.authSession.deleteMany({ where: { userId, id: { not: req.auth!.sessionId } } }),
-    ]);
+    await requirePassword(userId, currentPassword, 'currentPassword');
+    const passwordHash = await hashPassword(newPassword);
+    await withDeadlockRetry(() =>
+      prisma.$transaction([
+        prisma.user.update({
+          where: { id: userId },
+          data: { passwordHash },
+        }),
+        prisma.passwordResetToken.deleteMany({ where: { userId, usedAt: null } }),
+        // Other devices are logged out; this one stays logged in.
+        prisma.authSession.deleteMany({ where: { userId, id: { not: req.auth!.sessionId } } }),
+      ]),
+    );
     res.status(204).end();
+    await sendSecurityNotice(ctx, userId, 'passwordChanged');
   });
 
   router.post('/avatar', upload.single('avatar'), async (req, res) => {
@@ -204,10 +261,12 @@ export function meRouter(ctx: AppContext): Router {
       where: { userId },
       select: { avatarKey: true },
     });
-    await prisma.$transaction(async (tx) => {
-      await tx.userProfile.update({ where: { userId }, data: { avatarKey: key } });
-      if (old.avatarKey) await queueFileDeletions(tx, [old.avatarKey]);
-    });
+    await withDeadlockRetry(() =>
+      prisma.$transaction(async (tx) => {
+        await tx.userProfile.update({ where: { userId }, data: { avatarKey: key } });
+        if (old.avatarKey) await queueFileDeletions(tx, [old.avatarKey]);
+      }),
+    );
     if (old.avatarKey) await tryProcessFileDeletions(ctx, [old.avatarKey]);
     res.json(await loadMe(prisma, userId));
   });
@@ -219,17 +278,19 @@ export function meRouter(ctx: AppContext): Router {
       select: { avatarKey: true },
     });
     if (avatarKey) {
-      await prisma.$transaction(async (tx) => {
-        await tx.userProfile.update({ where: { userId }, data: { avatarKey: null } });
-        await queueFileDeletions(tx, [avatarKey]);
-      });
+      await withDeadlockRetry(() =>
+        prisma.$transaction(async (tx) => {
+          await tx.userProfile.update({ where: { userId }, data: { avatarKey: null } });
+          await queueFileDeletions(tx, [avatarKey]);
+        }),
+      );
       await tryProcessFileDeletions(ctx, [avatarKey]);
     }
     res.json(await loadMe(prisma, userId));
   });
 
   /** Deletes the account, all its data (database cascade) and all its files. */
-  router.delete('/', async (req, res) => {
+  router.delete('/', limits.confirmPassword, async (req, res) => {
     const userId = currentUserId(req);
     const { password } = parseBody(deleteAccountSchema, req);
     await requirePassword(userId, password);

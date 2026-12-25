@@ -1,0 +1,89 @@
+{
+  "title": "Datenschutzerklärung",
+  "updated": "Zuletzt geändert am {{date}}",
+  "intro": "Hier liest du, welche Daten Grindlog speichert, warum, und welche Rechte du hast.",
+  "sections": [
+    {
+      "title": "Wer ist verantwortlich?",
+      "text": [
+        "{{controller}} ist für deine Daten in Grindlog verantwortlich. Fragen oder ein Anliegen? Schreib an {{contact}}."
+      ]
+    },
+    {
+      "title": "Welche Daten speichern wir?",
+      "list": [
+        "Konto: E-Mail-Adresse, Vorname, Benutzername, Zeitzone, Sprache und dein Passwort (nur als unlesbarer Hash).",
+        "Wenn du sie angibst: Telefonnummer, Profilbild, Bio, Größe, Ziele, Sportarten und Gyms.",
+        "Training: dein Plan, Trainings, verpasste Trainings, Techniken, Wettkämpfe, Ziele, Berichte und Erfolge.",
+        "Gesundheit: Gewicht, Foto deiner Waage, Schlaf, Energie, Verletzungen, dein Körpergefühl und was du dazu schreibst.",
+        "Soziales: Freunde, Anfragen und Reaktionen.",
+        "Anmeldung: Browsertyp und Zeitpunkt der Anmeldung. Unser Hosting-Anbieter verarbeitet auch deine IP-Adresse, um die App bereitzustellen und Missbrauch zu verhindern."
+      ]
+    },
+    {
+      "title": "Warum dürfen wir das?",
+      "list": [
+        "Um die App bereitzustellen, für die du dich anmeldest (Vertragserfüllung).",
+        "Gesundheitsdaten: nur mit deiner ausdrücklichen Einwilligung.",
+        "Sicherheit, Schutz vor Missbrauch und Kontaktvorschläge: unser berechtigtes Interesse.",
+        "Wir verkaufen deine Daten nicht, zeigen keine Werbung und nutzen keine Tracker. Berichte werden nach festen Regeln berechnet; es gibt keine automatischen Entscheidungen mit Folgen für dich."
+      ]
+    },
+    {
+      "title": "Was sehen andere?",
+      "text": [
+        "Freunde sehen standardmäßig dein Profil, deine Trainingsaktivität, Streaks und Erfolge. Wochenbericht und Gewicht sind standardmäßig privat. Verletzungen, Schlaf und Waagenfotos werden nie mit anderen Nutzern geteilt. Bewertung, Energie und Reflexion eines einzelnen Trainings kannst du selbst teilen.",
+        "Andere Nutzer können dich nur über deinen Namen finden, wenn du das selbst einschaltest. Gibst du deine Telefonnummer an, bekommen Menschen, die deine Nummer haben, dich als Vorschlag. Sie sehen dann nur Benutzername, Vorname und Profilbild. All das stellst du unter Einstellungen, Privatsphäre ein."
+      ]
+    },
+    {
+      "title": "Kontakte aus deinem Telefon",
+      "text": [
+        "Nur wenn du das möchtest, vergleichen wir Telefonnummern aus deinen Kontakten mit denen von Nutzern. Wir speichern sie als Hash mit einem geheimen Schlüssel, nicht als lesbare Nummer, und nutzen sie nur für Vorschläge. Du kannst sie jederzeit in den Einstellungen löschen. Deine Nummer steht in den Kontakten von jemandem und du willst das nicht? Schreib uns."
+      ]
+    },
+    {
+      "title": "Wer verarbeitet Daten für uns?",
+      "list": [
+        "Railway: Hosting, Datenbank und Fotospeicher, auf Servern in der EU.",
+        "GitHub: erstellt jede Nacht die Sicherung der Datenbank. Sie läuft dabei kurz über Server von GitHub, die außerhalb der EU stehen können.",
+        "Google (Gmail): verschickt E-Mails, etwa einen Link für ein neues Passwort.",
+        "Das sind amerikanische Unternehmen. Für Übermittlungen außerhalb der EU gelten der EU-US-Datenschutzrahmen oder die Standardvertragsklauseln der Europäischen Kommission."
+      ]
+    },
+    {
+      "title": "Wie lange speichern wir sie?",
+      "list": [
+        "Deine Daten: bis du sie oder dein Konto löschst.",
+        "Wenn du dein Konto löschst, entfernen wir alles sofort aus der App. Aus Sicherungen verschwindet es innerhalb von etwa 30 Tagen.",
+        "Anmeldesitzungen: bis zu 30 Tage ohne Nutzung und nie länger als 180 Tage.",
+        "Gelesene Mitteilungen: 90 Tage."
+      ]
+    },
+    {
+      "title": "Cookies",
+      "text": [
+        "Wir verwenden ein notwendiges Cookie, damit du angemeldet bleibst. Sprache, Design und Textgröße speichern wir in deinem Browser. Sonst nichts, deshalb ist kein Cookie-Banner nötig."
+      ]
+    },
+    {
+      "title": "Wie schützen wir sie?",
+      "text": [
+        "Alle Verbindungen sind verschlüsselt, Passwörter und Anmeldecodes speichern wir nur als Hash, und Fotos liegen in einem geschlossenen Speicher. Standortdaten entfernen wir aus jedem Foto. Kein System ist ganz ohne Risiko. Geht etwas schief, das dich betrifft, melden wir es, wie das Gesetz es verlangt."
+      ]
+    },
+    {
+      "title": "Deine Rechte",
+      "text": [
+        "Du kannst deine Daten in der App einsehen, berichtigen, herunterladen und löschen. Du kannst auch widersprechen, eine Einschränkung verlangen und deine Einwilligung widerrufen, indem du dein Konto löschst. Schreib an {{contact}}, wenn etwas nicht klappt; du bekommst innerhalb eines Monats Antwort.",
+        "Bist du nicht einverstanden? Dann kannst du dich bei der niederländischen Datenschutzbehörde (autoriteitpersoonsgegevens.nl) oder der Behörde in deinem Land beschweren."
+      ]
+    },
+    {
+      "title": "Alter und Änderungen",
+      "text": [
+        "Grindlog ist für Menschen ab 16 Jahren. Ändert sich etwas Wichtiges an dieser Erklärung, bitten wir dich in der App erneut um Zustimmung."
+      ]
+    }
+  ]
+}

@@ -17,6 +17,7 @@ import { z } from 'zod';
 import type { AppContext } from '../../context';
 import { Prisma } from '../../generated/prisma/client';
 import { HttpError } from '../../middleware/errors';
+import type { AccountLimits } from '../../middleware/limits';
 import { currentUserId, requireAuth } from '../../middleware/session';
 import { parseBody } from '../../middleware/validate';
 import { phoneHash } from '../../lib/crypto';
@@ -32,6 +33,8 @@ import { publicUserSelect, toPublicUser } from './mappers';
 
 /** Open requests one user may have sent, against spam. */
 const MAX_OUTGOING = 50;
+/** Remembered numbers per user: more than any real address book. */
+const MAX_SAVED_CONTACTS = 5000;
 
 const idParam = (req: Request, key = 'id') => {
   const parsed = z.uuid().safeParse(req.params[key]);
@@ -39,7 +42,7 @@ const idParam = (req: Request, key = 'id') => {
   return parsed.data;
 };
 
-export function friendsRouter(ctx: AppContext): Router {
+export function friendsRouter(ctx: AppContext, limits: AccountLimits): Router {
   const router = Router();
   const { prisma } = ctx;
   router.use(requireAuth);
@@ -260,7 +263,7 @@ export function friendsRouter(ctx: AppContext): Router {
    * Matches phone numbers from the viewer's address book with Grindlog accounts. The numbers
    * are kept as hashes so new accounts show up as suggestions later; never as readable numbers.
    */
-  router.post('/friends/contacts', async (req, res) => {
+  router.post('/friends/contacts', limits.contacts, async (req, res) => {
     const viewerId = currentUserId(req);
     const { phones } = parseBody(contactsUploadSchema, req);
     const hashes = [
@@ -272,6 +275,10 @@ export function friendsRouter(ctx: AppContext): Router {
       ),
     ];
     if (hashes.length) {
+      const saved = await prisma.phoneContact.count({
+        where: { userId: viewerId, hash: { notIn: hashes } },
+      });
+      if (saved + hashes.length > MAX_SAVED_CONTACTS) throw new HttpError(409, 'limit_reached');
       await prisma.phoneContact.createMany({
         data: hashes.map((hash) => ({ userId: viewerId, hash })),
         skipDuplicates: true,

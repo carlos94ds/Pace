@@ -1,0 +1,89 @@
+{
+  "title": "Política de privacidad",
+  "updated": "Última modificación: {{date}}",
+  "intro": "Aquí te explicamos qué datos guarda Grindlog, por qué, y qué derechos tienes.",
+  "sections": [
+    {
+      "title": "¿Quién es responsable?",
+      "text": [
+        "{{controller}} es responsable de tus datos en Grindlog. ¿Preguntas o una solicitud? Escribe a {{contact}}."
+      ]
+    },
+    {
+      "title": "¿Qué datos guardamos?",
+      "list": [
+        "Cuenta: correo electrónico, nombre, nombre de usuario, zona horaria, idioma y tu contraseña (solo como hash ilegible).",
+        "Si los indicas: teléfono, foto de perfil, bio, altura, objetivos, deportes y gimnasios.",
+        "Entrenamiento: tu horario, entrenamientos, entrenamientos perdidos, técnicas, competiciones, objetivos, informes y logros.",
+        "Salud: peso, foto de tu báscula, sueño, energía, lesiones, cómo sientes el cuerpo y lo que escribes sobre ello.",
+        "Social: amigos, solicitudes y reacciones.",
+        "Inicio de sesión: el tipo de navegador y cuándo entraste. Nuestro proveedor de alojamiento también trata tu dirección IP para ofrecer la aplicación y evitar abusos."
+      ]
+    },
+    {
+      "title": "¿Por qué podemos hacerlo?",
+      "list": [
+        "Para ofrecerte la aplicación en la que te registras (ejecución del contrato).",
+        "Datos de salud: solo con tu consentimiento explícito.",
+        "Seguridad, prevención de abusos y sugerencias de contactos: nuestro interés legítimo.",
+        "No vendemos tus datos, no mostramos anuncios y no usamos rastreadores. Los informes siguen reglas fijas; no se toman decisiones automáticas con consecuencias para ti."
+      ]
+    },
+    {
+      "title": "¿Qué ven los demás?",
+      "text": [
+        "Por defecto, tus amigos ven tu perfil, actividad, rachas y logros. Tu informe semanal y tu peso son privados por defecto. Las lesiones, el sueño y las fotos de la báscula nunca se comparten con otros usuarios. Puedes elegir compartir la valoración, la energía y la reflexión de un entrenamiento concreto.",
+        "Otros usuarios solo pueden encontrarte por tu nombre si tú lo activas. Si indicas tu número de teléfono, quienes lo tengan te recibirán como sugerencia. Solo ven tu nombre de usuario, tu nombre y tu foto. Todo esto se ajusta en Ajustes, Privacidad."
+      ]
+    },
+    {
+      "title": "Contactos de tu teléfono",
+      "text": [
+        "Solo si tú lo eliges, comparamos números de tus contactos con los de los usuarios. Los guardamos como hash con una clave secreta, no como número legible, y solo para sugerencias. Puedes borrarlos cuando quieras en los ajustes. ¿Tu número está en los contactos de alguien y no quieres? Escríbenos."
+      ]
+    },
+    {
+      "title": "¿Quién trata datos por nosotros?",
+      "list": [
+        "Railway: alojamiento, base de datos y almacenamiento de fotos, en servidores de la UE.",
+        "GitHub: hace cada noche la copia de seguridad de la base de datos. Pasa brevemente por servidores de GitHub, que pueden estar fuera de la UE.",
+        "Google (Gmail): envía correos, como un enlace para una nueva contraseña.",
+        "Son empresas estadounidenses. Las transferencias fuera de la UE están cubiertas por el Marco de Privacidad de Datos UE-EE. UU. o las cláusulas contractuales tipo de la Comisión Europea."
+      ]
+    },
+    {
+      "title": "¿Cuánto tiempo?",
+      "list": [
+        "Tus datos: hasta que los elimines o elimines tu cuenta.",
+        "Al eliminar tu cuenta borramos todo de la aplicación al momento. De las copias de seguridad desaparece en unos 30 días.",
+        "Sesiones: hasta 30 días sin uso y nunca más de 180 días.",
+        "Notificaciones leídas: 90 días."
+      ]
+    },
+    {
+      "title": "Cookies",
+      "text": [
+        "Usamos una sola cookie necesaria para mantener tu sesión. Tu idioma, tema y tamaño de texto se guardan en tu navegador. Nada más, así que no hace falta un aviso de cookies."
+      ]
+    },
+    {
+      "title": "¿Cómo los protegemos?",
+      "text": [
+        "Todas las conexiones están cifradas, las contraseñas y los códigos de sesión se guardan solo como hash, y las fotos están en un almacenamiento cerrado. Quitamos la ubicación de cada foto. Ningún sistema está libre de riesgo. Si algo sale mal y te afecta, lo comunicamos como exige la ley."
+      ]
+    },
+    {
+      "title": "Tus derechos",
+      "text": [
+        "Puedes consultar, corregir, descargar y eliminar tus datos en la aplicación. También puedes oponerte, pedir la limitación y retirar tu consentimiento eliminando tu cuenta. Escribe a {{contact}} si algo no funciona; tendrás respuesta en un mes.",
+        "¿No estás de acuerdo? Puedes reclamar ante la autoridad neerlandesa (autoriteitpersoonsgegevens.nl) o la de tu país."
+      ]
+    },
+    {
+      "title": "Edad y cambios",
+      "text": [
+        "Grindlog es para personas de 16 años o más. Si cambia algo importante en esta política, volvemos a pedir tu acuerdo en la aplicación."
+      ]
+    }
+  ]
+}

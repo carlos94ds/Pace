@@ -43,6 +43,7 @@ describe('phoneSchema', () => {
       username: 'abc',
       timezone: 'Europe/Amsterdam',
       language: 'nl',
+      consent: { ageAndPolicy: true, healthData: true },
     };
     expect(registerSchema.parse(base).phone).toBeUndefined();
     expect(registerSchema.parse({ ...base, phone: '06 12345678' }).phone).toBe('+31612345678');

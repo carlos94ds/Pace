@@ -27,16 +27,25 @@
     "@eslint/js": "^10.0.0",
     "@playwright/test": "^1.65.0",
     "concurrently": "^10.0.6",
-    "eslint": "^10.14.0",
+    "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.0.0",
     "prettier": "^3.9.10",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.72.1"
+    "typescript-eslint": "^8.77.0"
   },
   "allowScripts": {
     "@prisma/engines@7.10.1": true,
     "esbuild@0.28.2": true,
     "prisma@7.10.1": true
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.2",
+    "prisma": {
+      "mysql2": "3.25.0"
+    },
+    "@prisma/config": {
+      "effect": "3.22.6"
+    }
   }
 }

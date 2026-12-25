@@ -1,5 +1,6 @@
 export * from './auth';
 export * from './health';
+export * from './legal';
 export * from './preferences';
 export * from './profile';
 export * from './dates';
