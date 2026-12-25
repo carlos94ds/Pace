@@ -210,7 +210,9 @@
       "contactsSaved_one": "{{count}} Nummer aus deinen Kontakten wird (verschlüsselt) für Vorschläge gespeichert.",
       "contactsSaved_other": "{{count}} Nummern aus deinen Kontakten werden (verschlüsselt) für Vorschläge gespeichert.",
       "contactsNone": "Es sind keine Kontakte von dir gespeichert.",
-      "contactsForget": "Kontakte löschen"
+      "contactsForget": "Kontakte löschen",
+      "export": "Meine Daten herunterladen",
+      "exportHelp": "Lade alles, was Grindlog über dich speichert, als eine Datei herunter."
     },
     "notifications": {
       "title": "Benachrichtigungen",
@@ -227,7 +229,7 @@
     },
     "delete": {
       "title": "Konto löschen",
-      "description": "Löscht dein Konto, deine Trainingsdaten, Berichte, deinen Gewichtsverlauf und alle hochgeladenen Fotos endgültig. Das kann nicht rückgängig gemacht werden.",
+      "description": "Löscht dein Konto, deine Trainingsdaten, Berichte, deinen Gewichtsverlauf und alle hochgeladenen Fotos endgültig. Das kann nicht rückgängig gemacht werden. Aus Sicherungen verschwindet alles innerhalb von etwa 30 Tagen.",
       "button": "Mein Konto löschen",
       "confirmTitle": "Konto löschen?",
       "confirmText": "Alles wird sofort und endgültig gelöscht. Gib zur Bestätigung dein Passwort ein.",
@@ -253,7 +255,8 @@
       "not_found": "Nicht gefunden.",
       "required": "Dieses Feld ist erforderlich.",
       "custom": "Dieser Wert ist ungültig.",
-      "invalid_value": "Wähle eine gültige Option."
+      "invalid_value": "Wähle eine gültige Option.",
+      "too_common": "Dieses Passwort ist zu leicht zu erraten. Wähle ein anderes."
     },
     "fields": {
       "email": {
@@ -336,7 +339,8 @@
       "sport_in_use": "Diese Sportart wird noch in Trainings verwendet.",
       "limit_reached": "Du hast die maximale Anzahl eigener Sportarten erreicht.",
       "not_found": "Dieser Eintrag existiert nicht mehr.",
-      "already_friends": "Ihr seid bereits befreundet."
+      "already_friends": "Ihr seid bereits befreundet.",
+      "consent_required": "Stimme zuerst der Datenschutzerklärung zu."
     }
   },
   "notFound": {
@@ -1387,5 +1391,16 @@
       "over": "Du trainierst mehr, als das Tapering verlangt. Fahr in den nächsten Tagen zurück.",
       "lowRecovery": "Deine Erholung ist niedrig: mach einen zusätzlichen Ruhetag."
     }
+  },
+  "consent": {
+    "title": "Deine Einwilligung",
+    "subtitle": "Grindlog hat jetzt eine Datenschutzerklärung. Lies sie und sag uns, ob du einverstanden bist, dann geht es weiter.",
+    "ageAndPolicy": "Ich bin {{age}} Jahre oder älter und habe die <policy>Datenschutzerklärung</policy> gelesen.",
+    "healthData": "Ich willige ein, dass die Gesundheitsdaten, die ich selbst eingebe (wie Gewicht, Schlaf, Verletzungen und mein Körpergefühl), verwendet werden, damit die App für mich funktioniert.",
+    "required": "Ohne dieses Häkchen kannst du Grindlog nicht nutzen.",
+    "submit": "Zustimmen und weiter",
+    "decline": "Nicht einverstanden? Dann kannst du deine Daten herunterladen und dein Konto löschen.",
+    "policyLink": "Datenschutzerklärung",
+    "withdraw": "Du kannst deine Einwilligung jederzeit widerrufen, indem du dein Konto löschst. Alle deine Daten werden dann gelöscht."
   }
 }

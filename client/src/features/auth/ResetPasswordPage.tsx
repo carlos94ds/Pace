@@ -12,9 +12,12 @@ import { AuthHeading } from './AuthLayout';
 // Read once, then removed from the address bar so it doesn't linger in history.
 function takeToken(): string {
   const url = new URL(window.location.href);
-  const token = url.searchParams.get('token') ?? '';
+  // After the # the token never reaches a server; links from before used ?token=.
+  const token =
+    new URLSearchParams(url.hash.slice(1)).get('token') ?? url.searchParams.get('token') ?? '';
   if (token) {
     url.searchParams.delete('token');
+    url.hash = '';
     window.history.replaceState(window.history.state, '', url);
   }
   return token;

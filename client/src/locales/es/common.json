@@ -210,7 +210,9 @@
       "contactsSaved_one": "Se guarda {{count}} número de tus contactos (cifrado) para sugerencias.",
       "contactsSaved_other": "Se guardan {{count}} números de tus contactos (cifrados) para sugerencias.",
       "contactsNone": "No se guarda ningún contacto tuyo.",
-      "contactsForget": "Borrar contactos"
+      "contactsForget": "Borrar contactos",
+      "export": "Descargar mis datos",
+      "exportHelp": "Descarga en un solo archivo todo lo que Grindlog guarda sobre ti."
     },
     "notifications": {
       "title": "Notificaciones",
@@ -227,7 +229,7 @@
     },
     "delete": {
       "title": "Eliminar cuenta",
-      "description": "Elimina de forma permanente tu cuenta, datos de entrenamiento, informes, historial de peso y todas las fotos subidas. No se puede deshacer.",
+      "description": "Elimina de forma permanente tu cuenta, datos de entrenamiento, informes, historial de peso y todas las fotos subidas. No se puede deshacer. De las copias de seguridad todo desaparece en unos 30 días.",
       "button": "Eliminar mi cuenta",
       "confirmTitle": "¿Eliminar tu cuenta?",
       "confirmText": "Todo se elimina al momento y para siempre. Introduce tu contraseña para confirmar.",
@@ -253,7 +255,8 @@
       "not_found": "No encontrado.",
       "required": "Este campo es obligatorio.",
       "custom": "Este valor no es válido.",
-      "invalid_value": "Elige una opción válida."
+      "invalid_value": "Elige una opción válida.",
+      "too_common": "Esta contraseña es demasiado fácil de adivinar. Elige otra."
     },
     "fields": {
       "email": {
@@ -336,7 +339,8 @@
       "sport_in_use": "Este deporte todavía se usa en entrenamientos.",
       "limit_reached": "Has alcanzado el número máximo de deportes propios.",
       "not_found": "Este elemento ya no existe.",
-      "already_friends": "Ya sois amigos."
+      "already_friends": "Ya sois amigos.",
+      "consent_required": "Acepta primero la política de privacidad."
     }
   },
   "notFound": {
@@ -1387,5 +1391,16 @@
       "over": "Entrenas más de lo que pide la puesta a punto. Baja el ritmo los próximos días.",
       "lowRecovery": "Tu recuperación es baja: toma un día de descanso extra."
     }
+  },
+  "consent": {
+    "title": "Tu consentimiento",
+    "subtitle": "Grindlog tiene ahora una política de privacidad. Léela y dinos si estás de acuerdo para continuar.",
+    "ageAndPolicy": "Tengo {{age}} años o más y he leído la <policy>política de privacidad</policy>.",
+    "healthData": "Acepto que los datos de salud que introduzco yo (como peso, sueño, lesiones y cómo siento el cuerpo) se usen para que la aplicación funcione para mí.",
+    "required": "Sin marcar esta casilla no puedes usar Grindlog.",
+    "submit": "Aceptar y continuar",
+    "decline": "¿No estás de acuerdo? Puedes descargar tus datos y eliminar tu cuenta.",
+    "policyLink": "Política de privacidad",
+    "withdraw": "Puedes retirar tu consentimiento en cualquier momento eliminando tu cuenta. Entonces se borran todos tus datos."
   }
 }

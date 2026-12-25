@@ -9,14 +9,14 @@ afterAll(cleanupTestUsers);
 
 describe('registration', () => {
   it('creates an account with private-by-default settings and logs in', async () => {
-    const { agent, user } = await registeredAgent(app);
+    const { agent, user } = await registeredAgent(app, { discoverable: false });
     const me = (await agent.get('/api/v1/me').expect(200)).body;
 
     expect(me.email).toBe(user.email);
     expect(me.profile).toMatchObject({ username: user.username, firstName: 'Test' });
     expect(me.phone).toBeNull();
     expect(me.privacy).toEqual({
-      discoverable: true,
+      discoverable: false,
       findableByPhone: true,
       profile: 'friends',
       activity: 'friends',

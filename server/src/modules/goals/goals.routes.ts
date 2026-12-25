@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { AppContext } from '../../context';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import { toApi, toDb } from '../../lib/enums';
+import { withDeadlockRetry } from '../../lib/transactions';
 import { HttpError } from '../../middleware/errors';
 import { currentUserId, requireAuth } from '../../middleware/session';
 import { parseBody } from '../../middleware/validate';
@@ -106,16 +107,18 @@ export function goalsRouter(ctx: AppContext): Router {
     const current = await prisma.weeklyGoal.findFirst({ where: { id, userId, archivedAt: null } });
     if (!current) throw new HttpError(404, 'not_found');
     await checkGoal(prisma, userId, input, id);
-    const row = await prisma.$transaction(async (tx) => {
-      await tx.weeklyGoal.update({
-        where: { id },
-        data: { active: false, archivedAt: new Date() },
-      });
-      return tx.weeklyGoal.create({
-        data: { userId, type: dbType(input.type), target: input.target, sportId: input.sportId },
-        select: goalSelect,
-      });
-    });
+    const row = await withDeadlockRetry(() =>
+      prisma.$transaction(async (tx) => {
+        await tx.weeklyGoal.update({
+          where: { id },
+          data: { active: false, archivedAt: new Date() },
+        });
+        return tx.weeklyGoal.create({
+          data: { userId, type: dbType(input.type), target: input.target, sportId: input.sportId },
+          select: goalSelect,
+        });
+      }),
+    );
     await tryAwardAchievements(ctx, userId);
     res.json(toGoal(row));
   });

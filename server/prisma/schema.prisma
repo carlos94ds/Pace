@@ -116,9 +116,12 @@ model User {
   passwordHash    String    @db.VarChar(255)
   /// Optional, international form ("+31612345678"). Never shown to anyone but the user.
   phone           String?   @unique @db.VarChar(20)
-  /// SHA-256 of `phone`, compared with the hashes in PhoneContact.
+  /// Keyed hash of `phone` (see lib/crypto.ts), compared with the hashes in PhoneContact.
   phoneHash       String?   @unique @db.Char(64)
   emailVerifiedAt DateTime?
+  /// Version of the privacy policy the user agreed to (see shared/src/legal.ts), and when.
+  consentVersion  String?   @db.VarChar(20)
+  consentAt       DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
@@ -199,7 +202,7 @@ model PasswordResetToken {
 model PrivacySettings {
   userId                 String     @id @db.Char(36)
   // Search and suggestions only ever show username, first name and avatar.
-  discoverable           Boolean    @default(true)
+  discoverable           Boolean    @default(false)
   // People who have the user's phone number in their contacts get them as a suggestion.
   findableByPhone        Boolean    @default(true)
   profileVisibility      Visibility @default(FRIENDS)

@@ -3,6 +3,7 @@ import { LANGUAGES } from '@pace/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { PageHeader } from '../../app/PageHeader';
 import { Card } from '../../components/Card';
 import { SelectField } from '../../components/Field';
@@ -163,6 +164,9 @@ function AboutSection() {
       <div className="grid gap-3 text-sm text-muted">
         <p>{t('settings.about.text')}</p>
         <p>{t('settings.about.privacy')}</p>
+        <Link to="/privacy" className="font-medium text-accent hover:underline">
+          {t('consent.policyLink')}
+        </Link>
         {health.data && (
           <p className="tabular text-xs">
             {t('settings.about.version')} {health.data.version}

@@ -210,7 +210,9 @@
       "contactsSaved_one": "{{count}} nummer uit je contacten wordt onthouden (versleuteld) voor suggesties.",
       "contactsSaved_other": "{{count}} nummers uit je contacten worden onthouden (versleuteld) voor suggesties.",
       "contactsNone": "Er worden geen contacten van je onthouden.",
-      "contactsForget": "Contacten wissen"
+      "contactsForget": "Contacten wissen",
+      "export": "Mijn gegevens downloaden",
+      "exportHelp": "Download alles wat Grindlog over je bewaart als één bestand."
     },
     "notifications": {
       "title": "Meldingen",
@@ -227,7 +229,7 @@
     },
     "delete": {
       "title": "Account verwijderen",
-      "description": "Verwijdert je account, trainingsgegevens, rapporten, gewichtsgeschiedenis en alle geüploade foto's definitief. Dit kan niet ongedaan worden gemaakt.",
+      "description": "Verwijdert je account, trainingsgegevens, rapporten, gewichtsgeschiedenis en alle geüploade foto's definitief. Dit kan niet ongedaan worden gemaakt. Uit back-ups verdwijnt alles binnen ongeveer 30 dagen.",
       "button": "Mijn account verwijderen",
       "confirmTitle": "Je account verwijderen?",
       "confirmText": "Alles wordt direct en definitief verwijderd. Vul je wachtwoord in om te bevestigen.",
@@ -253,7 +255,8 @@
       "not_found": "Niet gevonden.",
       "required": "Dit veld is verplicht.",
       "custom": "Deze waarde is ongeldig.",
-      "invalid_value": "Kies een geldige optie."
+      "invalid_value": "Kies een geldige optie.",
+      "too_common": "Dit wachtwoord is te makkelijk te raden. Kies een ander."
     },
     "fields": {
       "email": {
@@ -336,7 +339,8 @@
       "sport_in_use": "Deze sport wordt nog gebruikt in trainingen.",
       "limit_reached": "Je hebt het maximale aantal eigen sporten bereikt.",
       "not_found": "Dit item bestaat niet meer.",
-      "already_friends": "Jullie zijn al vrienden."
+      "already_friends": "Jullie zijn al vrienden.",
+      "consent_required": "Ga eerst akkoord met het privacybeleid."
     }
   },
   "notFound": {
@@ -1387,5 +1391,16 @@
       "over": "Je traint meer dan de afbouw vraagt. Doe het de komende dagen rustiger aan.",
       "lowRecovery": "Je herstel is laag: neem een extra rustdag."
     }
+  },
+  "consent": {
+    "title": "Even je toestemming",
+    "subtitle": "Grindlog heeft nu een privacybeleid. Lees het en geef aan of je akkoord gaat, dan kun je verder.",
+    "ageAndPolicy": "Ik ben {{age}} jaar of ouder en heb het <policy>privacybeleid</policy> gelezen.",
+    "healthData": "Ik geef toestemming om de gezondheidsgegevens die ik zelf invul (zoals gewicht, slaap, blessures en hoe mijn lichaam voelt) te gebruiken om de app voor mij te laten werken.",
+    "required": "Zonder dit vinkje kun je Grindlog niet gebruiken.",
+    "submit": "Akkoord en verder",
+    "decline": "Niet akkoord? Dan kun je je gegevens downloaden en je account verwijderen.",
+    "policyLink": "Privacybeleid",
+    "withdraw": "Je kunt je toestemming altijd intrekken door je account te verwijderen. Al je gegevens worden dan gewist."
   }
 }

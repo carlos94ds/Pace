@@ -17,6 +17,7 @@ import type { AppContext } from '../../context';
 import { phoneHash } from '../../lib/crypto';
 import { toApi } from '../../lib/enums';
 import { HttpError } from '../../middleware/errors';
+import type { AccountLimits } from '../../middleware/limits';
 import { currentUserId, requireAuth } from '../../middleware/session';
 import { parseQuery } from '../../middleware/validate';
 import {
@@ -42,7 +43,7 @@ import { sportSelect } from '../training/training.mapper';
 const idSchema = z.uuid();
 const usernameParam = z.string().min(1).max(30);
 
-export function usersRouter(ctx: AppContext): Router {
+export function usersRouter(ctx: AppContext, limits: AccountLimits): Router {
   const router = Router();
   const { prisma } = ctx;
   router.use(requireAuth);
@@ -51,10 +52,12 @@ export function usersRouter(ctx: AppContext): Router {
    * Discoverable users (and people you're already connected to) by username or first name,
    * or by their exact phone number when they may be found by it.
    */
-  router.get('/search', async (req, res) => {
+  const isPhone = (q: unknown) => typeof q === 'string' && /^[\d\s+\-().]+$/.test(q.trim());
+  const phoneLimit = limits.phoneSearch((req) => !isPhone(req.query.q));
+  router.get('/search', phoneLimit, async (req, res) => {
     const { q } = parseQuery(userSearchSchema, req);
     const viewerId = currentUserId(req);
-    const phone = /^[\d\s+\-().]+$/.test(q) ? normalizePhone(q) : null;
+    const phone = isPhone(q) ? normalizePhone(q) : null;
     if (phone) {
       const found = await prisma.userProfile.findMany({
         where: {

@@ -23,7 +23,10 @@ export class MemoryStorage implements Storage {
   }
 }
 
-export function makeTestApp() {
+export function makeTestApp(
+  options: Partial<Parameters<typeof createApp>[1]> = {},
+  config: Partial<AppContext['config']> = {},
+) {
   const storage = new MemoryStorage();
   const mails: Mail[] = [];
   const ctx: AppContext = {
@@ -31,13 +34,19 @@ export function makeTestApp() {
     storage,
     mailer: { send: async (mail) => void mails.push(mail) },
     logger: pino({ level: 'silent' }),
-    config: { appUrl: 'http://localhost:5173', production: false },
+    config: {
+      appUrl: 'http://localhost:5173',
+      production: false,
+      legal: { controller: 'Test', contact: 'privacy@test.pace.invalid' },
+      ...config,
+    },
   };
   const app = createApp(ctx, {
     checkDatabase: async () => true,
     version: 'test',
     authRateLimit: 10_000,
     clientDist: '/nonexistent',
+    ...options,
   });
   return { app, ctx, storage, mails };
 }
@@ -53,16 +62,27 @@ export function newUser(overrides: Record<string, unknown> = {}) {
     username: `user_${id}`,
     timezone: 'Europe/Amsterdam',
     language: 'en',
+    consent: { ageAndPolicy: true, healthData: true },
     ...overrides,
   };
 }
 
-/** Registers a user and returns a supertest agent that keeps its session cookie. */
-export async function registeredAgent(app: Parameters<typeof request.agent>[0], overrides = {}) {
+/**
+ * Registers a user and returns a supertest agent that keeps its session cookie. Most tests are
+ * about people who meet, so the user is findable by name; `discoverable: false` keeps the
+ * default of a new account.
+ */
+export async function registeredAgent(
+  app: Parameters<typeof request.agent>[0],
+  { discoverable = true, ...overrides }: Record<string, unknown> = {},
+) {
   const agent = request.agent(app);
   const user = newUser(overrides);
   const res = await agent.post('/api/v1/auth/register').send(user).expect(201);
-  return { agent, user, me: res.body as { id: string } };
+  const me = res.body as { id: string };
+  if (discoverable)
+    await prisma.privacySettings.update({ where: { userId: me.id }, data: { discoverable: true } });
+  return { agent, user, me };
 }
 
 export async function cleanupTestUsers() {

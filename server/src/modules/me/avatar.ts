@@ -1,4 +1,4 @@
-import sharp from 'sharp';
+import { sharp } from '../../lib/images';
 import { HttpError } from '../../middleware/errors';
 
 const ACCEPTED_FORMATS = new Set(['jpeg', 'png', 'webp']);

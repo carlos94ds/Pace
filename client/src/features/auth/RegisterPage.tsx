@@ -14,6 +14,7 @@ import {
   validate,
   type FieldErrors,
 } from '../../lib/forms';
+import { ConsentFields, NO_CONSENT } from '../legal/ConsentFields';
 import { AuthHeading } from './AuthLayout';
 import { ME_KEY } from './session';
 
@@ -27,6 +28,7 @@ export function RegisterPage() {
     password: '',
     phone: '',
   });
+  const [consent, setConsent] = useState(NO_CONSENT);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -38,6 +40,7 @@ export function RegisterPage() {
     e.preventDefault();
     const { data, errors } = validate(registerSchema, {
       ...values,
+      consent,
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       language: i18n.resolvedLanguage,
     });
@@ -106,6 +109,7 @@ export function RegisterPage() {
           hint={t('fields.phoneHint')}
           error={fieldMessage(t, 'phone', errors.phone)}
         />
+        <ConsentFields values={consent} errors={errors} onChange={setConsent} />
         <Button type="submit" disabled={busy} className="h-10">
           {t('auth.register.submit')}
         </Button>

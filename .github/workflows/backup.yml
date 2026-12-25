@@ -2,8 +2,9 @@
 # workspace, so this makes a standard mysqldump, proves it can be restored, and stores it
 # in the private Railway bucket under backups/. Backups older than 30 days are removed.
 #
-# Restore: download a file from the bucket, then `gunzip -c file.sql.gz | mysql …`
-# or open the .sql in MySQL Workbench (Server → Data Import). See docs/ARCHITECTURE.md.
+# The dump holds everyone's health data, so it is encrypted (AES-256) before it leaves this
+# job, with the secret BACKUP_ENCRYPTION_KEY. Without that key a backup can't be read by
+# anyone, including you: keep a copy outside GitHub. Restore: see docs/ARCHITECTURE.md.
 name: Database backup
 
 on:
@@ -40,6 +41,7 @@ jobs:
       AWS_DEFAULT_REGION: ${{ secrets.BACKUP_S3_REGION }}
       S3_ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
       S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+      BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
       RETENTION_DAYS: 30
     steps:
       - name: Read connection details
@@ -73,6 +75,20 @@ jobs:
           echo "Restored database contains $migrations applied migrations."
           test "$migrations" -gt 0
 
+      - name: Encrypt, and prove it can be decrypted
+        run: |
+          if [ -z "$BACKUP_ENCRYPTION_KEY" ]; then
+            # An unencrypted backup is still better than none, but it must be noticed.
+            echo "::warning::BACKUP_ENCRYPTION_KEY is not set: this backup is NOT encrypted."
+            exit 0
+          fi
+          openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass env:BACKUP_ENCRYPTION_KEY \
+            -in "$BACKUP_FILE" -out "$BACKUP_FILE.enc"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass env:BACKUP_ENCRYPTION_KEY \
+            -in "$BACKUP_FILE.enc" | cmp - "$BACKUP_FILE"
+          rm "$BACKUP_FILE"
+          echo "BACKUP_FILE=$BACKUP_FILE.enc" >> "$GITHUB_ENV"
+
       - name: Upload to the bucket
         run: aws s3 cp "$BACKUP_FILE" "s3://$S3_BUCKET/backups/$BACKUP_FILE" --endpoint-url "$S3_ENDPOINT" --only-show-errors
 
@@ -81,7 +97,7 @@ jobs:
           cutoff=$(date -u -d "-$RETENTION_DAYS days" +%Y-%m-%d)
           aws s3 ls "s3://$S3_BUCKET/backups/" --endpoint-url "$S3_ENDPOINT" | awk '{print $4}' | while read -r name; do
             day=${name#pace-}; day=${day:0:10}
-            if [[ "$name" == pace-*.sql.gz && "$day" < "$cutoff" ]]; then
+            if [[ "$name" == pace-*.sql.gz* && "$day" < "$cutoff" ]]; then
               aws s3 rm "s3://$S3_BUCKET/backups/$name" --endpoint-url "$S3_ENDPOINT" --only-show-errors
               echo "Removed $name"
             fi

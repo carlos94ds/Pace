@@ -16,7 +16,7 @@ Local tooling found: Node.js 26, npm, git, GitHub CLI, Homebrew and MySQL Workbe
 | Streak                   | Consecutive weeks reaching the training-day goal; a week below the goal resets it         |
 | Rating, energy level     | Scale 1–5                                                                                 |
 | Training check-in        | One question per screen: rating, on time, training (typed), energy, duration, injury      |
-| Discoverability          | On by default; only username, first name and profile picture are shown                    |
+| Discoverability          | Off by default; when switched on only username, first name and profile picture are shown  |
 | Training dates           | Logged up to today in the user's timezone; no planned (future) sessions                   |
 | Weeks                    | Monday to Sunday (ISO 8601)                                                               |
 | Custom sports            | Private to their owner; colour from a fixed palette; deletable once unused                |
@@ -96,7 +96,17 @@ Images: Express ⇄ S3-compatible bucket (private). The browser never gets bucke
 - Passwords hashed with **argon2id**.
 - Login creates a random session token. The browser gets it as an **httpOnly, Secure, SameSite=Lax cookie**; the database stores only a SHA-256 hash of it (`AuthSession` table). Logout or "log out everywhere" deletes the row, which takes effect immediately; a stateless JWT could not be revoked that way.
 - Login, registration and password reset are rate-limited.
-- Password reset: single-use token (hashed in DB, valid 30 minutes) sent by email. All sessions are revoked after a reset.
+- Password reset: single-use token (hashed in DB, valid 30 minutes) sent by email, after the `#` in the link so it never reaches a server log. All sessions are revoked after a reset.
+- The owner gets an email after a password or email change (the latter to the old address).
+- Rate limits count per visitor (`X-Real-IP`, set by Railway; `req.ip` is Railway's own edge server) **and** per account (`middleware/limits.ts`): wrong passwords, reset emails, contact uploads, phone searches, new gyms and exports.
+- Sessions end after 30 days without use and always after 180 days.
+
+### Privacy (GDPR)
+
+- Policy: `/privacy`, texts in `client/src/locales/*/privacy.json`. Keep it true: change it together with the code when new data is stored or a new company processes it.
+- Registering needs two ticks: age and policy, and explicit consent for health data. Version and time are stored on `User`. Raise `PRIVACY_VERSION` (`shared/src/legal.ts`) to ask everyone again; until someone agrees the API only offers export and account deletion.
+- `GET /me/export` gives a user all their data. A test fails when a table is added without being considered there.
+- Phone numbers of contacts are hashed with `PHONE_HASH_KEY`, so a stolen database alone doesn't reveal them.
 
 ## 5. Authorisation and privacy
 
@@ -176,7 +186,7 @@ Why one service: frontend and API on the same domain means the session cookie wo
 - Pre-deploy command: `npm run db:deploy -w server` (`prisma migrate deploy`). Migrations run before the new version starts; if one fails, the deploy stops.
 - Health check: `GET /api/health`, timeout 120 s.
 - These settings live on the Railway service itself. Railway retired `railway.json`; moving them into a `.railway/railway.ts` file (Railway's Infrastructure as Code) is an open decision because it adds the `railway` npm package.
-- Variables: `DATABASE_URL=${{MySQL.MYSQL_URL}}` (private network, database `railway`), `NODE_ENV=production`, `APP_URL`, `S3_*` for the `pace-uploads` bucket (EU West), `MAIL_FROM`, and `SMTP_*` once a mail account is configured. Production stores files at the bucket root; development uses the `dev/` prefix.
+- Variables: `DATABASE_URL=${{MySQL.MYSQL_URL}}` (private network, database `railway`), `NODE_ENV=production`, `APP_URL`, `S3_*` for the `pace-uploads` bucket (EU West), `MAIL_FROM`, `SMTP_*`, `PHONE_HASH_KEY`, `PRIVACY_CONTROLLER` and `PRIVACY_CONTACT` (the app refuses to start in production without the last three). Production stores files at the bucket root; development uses the `dev/` prefix.
 - Secrets (`DATABASE_URL`, `S3_*`, `SMTP_*`) only as Railway variables; `.env.example` in the repo lists their names without values. Sessions need no signing secret: the cookie holds a random token whose hash is looked up in the database.
 - The scheduler runs inside the app service. Keep **one replica** (or add a database lock before scaling out).
 - Scheduled jobs (every 15 minutes): weekly reports, retrying file deletions, removing read notifications older than 90 days, and removing expired sessions and old reset tokens.
@@ -187,28 +197,29 @@ Railway's own volume backups need a Pro workspace. Instead, `.github/workflows/b
 
 1. `mysqldump` of the production database with the same MySQL version as Railway (8.4), in a single transaction.
 2. The dump is restored into an empty MySQL inside the job; the backup only counts if that works.
-3. Upload to the private bucket as `backups/pace-<date>.sql.gz`; backups older than 30 days are removed.
+3. The dump is encrypted with the GitHub secret `BACKUP_ENCRYPTION_KEY` (without it: a warning, and no encryption).
+4. Upload to the private bucket as `backups/pace-<date>.sql.gz.enc`; backups older than 30 days are removed.
 
 Credentials are GitHub repository secrets (`BACKUP_DATABASE_URL` uses Railway's public TCP proxy; `BACKUP_S3_*` the bucket). If the root password or bucket keys change, update these secrets.
 
-**Restoring:** download the file from the bucket (Railway dashboard → bucket → `backups/`), then either `gunzip -c pace-….sql.gz | mysql -h <host> -P <port> -u root -p railway`, or unpack it and use MySQL Workbench → Server → Data Import. Restore into a new database first to check it, then point `DATABASE_URL` to it or copy the tables. Photos are not in the dump; they stay in the bucket.
+**Restoring:** download the file from the bucket (Railway dashboard → bucket → `backups/`), then decrypt it (files ending in `.enc`): `BACKUP_ENCRYPTION_KEY=… openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass env:BACKUP_ENCRYPTION_KEY -in pace-….sql.gz.enc -out pace-….sql.gz`. After that either `gunzip -c pace-….sql.gz | mysql -h <host> -P <port> -u root -p railway`, or unpack it and use MySQL Workbench → Server → Data Import. Restore into a new database first to check it, then point `DATABASE_URL` to it or copy the tables. Photos are not in the dump; they stay in the bucket.
 
 ### Production checklist
 
-| Item                                                                                             | State                                                      |
-| ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
-| HTTPS only, HSTS, HTTP redirects to HTTPS                                                        | ✓ (Railway + helmet)                                       |
-| Session cookie `__Host-`, `HttpOnly`, `Secure`, `SameSite=Lax`, 30 days, revocable               | ✓                                                          |
-| Cross-site requests refused (Origin check)                                                       | ✓                                                          |
-| Content Security Policy: only own scripts, fonts and styles; no framing                          | ✓                                                          |
-| Rate limits: 20 login/registration/reset requests per 15 min per IP; 300 API requests per minute | ✓                                                          |
-| Upload limits: 8 MB, one file, real image type checked, re-encoded without metadata              | ✓                                                          |
-| JSON body limit 100 KB                                                                           | ✓                                                          |
-| Errors: no stack traces or SQL to clients; logs without cookies, tokens or query strings         | ✓                                                          |
-| Dependencies: `npm audit --omit=dev` reports 0 vulnerabilities                                   | ✓ (moderate advisories only in ESLint, a development tool) |
-| Migrations before each release; health check                                                     | ✓                                                          |
-| Nightly verified database backups, 30 days                                                       | ✓                                                          |
-| Password-reset emails in production                                                              | Open: needs `SMTP_*` (Gmail app password)                  |
+| Item                                                                                                                            | State                                                      |
+| ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| HTTPS only, HSTS, HTTP redirects to HTTPS                                                                                       | ✓ (Railway + helmet)                                       |
+| Session cookie `__Host-`, `HttpOnly`, `Secure`, `SameSite=Lax`, 30 days, revocable                                              | ✓                                                          |
+| Cross-site requests refused (Origin check)                                                                                      | ✓                                                          |
+| Content Security Policy: only own scripts, fonts and styles; no framing                                                         | ✓                                                          |
+| Rate limits: 20 login/registration/reset requests per 15 min per visitor; 300 API requests per minute; extra limits per account | ✓                                                          |
+| Upload limits: 8 MB, one file, real image type checked, re-encoded without metadata                                             | ✓                                                          |
+| JSON body limit 100 KB                                                                                                          | ✓                                                          |
+| Errors: no stack traces or SQL to clients; logs without cookies, tokens or query strings                                        | ✓                                                          |
+| Dependencies: `npm audit --omit=dev` reports 0 vulnerabilities                                                                  | ✓ (moderate advisories only in ESLint, a development tool) |
+| Migrations before each release; health check                                                                                    | ✓                                                          |
+| Nightly verified database backups, 30 days                                                                                      | ✓                                                          |
+| Password-reset emails in production                                                                                             | Open: needs `SMTP_*` (Gmail app password)                  |
 
 ## 11. Testing
 

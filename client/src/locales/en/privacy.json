@@ -1,0 +1,89 @@
+{
+  "title": "Privacy policy",
+  "updated": "Last changed on {{date}}",
+  "intro": "This explains what data Grindlog stores, why, and what say you have in it.",
+  "sections": [
+    {
+      "title": "Who is responsible?",
+      "text": [
+        "{{controller}} is responsible for your data in Grindlog. Questions or a request? Email {{contact}}."
+      ]
+    },
+    {
+      "title": "What data do we store?",
+      "list": [
+        "Account: email address, first name, username, time zone, language and your password (only as an unreadable hash).",
+        "If you enter them: phone number, profile picture, bio, height, goals, sports and gyms.",
+        "Training: your schedule, sessions, missed sessions, techniques, competitions, goals, reports and achievements.",
+        "Health: weight, photo of your scale, sleep, energy, injuries, how your body feels and what you write about it.",
+        "Social: friends, requests and reactions.",
+        "Logging in: your type of browser and when you logged in. Our hosting provider also processes your IP address to deliver the app and prevent abuse."
+      ]
+    },
+    {
+      "title": "Why are we allowed to?",
+      "list": [
+        "To provide the app you sign up for (performance of a contract).",
+        "Health data: only with your explicit consent.",
+        "Security, preventing abuse, and contact suggestions: our legitimate interest.",
+        "We don't sell your data, show no ads and use no trackers. Reports are calculated with fixed rules; no decisions that affect you are made automatically."
+      ]
+    },
+    {
+      "title": "What do others see?",
+      "text": [
+        "By default, friends see your profile, training activity, streaks and achievements. Your weekly report and weight are private by default. Injuries, sleep and scale photos are never shared with other users. You can choose to share the rating, energy and reflection of a single session.",
+        "Other users can only find you by name if you switch that on. If you enter your phone number, people who have your number get you as a suggestion. They then only see your username, first name and profile picture. You control all of this under Settings, Privacy."
+      ]
+    },
+    {
+      "title": "Contacts from your phone",
+      "text": [
+        "Only if you choose to, we compare phone numbers from your contacts with those of users. We store them as a hash with a secret key, not as a readable number, and use them only for suggestions. You can clear them in the settings at any time. Is your number in someone's contacts and don't you want that? Email us."
+      ]
+    },
+    {
+      "title": "Who processes data for us?",
+      "list": [
+        "Railway: hosting, database and photo storage, on servers in the EU.",
+        "GitHub: makes the nightly backup of the database. It briefly passes through GitHub's servers, which may be outside the EU.",
+        "Google (Gmail): sends emails, such as a link for a new password.",
+        "These are American companies. Transfers outside the EU are covered by the EU-US Data Privacy Framework or the standard contractual clauses of the European Commission."
+      ]
+    },
+    {
+      "title": "How long do we keep it?",
+      "list": [
+        "Your data: until you delete it or your account.",
+        "When you delete your account, we erase everything from the app right away. It disappears from backups within about 30 days.",
+        "Login sessions: up to 30 days without use, and never longer than 180 days.",
+        "Read notifications: 90 days."
+      ]
+    },
+    {
+      "title": "Cookies",
+      "text": [
+        "We use one necessary cookie to keep you logged in. Your language, theme and text size are kept in your browser. Nothing else, so no cookie banner is needed."
+      ]
+    },
+    {
+      "title": "How do we protect it?",
+      "text": [
+        "All connections are encrypted, passwords and login codes are only stored as hashes, and photos are in closed storage. We remove location data from every photo. No system is entirely without risk. If something goes wrong that affects you, we report it as the law requires."
+      ]
+    },
+    {
+      "title": "Your rights",
+      "text": [
+        "You can view, correct, download and delete your data in the app. You can also object, ask for restriction, and withdraw your consent by deleting your account. Email {{contact}} if something doesn't work; you'll get an answer within a month.",
+        "Do you disagree with us? You can file a complaint with the Dutch data protection authority (autoriteitpersoonsgegevens.nl) or the authority in your own country."
+      ]
+    },
+    {
+      "title": "Age and changes",
+      "text": [
+        "Grindlog is for people aged 16 and over. If something important changes in this policy, we ask for your agreement in the app again."
+      ]
+    }
+  ]
+}

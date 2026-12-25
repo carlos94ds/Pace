@@ -2,13 +2,14 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import cookieParser from 'cookie-parser';
 import express, { type Express } from 'express';
-import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
 import type { AppContext } from './context';
+import { clientKey } from './lib/client-ip';
 import { errorHandler, notFound } from './middleware/errors';
+import { accountLimits, limiter } from './middleware/limits';
 import { requireSameOrigin } from './middleware/same-origin';
-import { loadSession } from './middleware/session';
+import { loadSession, requireConsent } from './middleware/session';
 import { authRouter } from './modules/auth/auth.routes';
 import { catalogRouter } from './modules/catalog/catalog.routes';
 import { healthRouter } from './modules/health/health.routes';
@@ -32,6 +33,8 @@ export interface AppOptions {
   authRateLimit?: number;
   /** API requests per minute per IP. */
   apiRateLimit?: number;
+  /** Multiplies the limits per account; for local end-to-end runs. */
+  accountLimitScale?: number;
   /** Built React app to serve; skipped when the folder doesn't exist (e.g. in development). */
   clientDist?: string;
 }
@@ -45,12 +48,14 @@ export function createApp(
     version,
     authRateLimit = 20,
     apiRateLimit = 300,
+    accountLimitScale = 1,
     clientDist = defaultClientDist,
   }: AppOptions,
 ): Express {
   const app = express();
 
-  // Railway terminates TLS in front of the app; needed for correct client IPs and secure cookies.
+  // Railway terminates TLS in front of the app; needed for secure cookies. Rate limits don't use
+  // req.ip, because that is Railway's address and not the visitor's: see lib/client-ip.ts.
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
 
@@ -89,32 +94,38 @@ export function createApp(
 
   const api = express.Router();
   api.use(
-    rateLimit({
+    limiter({
       windowMs: 60_000,
       limit: apiRateLimit,
-      standardHeaders: 'draft-8',
-      legacyHeaders: false,
-      // Same error format as every other API error, so the client can show a message.
-      handler: (_req, res) => {
-        res.status(429).json({ error: { code: 'too_many_requests' } });
-      },
+      key: clientKey(ctx.config.production),
     }),
   );
+  // Personal data: never kept by the browser or anything in between. Avatars set their own.
+  api.use((_req, res, next) => {
+    res.setHeader('Cache-Control', 'private, no-store');
+    next();
+  });
   api.use(requireSameOrigin(ctx.config.appUrl));
   api.use(express.json({ limit: '100kb' }));
   api.use(cookieParser());
   api.use(loadSession(ctx));
-  api.use('/auth', authRouter(ctx, { rateLimit: authRateLimit }));
-  api.use('/me', meRouter(ctx));
-  api.use('/users', usersRouter(ctx));
-  api.use(catalogRouter(ctx));
+  const limits = accountLimits(accountLimitScale);
+  api.get('/legal', (_req, res) => {
+    res.json(ctx.config.legal);
+  });
+  api.use('/auth', authRouter(ctx, { rateLimit: authRateLimit, limits }));
+  // Agreeing, downloading your data and deleting your account are under /me.
+  api.use('/me', meRouter(ctx, limits));
+  api.use(requireConsent);
+  api.use('/users', usersRouter(ctx, limits));
+  api.use(catalogRouter(ctx, limits));
   api.use(trainingRouter(ctx));
   api.use(planRouter(ctx));
   api.use(statsRouter(ctx));
   api.use(daysRouter(ctx));
   api.use(goalsRouter(ctx));
   api.use(reportsRouter(ctx));
-  api.use(friendsRouter(ctx));
+  api.use(friendsRouter(ctx, limits));
   api.use(feedRouter(ctx));
   api.use(weightsRouter(ctx));
   api.use(notificationsRouter(ctx));
@@ -123,6 +134,8 @@ export function createApp(
 
   if (existsSync(clientDist)) {
     app.use(express.static(clientDist, { index: false, maxAge: '1y', immutable: true }));
+    // Missing assets and probes for hidden files (/.env, /.git/config) aren't pages.
+    app.get(/^\/(assets\/|(.*\/)?\.)/, notFound);
     // Every other GET is a client-side route of the React app.
     app.get('/{*path}', (_req, res) => {
       res.setHeader('Cache-Control', 'no-cache');

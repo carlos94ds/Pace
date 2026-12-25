@@ -1,0 +1,89 @@
+{
+  "title": "Politique de confidentialité",
+  "updated": "Dernière modification le {{date}}",
+  "intro": "Voici quelles données Grindlog conserve, pourquoi, et quels sont tes droits.",
+  "sections": [
+    {
+      "title": "Qui est responsable ?",
+      "text": [
+        "{{controller}} est responsable de tes données dans Grindlog. Une question ou une demande ? Écris à {{contact}}."
+      ]
+    },
+    {
+      "title": "Quelles données conservons-nous ?",
+      "list": [
+        "Compte : adresse e-mail, prénom, nom d'utilisateur, fuseau horaire, langue et ton mot de passe (uniquement sous forme de hash illisible).",
+        "Si tu les indiques : numéro de téléphone, photo de profil, bio, taille, objectifs, sports et salles.",
+        "Entraînement : ton planning, séances, séances manquées, techniques, compétitions, objectifs, rapports et succès.",
+        "Santé : poids, photo de ta balance, sommeil, énergie, blessures, sensations physiques et ce que tu écris à ce sujet.",
+        "Social : amis, demandes et réactions.",
+        "Connexion : le type de navigateur et le moment de connexion. Notre hébergeur traite aussi ton adresse IP pour fournir l'application et éviter les abus."
+      ]
+    },
+    {
+      "title": "Pourquoi en avons-nous le droit ?",
+      "list": [
+        "Pour fournir l'application à laquelle tu t'inscris (exécution du contrat).",
+        "Données de santé : uniquement avec ton consentement explicite.",
+        "Sécurité, lutte contre les abus et suggestions de contacts : notre intérêt légitime.",
+        "Nous ne vendons pas tes données, n'affichons pas de publicité et n'utilisons pas de traceurs. Les rapports suivent des règles fixes ; aucune décision ayant des conséquences pour toi n'est prise automatiquement."
+      ]
+    },
+    {
+      "title": "Que voient les autres ?",
+      "text": [
+        "Par défaut, tes amis voient ton profil, ton activité, tes séries et tes succès. Ton rapport hebdomadaire et ton poids sont privés par défaut. Les blessures, le sommeil et les photos de balance ne sont jamais partagés avec d'autres utilisateurs. Tu peux choisir de partager la note, l'énergie et la réflexion d'une séance précise.",
+        "Les autres utilisateurs ne peuvent te trouver par ton nom que si tu l'actives. Si tu indiques ton numéro de téléphone, les personnes qui ont ton numéro te voient en suggestion. Elles ne voient alors que ton nom d'utilisateur, ton prénom et ta photo. Tu règles tout cela dans Paramètres, Confidentialité."
+      ]
+    },
+    {
+      "title": "Contacts de ton téléphone",
+      "text": [
+        "Uniquement si tu le choisis, nous comparons les numéros de tes contacts avec ceux des utilisateurs. Nous les conservons sous forme de hash avec une clé secrète, pas comme numéro lisible, et seulement pour des suggestions. Tu peux les effacer à tout moment dans les paramètres. Ton numéro est dans les contacts de quelqu'un et tu ne le veux pas ? Écris-nous."
+      ]
+    },
+    {
+      "title": "Qui traite des données pour nous ?",
+      "list": [
+        "Railway : hébergement, base de données et stockage des photos, sur des serveurs dans l'UE.",
+        "GitHub : réalise chaque nuit la sauvegarde de la base de données. Elle passe brièvement par les serveurs de GitHub, qui peuvent se trouver hors de l'UE.",
+        "Google (Gmail) : envoie les e-mails, comme un lien pour un nouveau mot de passe.",
+        "Ce sont des entreprises américaines. Les transferts hors de l'UE sont couverts par le cadre de protection des données UE-États-Unis ou les clauses contractuelles types de la Commission européenne."
+      ]
+    },
+    {
+      "title": "Combien de temps ?",
+      "list": [
+        "Tes données : jusqu'à ce que tu les supprimes ou supprimes ton compte.",
+        "Quand tu supprimes ton compte, nous effaçons tout de l'application immédiatement. Les sauvegardes disparaissent en 30 jours environ.",
+        "Sessions de connexion : jusqu'à 30 jours sans utilisation, et jamais plus de 180 jours.",
+        "Notifications lues : 90 jours."
+      ]
+    },
+    {
+      "title": "Cookies",
+      "text": [
+        "Nous utilisons un seul cookie nécessaire pour te garder connecté. Ta langue, ton thème et la taille du texte sont conservés dans ton navigateur. Rien d'autre, donc aucune bannière n'est nécessaire."
+      ]
+    },
+    {
+      "title": "Comment les protégeons-nous ?",
+      "text": [
+        "Toutes les connexions sont chiffrées, les mots de passe et codes de connexion ne sont conservés que sous forme de hash, et les photos sont dans un stockage fermé. Nous retirons la localisation de chaque photo. Aucun système n'est sans risque. En cas de problème qui te concerne, nous le signalons comme la loi l'exige."
+      ]
+    },
+    {
+      "title": "Tes droits",
+      "text": [
+        "Tu peux consulter, corriger, télécharger et supprimer tes données dans l'application. Tu peux aussi t'opposer, demander une limitation et retirer ton consentement en supprimant ton compte. Écris à {{contact}} si quelque chose ne marche pas ; tu auras une réponse dans le mois.",
+        "Pas d'accord avec nous ? Tu peux déposer une plainte auprès de l'autorité néerlandaise (autoriteitpersoonsgegevens.nl) ou de l'autorité de ton pays."
+      ]
+    },
+    {
+      "title": "Âge et modifications",
+      "text": [
+        "Grindlog s'adresse aux personnes de 16 ans et plus. Si un point important change dans cette politique, nous te redemandons ton accord dans l'application."
+      ]
+    }
+  ]
+}

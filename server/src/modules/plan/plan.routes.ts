@@ -28,6 +28,7 @@ import { z } from 'zod';
 import type { AppContext } from '../../context';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import { toApi, toDb } from '../../lib/enums';
+import { withDeadlockRetry } from '../../lib/transactions';
 import { HttpError } from '../../middleware/errors';
 import { currentUserId, requireAuth } from '../../middleware/session';
 import { parseBody, parseQuery } from '../../middleware/validate';
@@ -230,34 +231,36 @@ export function planRouter(ctx: AppContext): Router {
       ),
     );
     const keep = slots.filter((s) => s.id && existing.has(s.id));
-    await prisma.$transaction(async (tx) => {
-      // Removed slots: earlier check-ins keep their data, only the link goes (SetNull).
-      await tx.scheduleSlot.deleteMany({
-        where: { userId, id: { notIn: keep.map((s) => s.id!) } },
-      });
-      for (const s of keep) {
-        await tx.scheduleSlot.update({
-          where: { id: s.id! },
-          data: {
-            weekday: s.weekday,
-            startMinute: toMinutes(s.start),
-            endMinute: toMinutes(s.end),
-            sportId: s.sportId,
-          },
+    await withDeadlockRetry(() =>
+      prisma.$transaction(async (tx) => {
+        // Removed slots: earlier check-ins keep their data, only the link goes (SetNull).
+        await tx.scheduleSlot.deleteMany({
+          where: { userId, id: { notIn: keep.map((s) => s.id!) } },
         });
-      }
-      await tx.scheduleSlot.createMany({
-        data: slots
-          .filter((s) => !s.id || !existing.has(s.id))
-          .map((s) => ({
-            userId,
-            weekday: s.weekday,
-            startMinute: toMinutes(s.start),
-            endMinute: toMinutes(s.end),
-            sportId: s.sportId,
-          })),
-      });
-    });
+        for (const s of keep) {
+          await tx.scheduleSlot.update({
+            where: { id: s.id! },
+            data: {
+              weekday: s.weekday,
+              startMinute: toMinutes(s.start),
+              endMinute: toMinutes(s.end),
+              sportId: s.sportId,
+            },
+          });
+        }
+        await tx.scheduleSlot.createMany({
+          data: slots
+            .filter((s) => !s.id || !existing.has(s.id))
+            .map((s) => ({
+              userId,
+              weekday: s.weekday,
+              startMinute: toMinutes(s.start),
+              endMinute: toMinutes(s.end),
+              sportId: s.sportId,
+            })),
+        });
+      }),
+    );
     res.json(await loadPlan(userId));
   });
 
@@ -278,18 +281,20 @@ export function planRouter(ctx: AppContext): Router {
       ).map((t) => t.id),
     );
     const keep = items.filter((t) => t.id && existing.has(t.id));
-    await prisma.$transaction(async (tx) => {
-      // Archived, not deleted: trainings that logged them still show what was done.
-      await tx.technique.updateMany({
-        where: { userId, archivedAt: null, id: { notIn: keep.map((t) => t.id!) } },
-        data: { archivedAt: new Date() },
-      });
-      for (const [position, t] of items.entries()) {
-        const data = { sportId: t.sportId, name: t.name, target: t.target, position };
-        if (t.id && existing.has(t.id)) await tx.technique.update({ where: { id: t.id }, data });
-        else await tx.technique.create({ data: { ...data, userId } });
-      }
-    });
+    await withDeadlockRetry(() =>
+      prisma.$transaction(async (tx) => {
+        // Archived, not deleted: trainings that logged them still show what was done.
+        await tx.technique.updateMany({
+          where: { userId, archivedAt: null, id: { notIn: keep.map((t) => t.id!) } },
+          data: { archivedAt: new Date() },
+        });
+        for (const [position, t] of items.entries()) {
+          const data = { sportId: t.sportId, name: t.name, target: t.target, position };
+          if (t.id && existing.has(t.id)) await tx.technique.update({ where: { id: t.id }, data });
+          else await tx.technique.create({ data: { ...data, userId } });
+        }
+      }),
+    );
     res.json(await loadPlan(userId));
   });
 

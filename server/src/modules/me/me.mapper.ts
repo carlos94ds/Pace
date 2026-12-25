@@ -1,11 +1,12 @@
-import type {
-  Language,
-  Me,
-  NotificationKey,
-  TextSize,
-  Theme,
-  TrainingLevel,
-  Visibility,
+import {
+  PRIVACY_VERSION,
+  type Language,
+  type Me,
+  type NotificationKey,
+  type TextSize,
+  type Theme,
+  type TrainingLevel,
+  type Visibility,
 } from '@pace/shared';
 import type { PrismaClient } from '../../generated/prisma/client';
 import { toApi } from '../../lib/enums';
@@ -49,6 +50,7 @@ export async function loadMe(prisma: PrismaClient, userId: string): Promise<Me> 
     email: user.email,
     phone: user.phone,
     createdAt: user.createdAt.toISOString(),
+    consentRequired: user.consentVersion !== PRIVACY_VERSION,
     profile: {
       username: profile.username,
       firstName: profile.firstName,

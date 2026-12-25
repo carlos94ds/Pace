@@ -21,6 +21,7 @@ test('guided setup and plan page', async ({ page }, testInfo) => {
   await page.getByLabel('Username').fill(`e2e_${id}`);
   await page.getByLabel('Email').fill(`e2e-${id}@test.pace.invalid`);
   await page.getByLabel('Password').fill('correct-horse-battery');
+  for (const box of await page.getByRole('checkbox').all()) await box.check();
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page).toHaveURL(/\/welcome$/);
 

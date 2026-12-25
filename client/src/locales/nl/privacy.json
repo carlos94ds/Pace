@@ -1,0 +1,89 @@
+{
+  "title": "Privacybeleid",
+  "updated": "Laatst gewijzigd op {{date}}",
+  "intro": "Hier lees je welke gegevens Grindlog bewaart, waarom, en wat jij daarover te zeggen hebt.",
+  "sections": [
+    {
+      "title": "Wie is verantwoordelijk?",
+      "text": [
+        "{{controller}} is verantwoordelijk voor je gegevens in Grindlog. Vragen of een verzoek? Mail naar {{contact}}."
+      ]
+    },
+    {
+      "title": "Welke gegevens bewaren we?",
+      "list": [
+        "Account: e-mailadres, voornaam, gebruikersnaam, tijdzone, taal en je wachtwoord (alleen als onleesbare hash).",
+        "Als je ze invult: telefoonnummer, profielfoto, bio, lengte, doelen, sporten en gyms.",
+        "Training: je schema, trainingen, gemiste trainingen, technieken, wedstrijden, doelen, rapporten en prestaties.",
+        "Gezondheid: gewicht, foto van je weegschaal, slaap, energie, blessures, hoe je lichaam voelt en wat je daarover opschrijft.",
+        "Sociaal: vrienden, verzoeken en reacties.",
+        "Inloggen: het type browser en wanneer je bent ingelogd. Onze hostingpartij verwerkt ook je IP-adres om de app te leveren en misbruik tegen te gaan."
+      ]
+    },
+    {
+      "title": "Waarom mogen we dat?",
+      "list": [
+        "Om de app te leveren waar je je voor aanmeldt (uitvoering van de overeenkomst).",
+        "Gezondheidsgegevens: alleen met jouw uitdrukkelijke toestemming.",
+        "Beveiliging en het tegengaan van misbruik, en contactsuggesties: ons gerechtvaardigd belang.",
+        "We verkopen je gegevens niet, tonen geen advertenties en gebruiken geen trackers. Rapporten worden met vaste regels berekend; er worden geen besluiten met gevolgen voor jou automatisch genomen."
+      ]
+    },
+    {
+      "title": "Wat zien anderen?",
+      "text": [
+        "Vrienden zien standaard je profiel, trainingsactiviteit, streaks en prestaties. Je weekrapport en gewicht zijn standaard privé. Blessures, slaap en weegschaalfoto's worden nooit met andere gebruikers gedeeld. Van één training kun je zelf de beoordeling, energie en reflectie delen.",
+        "Andere gebruikers kunnen je alleen op naam vinden als je dat zelf aanzet. Geef je je telefoonnummer op, dan krijgen mensen die jouw nummer hebben je als suggestie. Ze zien dan alleen je gebruikersnaam, voornaam en profielfoto. Dit alles regel je bij Instellingen, Privacy."
+      ]
+    },
+    {
+      "title": "Contacten uit je telefoon",
+      "text": [
+        "Alleen als jij dat kiest, vergelijken we telefoonnummers uit je contacten met die van gebruikers. We bewaren ze als hash met een geheime sleutel, niet als leesbaar nummer, en gebruiken ze alleen voor suggesties. Je kunt ze altijd wissen in de instellingen. Staat jouw nummer in iemands contacten en wil je dat niet? Mail ons."
+      ]
+    },
+    {
+      "title": "Wie verwerken gegevens voor ons?",
+      "list": [
+        "Railway: hosting, database en foto-opslag, op servers in de EU.",
+        "GitHub: maakt elke nacht de back-up van de database. Die gaat daarbij kort langs servers van GitHub, die buiten de EU kunnen staan.",
+        "Google (Gmail): verstuurt e-mails, zoals een link voor een nieuw wachtwoord.",
+        "Dit zijn Amerikaanse bedrijven. Voor doorgifte buiten de EU gelden het EU-VS-privacykader of de standaardcontractbepalingen van de Europese Commissie."
+      ]
+    },
+    {
+      "title": "Hoe lang bewaren we het?",
+      "list": [
+        "Je gegevens: tot je ze verwijdert of je account verwijdert.",
+        "Na het verwijderen van je account wissen we alles direct uit de app. In back-ups verdwijnt het binnen ongeveer 30 dagen.",
+        "Inlogsessies: tot 30 dagen zonder gebruik, en nooit langer dan 180 dagen.",
+        "Gelezen meldingen: 90 dagen."
+      ]
+    },
+    {
+      "title": "Cookies",
+      "text": [
+        "We gebruiken één noodzakelijke cookie om je ingelogd te houden. Je taal, thema en tekstgrootte bewaren we in je browser. Meer niet, dus er is geen cookiemelding nodig."
+      ]
+    },
+    {
+      "title": "Hoe beveiligen we het?",
+      "text": [
+        "Alle verbindingen zijn versleuteld, wachtwoorden en inlogcodes bewaren we alleen als hash, en foto's staan in een afgesloten opslag. Locatiegegevens halen we uit elke foto. Geen systeem is helemaal zonder risico. Gaat er iets mis met gevolgen voor jou, dan melden we dat zoals de wet vraagt."
+      ]
+    },
+    {
+      "title": "Jouw rechten",
+      "text": [
+        "Je kunt je gegevens inzien, verbeteren, downloaden en verwijderen in de app. Je kunt ook bezwaar maken, vragen om beperking, en je toestemming intrekken door je account te verwijderen. Mail {{contact}} als iets niet lukt; je krijgt binnen een maand antwoord.",
+        "Ben je het niet met ons eens? Dan kun je een klacht indienen bij de Autoriteit Persoonsgegevens (autoriteitpersoonsgegevens.nl) of de toezichthouder in je eigen land."
+      ]
+    },
+    {
+      "title": "Leeftijd en wijzigingen",
+      "text": [
+        "Grindlog is voor mensen van 16 jaar en ouder. Verandert er iets belangrijks in dit beleid, dan vragen we je in de app opnieuw om akkoord."
+      ]
+    }
+  ]
+}

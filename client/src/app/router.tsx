@@ -10,6 +10,7 @@ import { ProfilePage } from '../features/profile/ProfilePage';
 import { ReportPage } from '../features/reports/ReportPage';
 import { ReportsPage } from '../features/reports/ReportsPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
+import { PrivacyPage } from '../features/legal/PrivacyPage';
 import { OnboardingPage } from '../features/plan/OnboardingPage';
 import { PlanPage } from '../features/plan/PlanPage';
 import { PeriodReportPage } from '../features/reports/PeriodReportPage';
@@ -36,6 +37,7 @@ export const router = createBrowserRouter([
       },
     ],
   },
+  { path: 'privacy', element: <PrivacyPage /> },
   // Reachable with or without a session: the link comes from an email.
   {
     element: <AuthLayout />,

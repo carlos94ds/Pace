@@ -31,6 +31,7 @@ async function newUser(
   await page.getByLabel('Username').fill(`e2e_${firstName.toLowerCase()}_${id}`);
   await page.getByLabel('Email').fill(`e2e-${id}@test.pace.invalid`);
   await page.getByLabel('Password').fill(password);
+  for (const box of await page.getByRole('checkbox').all()) await box.check();
   await page.getByRole('button', { name: 'Create account' }).click();
   // New accounts start in the guided setup; these tests skip it.
   await expect(page).toHaveURL(/\/welcome$/);
@@ -90,6 +91,12 @@ test('weekly weight reminder, weight page and notifications', async ({ browser }
   }
   await expect(ana.page.getByText(/No measurements yet/)).toBeVisible();
 
+  // New accounts can't be found by strangers; Ana switches it on.
+  await ana.page.goto('/settings#privacy');
+  const findable = ana.page.getByRole('switch', { name: 'Findable by other users' });
+  await findable.click();
+  await expect(findable).toHaveAttribute('aria-checked', 'true');
+
   // Ben sends a request; Ana gets a notification with an unread badge.
   await ben.page.goto(`/u/${ana.username}`);
   await ben.page.getByRole('button', { name: 'Add friend' }).click();
@@ -126,6 +133,7 @@ test('dark mode and large text on every page', async ({ page }, testInfo) => {
   await page.getByLabel('Username').fill(`e2e_${id}`);
   await page.getByLabel('Email').fill(`e2e-${id}@test.pace.invalid`);
   await page.getByLabel('Password').fill(password);
+  for (const box of await page.getByRole('checkbox').all()) await box.check();
   await page.getByRole('button', { name: 'Create account' }).click();
   // New accounts start in the guided setup; these tests skip it.
   await expect(page).toHaveURL(/\/welcome$/);

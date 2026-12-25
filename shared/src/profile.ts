@@ -117,6 +117,8 @@ export interface Me {
   /** International form ("+31612345678"); only ever shown to the user themselves. */
   phone: string | null;
   createdAt: string;
+  /** True until the user has agreed to the current privacy policy; the app asks first. */
+  consentRequired: boolean;
   profile: {
     username: string;
     firstName: string;

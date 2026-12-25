@@ -16,6 +16,7 @@ import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import { toDb } from '../../lib/enums';
 import { saveDayLog } from '../days/days.service';
 import { tryAwardAchievements } from '../achievements/award';
+import { withDeadlockRetry } from '../../lib/transactions';
 import { HttpError } from '../../middleware/errors';
 import { currentUserId, requireAuth } from '../../middleware/session';
 import { parseBody, parseQuery } from '../../middleware/validate';
@@ -156,21 +157,23 @@ export function trainingRouter(ctx: AppContext): Router {
     const userId = currentUserId(req);
     const input = parseBody(sessionInputSchema, req);
     await checkSessionInput(prisma, userId, input);
-    const row = await prisma.$transaction(async (tx) => {
-      const { id } = await tx.trainingSession.create({
-        data: { ...toData(input), userId },
-        select: { id: true },
-      });
-      await tx.sessionTechnique.createMany({ data: techniqueRows(id, input) });
-      await syncDayLog(tx, userId, input);
-      // A planned training is either done or missed: answering "yes" replaces a "no".
-      if (input.slotId) {
-        await tx.missedTraining.deleteMany({
-          where: { userId, slotId: input.slotId, date: toUtcDate(input.date) },
+    const row = await withDeadlockRetry(() =>
+      prisma.$transaction(async (tx) => {
+        const { id } = await tx.trainingSession.create({
+          data: { ...toData(input), userId },
+          select: { id: true },
         });
-      }
-      return tx.trainingSession.findUniqueOrThrow({ where: { id }, select: sessionSelect });
-    });
+        await tx.sessionTechnique.createMany({ data: techniqueRows(id, input) });
+        await syncDayLog(tx, userId, input);
+        // A planned training is either done or missed: answering "yes" replaces a "no".
+        if (input.slotId) {
+          await tx.missedTraining.deleteMany({
+            where: { userId, slotId: input.slotId, date: toUtcDate(input.date) },
+          });
+        }
+        return tx.trainingSession.findUniqueOrThrow({ where: { id }, select: sessionSelect });
+      }),
+    );
     await tryAwardAchievements(ctx, userId);
     res.status(201).json(toOwnerSession(row));
   });
@@ -184,18 +187,20 @@ export function trainingRouter(ctx: AppContext): Router {
       throw new HttpError(404, 'not_found');
     }
     await checkSessionInput(prisma, userId, input);
-    const count = await prisma.$transaction(async (tx) => {
-      const { count } = await tx.trainingSession.updateMany({
-        where: { id, userId },
-        data: toData(input),
-      });
-      if (count) {
-        await tx.sessionTechnique.deleteMany({ where: { sessionId: id } });
-        await tx.sessionTechnique.createMany({ data: techniqueRows(id, input) });
-        await syncDayLog(tx, userId, input);
-      }
-      return count;
-    });
+    const count = await withDeadlockRetry(() =>
+      prisma.$transaction(async (tx) => {
+        const { count } = await tx.trainingSession.updateMany({
+          where: { id, userId },
+          data: toData(input),
+        });
+        if (count) {
+          await tx.sessionTechnique.deleteMany({ where: { sessionId: id } });
+          await tx.sessionTechnique.createMany({ data: techniqueRows(id, input) });
+          await syncDayLog(tx, userId, input);
+        }
+        return count;
+      }),
+    );
     if (!count) throw new HttpError(404, 'not_found');
     const row = await prisma.trainingSession.findFirstOrThrow({
       where: { id, userId },

@@ -30,6 +30,7 @@ async function newUser(
   await page.getByLabel('Username').fill(username);
   await page.getByLabel('Email').fill(`e2e-${id}@test.pace.invalid`);
   await page.getByLabel('Password').fill(password);
+  for (const box of await page.getByRole('checkbox').all()) await box.check();
   await page.getByRole('button', { name: 'Create account' }).click();
   // New accounts start in the guided setup; these tests skip it.
   await expect(page).toHaveURL(/\/welcome$/);
@@ -54,6 +55,13 @@ test('friends, feed and reactions', async ({ browser }, testInfo) => {
   const device = testInfo.project.use as BrowserContextOptions;
   const ana = await newUser(browser, device, 'Ana', errors);
   const ben = await newUser(browser, device, 'Ben', errors);
+
+  // New accounts can't be found by name; Ben switches it on.
+  await ben.page.goto('/settings#privacy');
+  const findable = ben.page.getByRole('switch', { name: 'Findable by other users' });
+  await expect(findable).toHaveAttribute('aria-checked', 'false');
+  await findable.click();
+  await expect(findable).toHaveAttribute('aria-checked', 'true');
 
   // Ana finds Ben and sends a request.
   await ana.page.goto('/friends?tab=find');
