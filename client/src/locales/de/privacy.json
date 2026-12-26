@@ -47,8 +47,8 @@
       "list": [
         "Railway: Hosting, Datenbank und Fotospeicher, auf Servern in der EU.",
         "GitHub: erstellt jede Nacht die Sicherung der Datenbank. Sie läuft dabei kurz über Server von GitHub, die außerhalb der EU stehen können.",
-        "Google (Gmail): verschickt E-Mails, etwa einen Link für ein neues Passwort.",
-        "Das sind amerikanische Unternehmen. Für Übermittlungen außerhalb der EU gelten der EU-US-Datenschutzrahmen oder die Standardvertragsklauseln der Europäischen Kommission."
+        "Brevo: verschickt E-Mails, etwa einen Link für ein neues Passwort. Das ist ein französisches Unternehmen.",
+        "Railway und GitHub sind amerikanische Unternehmen. Für Übermittlungen außerhalb der EU gelten der EU-US-Datenschutzrahmen oder die Standardvertragsklauseln der Europäischen Kommission."
       ]
     },
     {

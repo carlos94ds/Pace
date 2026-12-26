@@ -29,6 +29,8 @@ const envSchema = z
     STORAGE_PREFIX: z.string().default(''),
 
     MAIL_FROM: z.string().default('Grindlog <no-reply@localhost>'),
+    /** Sends mail through Brevo's web API; Railway blocks SMTP on the Hobby plan. */
+    BREVO_API_KEY: optional,
     SMTP_HOST: optional,
     SMTP_PORT: z.coerce.number().int().positive().default(465),
     SMTP_USER: optional,

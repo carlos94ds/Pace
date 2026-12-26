@@ -47,8 +47,8 @@
       "list": [
         "Railway: hosting, database en foto-opslag, op servers in de EU.",
         "GitHub: maakt elke nacht de back-up van de database. Die gaat daarbij kort langs servers van GitHub, die buiten de EU kunnen staan.",
-        "Google (Gmail): verstuurt e-mails, zoals een link voor een nieuw wachtwoord.",
-        "Dit zijn Amerikaanse bedrijven. Voor doorgifte buiten de EU gelden het EU-VS-privacykader of de standaardcontractbepalingen van de Europese Commissie."
+        "Brevo: verstuurt e-mails, zoals een link voor een nieuw wachtwoord. Dit is een Frans bedrijf.",
+        "Railway en GitHub zijn Amerikaanse bedrijven. Voor doorgifte buiten de EU gelden het EU-VS-privacykader of de standaardcontractbepalingen van de Europese Commissie."
       ]
     },
     {

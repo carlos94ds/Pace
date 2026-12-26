@@ -22,7 +22,7 @@ The app can _require_ a photo for every weight entry, store it privately, and li
 
 ## 6. Email for password recovery
 
-Password recovery needs a working email service and a verified sender domain. **Decision:** for now emails are sent from a Gmail account over SMTP (Nodemailer), using a Gmail _app password_ stored as an environment variable, never the normal password. Everything goes through one email adapter, so switching to a provider with its own domain later is a configuration change. Check: Railway blocks outgoing SMTP on some plans; if that applies, an HTTP-based mail API is the fallback.
+Password recovery needs a working email service and a verified sender domain. **Decision:** emails go through Brevo's web API with a key that may only send mail. Everything goes through one email adapter, so switching to a provider with its own domain later is a configuration change. Railway blocks outgoing SMTP on the Hobby plan, so Gmail SMTP does not work there. Brevo keys expire after a year, or after 90 days without use.
 
 ## 7. Seven languages, including generated text
 

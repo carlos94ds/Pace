@@ -4,7 +4,7 @@ import { z } from 'zod';
  * Version of the privacy policy (its date). Raise it when the policy changes in a way people
  * must agree to again: everyone is then asked once, the next time they open the app.
  */
-export const PRIVACY_VERSION = '2026-12-24';
+export const PRIVACY_VERSION = '2026-12-26';
 
 /** Minimum age to agree to the use of your own data in the Netherlands (GDPR art. 8). */
 export const MINIMUM_AGE = 16;
