@@ -24,6 +24,7 @@ const ctx: AppContext = {
   mailer: createMailer(
     {
       from: env.MAIL_FROM,
+      brevoApiKey: env.BREVO_API_KEY,
       host: env.SMTP_HOST,
       port: env.SMTP_PORT,
       user: env.SMTP_USER,

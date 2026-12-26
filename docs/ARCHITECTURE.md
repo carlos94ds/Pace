@@ -12,7 +12,7 @@ Local tooling found: Node.js 26, npm, git, GitHub CLI, Homebrew and MySQL Workbe
 | ------------------------ | ----------------------------------------------------------------------------------------- |
 | Database (dev + prod)    | Railway MySQL, inspected with MySQL Workbench                                             |
 | File storage             | Railway Storage Bucket (private)                                                          |
-| Email                    | Gmail SMTP with an app password, behind a replaceable adapter                             |
+| Email                    | Brevo web API (Railway Hobby blocks SMTP), replaceable adapter                            |
 | Streak                   | Consecutive weeks reaching the training-day goal; a week below the goal resets it         |
 | Rating, energy level     | Scale 1–5                                                                                 |
 | Training check-in        | One question per screen: rating, on time, training (typed), energy, duration, injury      |
@@ -186,8 +186,8 @@ Why one service: frontend and API on the same domain means the session cookie wo
 - Pre-deploy command: `npm run db:deploy -w server` (`prisma migrate deploy`). Migrations run before the new version starts; if one fails, the deploy stops.
 - Health check: `GET /api/health`, timeout 120 s.
 - These settings live on the Railway service itself. Railway retired `railway.json`; moving them into a `.railway/railway.ts` file (Railway's Infrastructure as Code) is an open decision because it adds the `railway` npm package.
-- Variables: `DATABASE_URL=${{MySQL.MYSQL_URL}}` (private network, database `railway`), `NODE_ENV=production`, `APP_URL`, `S3_*` for the `pace-uploads` bucket (EU West), `MAIL_FROM`, `SMTP_*`, `PHONE_HASH_KEY`, `PRIVACY_CONTROLLER` and `PRIVACY_CONTACT` (the app refuses to start in production without the last three). Production stores files at the bucket root; development uses the `dev/` prefix.
-- Secrets (`DATABASE_URL`, `S3_*`, `SMTP_*`) only as Railway variables; `.env.example` in the repo lists their names without values. Sessions need no signing secret: the cookie holds a random token whose hash is looked up in the database.
+- Variables: `DATABASE_URL=${{MySQL.MYSQL_URL}}` (private network, database `railway`), `NODE_ENV=production`, `APP_URL`, `S3_*` for the `pace-uploads` bucket (EU West), `MAIL_FROM`, `BREVO_API_KEY`, `PHONE_HASH_KEY`, `PRIVACY_CONTROLLER` and `PRIVACY_CONTACT` (the app refuses to start in production without the last three). Production stores files at the bucket root; development uses the `dev/` prefix.
+- Secrets (`DATABASE_URL`, `S3_*`, `BREVO_API_KEY`) only as Railway variables; `.env.example` in the repo lists their names without values. Sessions need no signing secret: the cookie holds a random token whose hash is looked up in the database.
 - The scheduler runs inside the app service. Keep **one replica** (or add a database lock before scaling out).
 - Scheduled jobs (every 15 minutes): weekly reports, retrying file deletions, removing read notifications older than 90 days, and removing expired sessions and old reset tokens.
 
@@ -219,7 +219,7 @@ Credentials are GitHub repository secrets (`BACKUP_DATABASE_URL` uses Railway's 
 | Dependencies: `npm audit --omit=dev` reports 0 vulnerabilities                                                                  | ✓ (moderate advisories only in ESLint, a development tool) |
 | Migrations before each release; health check                                                                                    | ✓                                                          |
 | Nightly verified database backups, 30 days                                                                                      | ✓                                                          |
-| Password-reset emails in production                                                                                             | Open: needs `SMTP_*` (Gmail app password)                  |
+| Password-reset emails in production                                                                                             | Through Brevo (`BREVO_API_KEY`)                            |
 
 ## 11. Testing
 

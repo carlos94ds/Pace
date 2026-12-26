@@ -47,8 +47,8 @@
       "list": [
         "Railway: alojamiento, base de datos y almacenamiento de fotos, en servidores de la UE.",
         "GitHub: hace cada noche la copia de seguridad de la base de datos. Pasa brevemente por servidores de GitHub, que pueden estar fuera de la UE.",
-        "Google (Gmail): envía correos, como un enlace para una nueva contraseña.",
-        "Son empresas estadounidenses. Las transferencias fuera de la UE están cubiertas por el Marco de Privacidad de Datos UE-EE. UU. o las cláusulas contractuales tipo de la Comisión Europea."
+        "Brevo: envía correos, como un enlace para una nueva contraseña. Es una empresa francesa.",
+        "Railway y GitHub son empresas estadounidenses. Las transferencias fuera de la UE están cubiertas por el Marco de Privacidad de Datos UE-EE. UU. o las cláusulas contractuales tipo de la Comisión Europea."
       ]
     },
     {
